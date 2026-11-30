@@ -1,0 +1,315 @@
+@font-face {
+  font-family: "cbuc-icons";
+  font-display: block;
+  src: url("../vendor/ui-kit/fonts/cbuc-icons.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "cbuc-icons24";
+  font-display: block;
+  src: url("../vendor/ui-kit/fonts/cbuc-icons24.ttf") format("truetype");
+}
+
+.voice-toolbar {
+  position: absolute;
+  top: 118px;
+  right: 67px;
+  width: 718px;
+  justify-content: space-between;
+  border: 1px solid var(--tb-bd);
+  box-shadow: 0 0 var(--blur-shadow-blur_c) var(--color-shadow-color_c);
+  overflow: visible;
+}
+
+.voice-toolbar[hidden],
+.voice-toolbar__microphone[hidden],
+.voice-toolbar [data-voice-command][hidden],
+.voice-launch[hidden],
+.voice-launch__menu[hidden] {
+  display: none;
+}
+
+.voice-toolbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--offset-offset_3xs);
+}
+
+.voice-toolbar .tb__btn:disabled {
+  --tb-bg: transparent;
+  opacity: 1;
+  cursor: default;
+}
+
+.voice-toolbar .voice-toolbar__text-style {
+  width: 64px;
+  gap: var(--offset-offset_3xs);
+}
+
+.voice-toolbar .tb__sep {
+  align-self: center;
+  height: var(--inline_height-inline_height_l);
+  padding-inline: var(--offset-offset_3xs);
+}
+
+.voice-toolbar .tb__sep::before {
+  border-radius: var(--border-radius-border-radius_2xs);
+  background: color-mix(in srgb, var(--text-text-color) 4%, transparent);
+}
+
+.voice-toolbar__assistant {
+  border-radius: var(--border-radius-border-radius_2xs);
+  background: url("../assets/voice-toolbar/assistant-glow.svg") center / contain no-repeat;
+}
+
+.voice-toolbar img {
+  display: block;
+}
+
+.voice-toolbar .voice-toolbar__close {
+  --clb-size: var(--inline_height-inline_height_xl);
+  cursor: default;
+}
+
+.voice-toolbar__close::before {
+  content: none;
+}
+
+.voice-launch {
+  position: relative;
+  display: flex;
+}
+
+.voice-launch__main[aria-expanded="true"] {
+  --tb-bg: var(--tb-hover);
+}
+
+.voice-launch__menu {
+  --voice-launch-menu-gap: calc(var(--offset-offset_2xs) + var(--offset-offset_3xs) + 1px);
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + var(--voice-launch-menu-gap));
+  inset-inline-start: calc(var(--offset-offset_2xs) - var(--offset-offset_s) - var(--offset-offset_m));
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 200px;
+  gap: var(--offset-offset_xs);
+  padding: var(--offset-offset_s) var(--offset-offset_s) var(--offset-offset_m);
+  border-radius: var(--border-radius-border-radius_s);
+  background: var(--components-popuptemplate-background-color_sticky);
+  box-shadow: 0 0 var(--blur-shadow-blur_a2) var(--color-shadow-color_a),
+              0 0 var(--blur-shadow-blur_a) var(--color-shadow-color_a);
+}
+
+.voice-launch__menu::before {
+  /* Keep the menu open while the pointer crosses the gap below the button. */
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline: 0;
+  height: var(--voice-launch-menu-gap);
+  content: "";
+}
+
+.voice-launch__option {
+  --tb-hover: var(--background-hover_background-color);
+  justify-content: flex-start;
+  gap: var(--offset-offset_s);
+  padding-inline: var(--offset-offset_m) calc(2 * var(--offset-offset_s));
+  border-radius: var(--components-popup-menu-item_border-radius);
+  font-size: var(--font-font-size-font-size_xl);
+}
+
+.demo-stage:not([data-dictation-icon="microphone-letter"]) .voice-toolbar__dictation-letter,
+.demo-stage[data-dictation-icon="microphone-letter"] .voice-toolbar__wave {
+  display: none;
+}
+
+.voice-toolbar__wave {
+  box-sizing: border-box;
+  display: grid;
+  justify-items: start;
+  grid-template-columns: 5px 4.5px 4.5px 5px 1px;
+  padding-inline: 2px;
+}
+
+.voice-toolbar__wave span {
+  width: 1px;
+  height: 12px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.voice-toolbar__wave span:nth-child(3) { height: 20px; }
+.voice-toolbar__wave span:first-child,
+.voice-toolbar__wave span:last-child { height: 6px; }
+
+.voice-toolbar,
+.dictation-toolbar {
+  --toolbar-transition-duration: 150ms;
+  transition: opacity var(--toolbar-transition-duration) ease, visibility 0s;
+}
+
+.voice-toolbar[inert],
+.dictation-toolbar[inert] {
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s, var(--toolbar-transition-duration);
+}
+
+.recording-toolbar[hidden] {
+  display: none;
+}
+
+.recording-toolbar {
+  border: 1px solid var(--tb-bd);
+  box-shadow: 0 0 var(--blur-shadow-blur_c) var(--color-shadow-color_c);
+}
+
+.dictation-toolbar {
+  position: absolute;
+  top: calc(120px + var(--dictation-line-offset, 0px));
+  left: 814px;
+}
+
+.recording-toolbar .recording-toolbar__pause {
+  justify-content: flex-start;
+  gap: var(--offset-offset_2xs);
+  padding-inline: var(--offset-offset_xs);
+  overflow: hidden;
+}
+
+.recording-toolbar__pause .tb__icon {
+  width: var(--icon-icon_size-icon-size_xs);
+  height: var(--icon-icon_size-icon-size_xs);
+  color: var(--icon-danger_icon-color);
+  font-family: var(--icon-font-family-xs_icon_font-family);
+  font-size: var(--icon-icon_size-icon-size_xs);
+}
+
+.recording-toolbar__pause.is-paused .tb__icon {
+  color: var(--icon-info_icon-color);
+}
+
+.recording-toolbar__pause:not(.is-paused) time {
+  font-variant-numeric: tabular-nums;
+}
+
+.recording-toolbar__pause.is-paused time {
+  min-inline-size: 37px;
+}
+
+.recording-toolbar__confirm-slot {
+  display: grid;
+  width: var(--inline_height-inline_height_xl);
+  height: var(--inline_height-inline_height_xl);
+  place-items: center;
+}
+
+.recording-toolbar .recording-toolbar__cancel {
+  --clb-size: var(--inline_height-inline_height_xl);
+}
+
+.recording-toolbar__cancel::before {
+  content: none;
+}
+
+.dictation-transcript,
+.dictation-preview {
+  position: absolute;
+  top: 157px;
+  left: 814px;
+  box-sizing: border-box;
+  width: 720px;
+  min-height: 53px;
+  padding: 2px 0 9px;
+  border: 0;
+  border-bottom: 1px solid var(--border-unaccented_border-color);
+  border-radius: 0;
+  color: var(--text-text-color);
+  font: inherit;
+  font-size: var(--font-font-size-font-size_m);
+  line-height: 20px;
+  letter-spacing: -0.0141em;
+}
+
+.dictation-transcript {
+  background: var(--background-background-color);
+  resize: none;
+  overflow: hidden;
+}
+
+.dictation-preview {
+  display: none;
+  border-bottom-color: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  pointer-events: none;
+}
+
+.dictation-transcript:read-only:not([hidden]) {
+  color: transparent;
+}
+
+.dictation-transcript:read-only:not([hidden]) + .dictation-preview {
+  display: block;
+}
+
+.dictation-preview__draft {
+  opacity: 0.4;
+}
+
+.dictation-transcript::placeholder {
+  color: var(--components-input-placeholder-color_inputtext);
+  opacity: 1;
+}
+
+.dictation-transcript:read-only::placeholder {
+  color: transparent;
+}
+
+.dictation-transcript:focus {
+  outline: none;
+}
+
+.dictation-transcript[aria-busy="true"] + .dictation-preview .dictation-preview__draft,
+.voice-window[data-processing] .voice-window__text {
+  opacity: 1;
+  color: transparent;
+  background-image: linear-gradient(90deg, rgb(0 0 0 / 30%), var(--text-info_text-color) 50%, rgb(0 0 0 / 30%));
+  background-size: 200% 100%;
+  background-clip: text;
+  animation: dictation-processing var(--dictation-processing-duration) linear both;
+}
+
+@keyframes dictation-processing {
+  from { background-position: right center; }
+  to { background-position: left center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-toolbar,
+  .dictation-toolbar {
+    --toolbar-transition-duration: 0ms;
+  }
+
+  .dictation-transcript[aria-busy="true"] + .dictation-preview .dictation-preview__draft,
+  .voice-window[data-processing] .voice-window__text {
+    animation: none;
+    background-position: center;
+  }
+}
+
+@media (forced-colors: active) {
+  .dictation-transcript:read-only:not([hidden]),
+  .dictation-transcript:read-only::placeholder {
+    forced-color-adjust: none;
+  }
+
+  .dictation-transcript[aria-busy="true"] + .dictation-preview .dictation-preview__draft,
+  .voice-window[data-processing] .voice-window__text {
+    animation: none;
+    background-image: none;
+    color: CanvasText;
+  }
+}

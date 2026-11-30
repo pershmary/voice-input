@@ -1,0 +1,298 @@
+.audio-recording {
+  position: absolute;
+  top: 113px;
+  left: 814px;
+  width: 719px;
+}
+
+.audio-recording [hidden] {
+  display: none;
+}
+
+.audio-recording__editor {
+  position: absolute;
+  top: 47px;
+  width: 100%;
+  font-size: var(--font-font-size-font-size_m);
+  letter-spacing: -0.0141em;
+}
+
+.audio-recording__widget {
+  position: relative;
+  box-sizing: border-box;
+  width: 412px;
+  padding: 6px 6px 12px 8px;
+  border-radius: 20px;
+  box-shadow: 0 0 var(--blur-shadow-blur_d) var(--color-shadow-color_d);
+  background: var(--background-background-color);
+}
+
+.demo-stage:not(.demo-stage--inline-audio):has(.audio-recording__widget:not([hidden])) .dictation-transcript {
+  visibility: hidden;
+}
+
+.audio-recording:is([data-state="ready"], [data-state="unavailable"]) .audio-recording__widget {
+  cursor: pointer;
+}
+
+:is(.audio-recording:is([data-state="ready"], [data-state="unavailable"]) .audio-recording__widget, .editor-audio:enabled):hover::after,
+:is(.audio-recording__widget, .editor-audio)[data-audio-selected]::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--audio-selection-border, color-mix(in srgb, var(--border-info_border-color) 60%, transparent));
+  border-radius: 2px;
+  pointer-events: none;
+  content: "";
+}
+
+:is(.audio-recording__widget, .editor-audio)[data-audio-selected] {
+  --audio-selection-border: var(--border-info_border-color);
+}
+
+.audio-selection-tip {
+  position: absolute;
+  z-index: 1;
+  top: 487px;
+  /* Center in the 796px task body beside the 52px sidebar. */
+  right: calc(52px + 796px / 2 - 0.5px);
+  display: none;
+  padding: 8px 16px;
+  transform: translateX(50%);
+  border: 1px solid #6cc;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 3px #6cc;
+  color: #000;
+  font-size: var(--font-font-size-font-size_xl);
+  letter-spacing: -0.0141em;
+  white-space: nowrap;
+}
+
+.demo-stage:has(:is(.audio-recording__widget, .editor-audio)[data-audio-selected]:not([hidden])) .audio-selection-tip {
+  display: block;
+}
+
+.audio-recording:is([data-state="starting"], [data-state="recording"]) .audio-recording__widget {
+  padding: 0 0 0 8px;
+  border-radius: 26px;
+}
+
+.audio-recording:is([data-state="starting"], [data-state="recording"]) time {
+  flex-basis: auto;
+  white-space: nowrap;
+}
+
+.audio-recording__cancel {
+  display: grid;
+  flex: 0 0 16px;
+  height: 16px;
+  margin-right: 12px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--icon-label_icon-color);
+  font: 16px/1 "cbuc-icons";
+  cursor: pointer;
+}
+
+.audio-recording .audio-recording__stop {
+  margin-left: 8px;
+  box-shadow: 0 0 calc(var(--blur-shadow-blur_d) / 2) var(--color-shadow-color_d);
+  font-size: 14px;
+}
+
+.audio-recording .audio-recording__stop:disabled {
+  cursor: default;
+}
+
+.audio-recording__waveform {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+}
+
+.audio-recording .editor-audio__speed,
+.audio-recording .editor-audio__play,
+.audio-recording__more {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.audio-recording .editor-audio__speed {
+  background: transparent;
+  font: inherit;
+}
+
+.audio-recording [data-audio-action="play"]:disabled,
+.audio-recording .editor-audio__speed:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.audio-recording__status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-unaccented_text-color);
+  line-height: 20px;
+}
+
+.audio-recording[data-state="idle"] .audio-recording__status {
+  background: var(--background-background-color);
+}
+
+.audio-recording__widget:not([hidden]) + .audio-recording__status {
+  position: absolute;
+  inset: 42px auto auto 8px;
+}
+
+.audio-recording[data-state="processing"] .audio-recording__widget,
+.audio-recording[data-state="unavailable"] .audio-recording__widget {
+  min-height: 72px;
+}
+
+.voice-processing-spinner {
+  --frame-duration: 71ms;
+  position: relative;
+  display: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.audio-recording[data-state="processing"] .voice-processing-spinner {
+  display: block;
+}
+
+.voice-processing-spinner > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1.5px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--voice-spinner-color, var(--text-text-color));
+  transform-origin: top left;
+  animation: audio-spinner-opacity calc(12 * var(--frame-duration)) linear infinite;
+  animation-delay: calc(var(--phase) * var(--frame-duration));
+  /* Figma holds each frame for 1 ms, then blends to the next over 70 ms. */
+  animation-timing-function: linear(0 0% 1.40845%, 1);
+}
+
+/* Fixed petal geometry from the default component, scaled from 32 to 16 px. */
+.voice-processing-spinner span:nth-child(1) { --phase: 0; transform: matrix(1, 0, 0, 1, 7, 0.5); }
+.voice-processing-spinner span:nth-child(2) { --phase: -11; transform: matrix(0.86603, 0.5, -0.5, 0.86603, 10.86899, 0.99788); }
+.voice-processing-spinner span:nth-child(3) { --phase: -10; transform: matrix(-0.5, -0.86603, 0.86603, -0.5, 11.29456, 6.70674); }
+.voice-processing-spinner span:nth-child(4) { --phase: -9; transform: matrix(0, -1, 1, 0, 11.5, 8.5); }
+.voice-processing-spinner span:nth-child(5) { --phase: -8; transform: matrix(0.5, -0.86603, 0.86603, 0.5, 10.78761, 10.14888); }
+.voice-processing-spinner span:nth-child(6) { --phase: -7; transform: matrix(0.86603, -0.5, 0.5, 0.86603, 9.35449, 11.24936); --third-opacity: 0.8; }
+.voice-processing-spinner span:nth-child(7) { --phase: -6; transform: matrix(1, 0, 0, 1, 7.5, 11.5); }
+.voice-processing-spinner span:nth-child(8) { --phase: -5; transform: matrix(0.86603, 0.5, -0.5, 0.86603, 5.84668, 10.78906); }
+.voice-processing-spinner span:nth-child(9) { --phase: -4; transform: matrix(0.5, 0.86603, -0.86603, 0.5, 4.69998, 9.30582); }
+.voice-processing-spinner span:nth-child(10) { --phase: -3; transform: matrix(0, -1, 1, 0, 0.5, 9); }
+.voice-processing-spinner span:nth-child(11) { --phase: -2; transform: matrix(0.5, -0.86603, 0.86603, 0.5, 1.03589, 5.07892); }
+.voice-processing-spinner span:nth-child(12) { --phase: -1; transform: matrix(0.86603, -0.5, 0.5, 0.86603, 3.35345, 2.02554); }
+
+@keyframes audio-spinner-opacity {
+  0%, 100% { opacity: 1; }
+  8.33333% { opacity: 0.91; }
+  16.66667% { opacity: var(--third-opacity, 0.82); }
+  25% { opacity: 0.73; }
+  33.33333% { opacity: 0.64; }
+  41.66667% { opacity: 0.55; }
+  50% { opacity: 0.46; }
+  58.33333% { opacity: 0.37; }
+  66.66667% { opacity: 0.28; }
+  75% { opacity: 0.19; }
+  83.33333% { opacity: 0.10; }
+  91.66667% { opacity: 0.01; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-processing-spinner > span {
+    animation-play-state: paused;
+  }
+}
+
+.audio-recording__transcript {
+  margin: 4px 0 0;
+  /* Controls, spacing, and padding take 64px of the 140px widget limit. */
+  max-height: 3lh;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 20px;
+}
+
+.audio-recording__transcript.is-collapsed {
+  max-height: 32px;
+  mask-image: linear-gradient(#000 17px, transparent);
+}
+
+.audio-recording__more {
+  display: block;
+  background: transparent;
+}
+
+.audio-recording__more .editor-audio__more {
+  align-items: center;
+  height: 10px;
+  margin: 0;
+}
+
+/* The original task image resumes beneath the taller description field. */
+.demo-stage:not(.demo-stage--inline-audio):has(.audio-recording:is([data-state="processing"], [data-state="ready"], [data-state="unavailable"])) .scene-background__task-body img {
+  clip-path: inset(0 0 calc(100% - 217px) 0);
+}
+
+.demo-stage:not(.demo-stage--inline-audio):has(.audio-recording:is([data-state="processing"], [data-state="ready"], [data-state="unavailable"])) .scene-background__task-body::after {
+  inset: calc(160px + var(--audio-editor-height, 148px)) 0 0;
+  width: auto;
+  height: auto;
+  background: url("../assets/scene/task-panel.png") no-repeat -8px -218px;
+}
+
+.demo-stage:not(.demo-stage--inline-audio) .audio-recording:is([data-state="processing"], [data-state="ready"], [data-state="unavailable"]) .audio-recording__editor {
+  box-sizing: content-box;
+  min-height: 148px;
+  border-bottom: 1px solid #d2d6da;
+  background: var(--background-background-color);
+}
+
+.demo-stage--inline-audio {
+  --inline-audio-text-gap: 6px;
+}
+
+.demo-stage--inline-audio .dictation-transcript {
+  min-height: 0;
+}
+
+.demo-stage--inline-audio #dictation-transcript {
+  padding-bottom: var(--inline-audio-text-gap);
+  border-bottom: 0;
+}
+
+.demo-stage--inline-audio #dictation-transcript:placeholder-shown {
+  visibility: hidden;
+}
+
+.demo-stage--inline-audio .dictation-transcript--after-audio {
+  top: calc(157px + var(--after-audio-offset, 0px));
+  padding-top: var(--inline-audio-text-gap);
+}
+
+.demo-stage--inline-audio .audio-recording,
+.demo-stage--inline-audio .editor-audio-panel:has(.editor-audio:not([hidden])) {
+  top: calc(157px + var(--inline-audio-offset, 0px));
+}
+
+.demo-stage--inline-audio .audio-recording__editor {
+  position: relative;
+  top: 0;
+}
+
+.demo-stage--inline-audio .editor-audio-panel:has(.editor-audio:not([hidden])) {
+  height: 111px;
+}
