@@ -151,7 +151,9 @@ function showScenario({ scenario }) {
   for (const button of insertButtons) button.disabled = compare;
   for (const button of stage.querySelectorAll('[data-unified-pause], [data-unified-restart]')) button.disabled = compare;
   if (compare) {
-    for (const voiceWindow of voiceWindows) voiceWindow.hidden = false;
+    for (const voiceWindow of voiceWindows) {
+      if (!voiceWindow.classList.contains('voice-window--variants')) voiceWindow.hidden = false;
+    }
   } else {
     dictationTranscript.focus({ preventScroll: true });
   }
@@ -214,7 +216,7 @@ for (const voiceWindow of voiceWindows) {
   pauseButton.addEventListener('click', () => toggleUnifiedRecordingPause?.());
   voiceWindow.querySelector('[data-unified-restart]').addEventListener('click', () => startUnifiedRecording(voiceWindow));
   const playButton = document.getElementById('voice-paused-play').content.firstElementChild.cloneNode(true);
-  if (voiceWindow.classList.contains('voice-window--radio-buttons')) {
+  if (pauseButton.classList.contains('btn')) {
     playButton.className = `${pauseButton.className} voice-window__paused-play`;
     playButton.firstElementChild.className = 'btn__icon';
   }
@@ -381,7 +383,9 @@ const windowScenarios = [
   { id: 'toggle', title: 'Тумблер' },
   { id: 'two-buttons', title: '2 кнопки' },
   { id: 'split-window', title: 'Окно из двух частей' },
-  { id: 'menu-button', title: 'Двойная кнопка' }
+  { id: 'menu-button', title: 'Двойная кнопка' },
+  { id: 'icon-tumbler-with-caption', title: 'Тумблер с иконками и подписью' },
+  { id: 'links-on-background', title: 'Гиперссылки на подложке' }
 ];
 let windowScenario = windowScenarios[0].id;
 let approach;
@@ -391,7 +395,7 @@ const frame = DemoFrame.mount({
   viewport: canvas,
   headHeight: 100,
   head: {
-    title: 'Голосовой ввод',
+    title: document.title,
     version: '27.xxxx',
     status: 'Не показали'
   },
@@ -404,6 +408,7 @@ const frame = DemoFrame.mount({
   bottomScenarios: [
     { id: 'compare-audio', title: 'Окно ввода и виджет "Аудио"' }
   ],
+  links: [{ title: 'Основное демо', href: '../index.html' }],
   team,
   onChange(value) {
     if (approach === 'unified' && windowScenarios.some(({ id }) => id === value.scenario)) {

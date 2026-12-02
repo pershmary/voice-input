@@ -1,7 +1,11 @@
 const canvas = document.getElementById('demo-canvas');
 const stage = document.getElementById('demo-stage');
 
-const voiceWindow = stage.querySelector('.voice-window--two-buttons');
+const voiceWindow = stage.querySelector('.voice-window--variants');
+const insertOptions = voiceWindow.querySelectorAll('[data-unified-variant]');
+const tumblerChoices = voiceWindow.querySelectorAll('.tumbler__input, .voice-window__preview-input');
+const previewInputs = voiceWindow.querySelectorAll('.voice-window__preview-input');
+const tumblerConfirmButtons = voiceWindow.querySelectorAll('.voice-window__tumbler-confirm');
 const editorAudio = document.getElementById('editor-audio');
 const processingControls = document.getElementById('voice-processing-controls').content;
 const rawText = voiceWindow.querySelector('.voice-window__text').textContent.trim();
@@ -26,9 +30,6 @@ function setUnifiedRecordingPaused(paused) {
 function startUnifiedRecording() {
   clearInterval(unifiedRecordingInterval);
   setUnifiedRecordingPaused(false);
-  const transcript = voiceWindow.querySelector('.voice-window__text');
-  const timer = voiceWindow.querySelector('.voice-window__timer');
-  const bars = [...voiceWindow.querySelector('.voice-window__waveform').children];
   const words = rawText.split(/\s+/);
   const duration = 12000;
   const sampleInterval = 80;
@@ -38,11 +39,14 @@ function startUnifiedRecording() {
   let displayedWords = -1;
 
   voiceWindow.setAttribute('data-recording-preview', '');
-  for (const bar of bars) bar.style.removeProperty('--recording-height');
+  for (const bar of voiceWindow.querySelector('.voice-window__waveform').children) {
+    bar.style.removeProperty('--recording-height');
+  }
 
   function render(elapsed) {
     const seconds = Math.floor(elapsed / 1000);
     if (seconds !== displayedSeconds) {
+      const timer = voiceWindow.querySelector('.voice-window__timer');
       timer.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
       timer.dateTime = `PT${seconds}S`;
       displayedSeconds = seconds;
@@ -50,12 +54,14 @@ function startUnifiedRecording() {
 
     const wordCount = Math.floor(elapsed / duration * words.length);
     if (wordCount !== displayedWords) {
+      const transcript = voiceWindow.querySelector('.voice-window__text');
       transcript.textContent = wordCount ? words.slice(0, wordCount).join(' ') : 'Здесь появится текст';
       transcript.classList.toggle('voice-window__text--placeholder', wordCount === 0);
       displayedWords = wordCount;
     }
 
     const sample = Math.floor(elapsed / sampleInterval);
+    const bars = voiceWindow.querySelector('.voice-window__waveform').children;
     for (let index = 0; index < Math.min(sample, bars.length); index++) {
       const recordedSample = sample - index;
       const envelope = Math.max(0, Math.sin(recordedSample * 0.31));
@@ -94,12 +100,14 @@ function closeUnifiedWindow() {
   toggleUnifiedRecordingPause = undefined;
   voiceWindow.hidden = true;
   voiceWindow.removeAttribute('data-processing');
+  for (const input of previewInputs) input.disabled = false;
   voiceWindow.style.removeProperty('top');
   unifiedMicrophone.setAttribute('aria-expanded', 'false');
 }
 
 function openUnifiedWindow() {
   if (unifiedMicrophone.getAttribute('aria-expanded') === 'true') return;
+  selectTumblerOutput('text');
   startUnifiedRecording();
   voiceWindow.style.top = `${getDescriptionLineBottom()}px`;
   voiceWindow.hidden = false;
@@ -132,30 +140,55 @@ function finishUnifiedProcessing(text) {
 const clearEditorAudioSelection = bindAudioWidgetSelection(
   editorAudio, removeUnifiedAudio, () => !editorAudio.hidden && !editorAudio.disabled
 );
-voiceWindow.tabIndex = -1;
-voiceWindow.querySelector('.voice-window__toolbar').prepend(processingControls.cloneNode(true));
-voiceWindow.querySelector('.voice-window__dismiss').addEventListener('click', dismissUnifiedWindow);
-const pauseButton = voiceWindow.querySelector('[data-unified-pause]');
-pauseButton.addEventListener('click', () => toggleUnifiedRecordingPause?.());
-voiceWindow.querySelector('[data-unified-restart]').addEventListener('click', startUnifiedRecording);
-pauseButton.before(document.getElementById('voice-paused-play').content.cloneNode(true));
-
-const skipProcessing = voiceWindow.querySelector('.voice-window__skip');
-skipProcessing.addEventListener('click', () => finishUnifiedProcessing(rawText));
-voiceWindow.querySelector('[data-insert-voice="text"]').addEventListener('click', () => {
+function insertUnifiedText() {
   clearInterval(unifiedRecordingInterval);
   voiceWindow.setAttribute('data-processing', '');
-  skipProcessing.focus({ preventScroll: true });
+  for (const input of previewInputs) input.disabled = true;
+  voiceWindow.querySelector('.voice-window__skip').focus({ preventScroll: true });
   unifiedProcessingTimeout = setTimeout(() => finishUnifiedProcessing(processedText), processingDuration);
-});
-voiceWindow.querySelector('[data-insert-voice="audio"]').addEventListener('click', () => {
+}
+
+function insertUnifiedAudio() {
   closeUnifiedWindow();
   if (dictationTranscript.value) splitDescription();
   else dictationTranscript.hidden = true;
   editorAudio.hidden = false;
   resizeDescription();
   editorAudio.focus({ preventScroll: true });
-});
+}
+
+function selectTumblerOutput(value) {
+  for (const choice of tumblerChoices) choice.checked = choice.value === value;
+  for (const button of tumblerConfirmButtons) {
+    button.setAttribute('aria-label', value === 'audio' ? 'Вставить аудио' : 'Вставить текст');
+  }
+}
+
+voiceWindow.tabIndex = -1;
+voiceWindow.querySelector('.voice-window__toolbar').prepend(processingControls.cloneNode(true));
+voiceWindow.querySelector('.voice-window__dismiss').addEventListener('click', dismissUnifiedWindow);
+const pauseButton = voiceWindow.querySelector('[data-unified-pause]');
+pauseButton.addEventListener('click', () => toggleUnifiedRecordingPause?.());
+pauseButton.before(document.getElementById('voice-paused-play').content.cloneNode(true));
+voiceWindow.querySelector('[data-unified-restart]').addEventListener('click', startUnifiedRecording);
+voiceWindow.querySelector('.voice-window__skip').addEventListener('click', () => finishUnifiedProcessing(rawText));
+
+for (const button of voiceWindow.querySelectorAll('[data-insert-voice]')) {
+  button.addEventListener('click', button.dataset.insertVoice === 'text' ? insertUnifiedText : insertUnifiedAudio);
+}
+for (const choice of tumblerChoices) {
+  choice.addEventListener('change', () => selectTumblerOutput(choice.value));
+}
+for (const button of tumblerConfirmButtons) {
+  const options = button.closest('[data-unified-variant]');
+  button.addEventListener('click', () => {
+    if (options.querySelector('.tumbler__input:checked').value === 'audio') {
+      insertUnifiedAudio();
+    } else {
+      insertUnifiedText();
+    }
+  });
+}
 
 const waveformPeaks = {
   7: 4, 8: 20, 9: 20, 10: 14, 11: 10, 12: 4,
@@ -216,6 +249,14 @@ const panelOptions = document.getElementById('demo-panel-options-template').cont
 const editorStateGroup = panelOptions.querySelector('[aria-labelledby="demo-editor-state-title"]');
 scenarioCard.append(panelOptions);
 frame.panel.querySelector('.df-panel__top').append(scenarioCard);
+
+const unifiedVariantGroup = scenarioCard.querySelector('[aria-labelledby="demo-unified-variant-title"]');
+function selectUnifiedVariant() {
+  const variant = unifiedVariantGroup.querySelector('input:checked').value;
+  for (const options of insertOptions) options.hidden = options.dataset.unifiedVariant !== variant;
+}
+unifiedVariantGroup.addEventListener('change', selectUnifiedVariant);
+selectUnifiedVariant();
 
 const unifiedMicrophone = stage.querySelector('.voice-toolbar__microphone');
 editorStateGroup.addEventListener('change', () => {
@@ -323,6 +364,7 @@ function resizeDescription() {
 dictationTranscript.addEventListener('input', resizeDescription);
 descriptionAfterAudio.addEventListener('input', resizeDescription);
 resizeDescription();
+dictationTranscript.focus({ preventScroll: true });
 document.fonts.ready.then(resizeDescription);
 const audioLayoutResize = new ResizeObserver(() => {
   if (inlineAudio) resizeDescription();

@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Голосовой ввод</title>
+  <title>Голосовой ввод - Эксперименты</title>
+  <link rel="icon" type="image/png" href="favicon-flat.png">
   <link rel="stylesheet" href="vendor/ui-kit/tokens.css">
   <link rel="stylesheet" href="vendor/ui-kit/components/demo-frame/demo-frame.css">
   <link rel="stylesheet" href="vendor/ui-kit/components/toolbar/toolbar.css">
@@ -11,13 +12,13 @@
   <link rel="stylesheet" href="vendor/ui-kit/components/button/button.css">
   <link rel="stylesheet" href="vendor/ui-kit/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/demo-frame.css?v=toggle-play-icon-offset">
+  <link rel="stylesheet" href="css/demo-frame.css?v=paused-play-size">
   <link rel="stylesheet" href="css/scene-background.css?v=unified-audio-without-toolbar">
-  <link rel="stylesheet" href="css/voice-toolbar.css?v=dictation-svg">
+  <link rel="stylesheet" href="css/voice-toolbar.css?v=unified-placeholder">
   <link rel="stylesheet" href="css/audio-recording.css?v=audio-toolbar-visible">
   <script defer src="vendor/ui-kit/components/demo-frame/demo-frame.js"></script>
   <script defer src="js/audio-recording.js?v=audio-selection-without-transcript"></script>
-  <script defer src="js/demo-frame.js?v=dictation-icon-options"></script>
+  <script defer src="js/demo-frame.js?v=main-demo-link"></script>
 </head>
 <body>
   <template id="demo-panel-options-template">
@@ -366,6 +367,79 @@
         </div>
         <label class="voice-window__block voice-window__transcript">
           <input class="voice-window__radio" type="radio" name="toggle-voice-output" value="text" aria-label="Текст" checked>
+          <span class="voice-window__text">нужно отрисовать объединенный механизм голосового ввода и отправки аудиосообщения также нужно добавить возможность голосового ввода в любое поле на сайте по шорткату</span>
+        </label>
+      </section>
+      <section class="voice-window voice-window--variants" data-voice-scenario="links-on-background" aria-label="Окно голосового ввода" hidden>
+        <div class="voice-window__toolbar">
+          <div class="voice-window__audio">
+            <time class="voice-window__timer" datetime="PT12S">0:12</time>
+            <span class="voice-window__waveform" aria-hidden="true"></span>
+          </div>
+          <div class="voice-window__playback">
+            <button type="button" class="btn btn--link btn--style-info btn--icon" data-unified-pause aria-label="Пауза">
+              <span class="btn__icon" aria-hidden="true">&#xE639;</span>
+            </button>
+            <button type="button" class="btn btn--link btn--style-info btn--icon" data-unified-restart aria-label="Сброс">
+              <span class="btn__icon" aria-hidden="true">&#xE629;</span>
+            </button>
+            <span class="voice-window__reaction" aria-hidden="true">
+              <img src="assets/voice-toolbar/add-reaction.svg" width="18" height="18" alt="">
+            </span>
+          </div>
+          <div class="voice-window__insert-options voice-window__insert-options--pill">
+            <button type="button" class="btn btn--link btn--style-info btn--size-m" data-insert-voice="text"><span class="btn__caption">Вставить текст</span></button>
+            <span class="voice-window__insert-divider" aria-hidden="true"></span>
+            <button type="button" class="btn btn--link btn--style-info btn--size-m" data-insert-voice="audio" aria-label="Вставить аудио"><span class="btn__caption">аудио</span></button>
+          </div>
+          <button type="button" class="close-button close-button--external voice-window__dismiss" aria-label="Закрыть">
+            <img src="assets/voice-toolbar/unified-close.svg" width="28" height="28" alt="">
+          </button>
+        </div>
+        <p class="voice-window__transcript">
+          <span class="voice-window__text">нужно отрисовать объединенный механизм голосового ввода и отправки аудиосообщения также нужно добавить возможность голосового ввода в любое поле на сайте по шорткату</span>
+        </p>
+      </section>
+      <section class="voice-window voice-window--variants" data-voice-scenario="icon-tumbler-with-caption" aria-label="Окно голосового ввода" hidden>
+        <div class="voice-window__toolbar">
+          <label class="voice-window__audio voice-window__preview">
+            <input class="voice-window__preview-input" type="radio" name="voice-preview" value="audio" aria-label="Осциллограмма">
+            <time class="voice-window__timer" datetime="PT12S">0:12</time>
+            <span class="voice-window__waveform" aria-hidden="true"></span>
+          </label>
+          <div class="voice-window__playback">
+            <button type="button" class="btn btn--link btn--style-info btn--icon" data-unified-pause aria-label="Пауза">
+              <span class="btn__icon" aria-hidden="true">&#xE639;</span>
+            </button>
+            <button type="button" class="btn btn--link btn--style-info btn--icon" data-unified-restart aria-label="Сброс">
+              <span class="btn__icon" aria-hidden="true">&#xE629;</span>
+            </button>
+            <span class="voice-window__reaction" aria-hidden="true">
+              <img src="assets/voice-toolbar/add-reaction.svg" width="18" height="18" alt="">
+            </span>
+          </div>
+          <div class="voice-window__insert-options voice-window__insert-options--tumbler">
+            <div class="voice-window__tumbler-track voice-window__tumbler-track--captioned">
+              <span class="voice-window__tumbler-label">Вставить</span>
+              <div class="tumbler tumbler--size-l" role="radiogroup" aria-label="Формат вставки">
+                <label class="tumbler__item">
+                  <input class="tumbler__input" type="radio" name="voice-format-9" value="audio" aria-label="Аудио">
+                  <span class="tumbler__icon" aria-hidden="true">&#xE90E;</span>
+                </label>
+                <label class="tumbler__item">
+                  <input class="tumbler__input" type="radio" name="voice-format-9" value="text" aria-label="Текст" checked>
+                  <span class="tumbler__icon" aria-hidden="true">&#xEAC9;</span>
+                </label>
+              </div>
+              <button type="button" class="btn btn--filled btn--style-info btn--size-l btn--icon voice-window__tumbler-confirm voice-window__confirm" data-insert-voice aria-label="Вставить текст"><span class="btn__icon" aria-hidden="true">&#xE740;</span></button>
+            </div>
+          </div>
+          <button type="button" class="close-button close-button--external voice-window__dismiss" aria-label="Закрыть">
+            <img src="assets/voice-toolbar/unified-close.svg" width="28" height="28" alt="">
+          </button>
+        </div>
+        <label class="voice-window__transcript voice-window__preview">
+          <input class="voice-window__preview-input" type="radio" name="voice-preview" value="text" aria-label="Текст" checked>
           <span class="voice-window__text">нужно отрисовать объединенный механизм голосового ввода и отправки аудиосообщения также нужно добавить возможность голосового ввода в любое поле на сайте по шорткату</span>
         </label>
       </section>
