@@ -149,6 +149,162 @@
   background: var(--background-background-color);
 }
 
+.scene-background__messages-body {
+  position: relative;
+  isolation: isolate;
+  width: 819px;
+  overflow: hidden;
+  background: var(--background-unaccented_background-color);
+}
+
+.scene-background__messages-body img {
+  position: absolute;
+  top: -16px;
+  left: -10px;
+}
+
+.scene-background__messages-body::before,
+.scene-background__messages-body::after {
+  position: absolute;
+  z-index: 1;
+  content: "";
+}
+
+.scene-background__messages-body::before {
+  top: 72px;
+  left: 71px;
+  width: 1px;
+  height: 18px;
+  background: var(--background-background-color);
+}
+
+.demo-stage:has(.messages-microphone:not([hidden])) .scene-background__messages-body::before {
+  background: linear-gradient(var(--text-text-color), var(--text-text-color)) center / 1px 16px no-repeat,
+    var(--background-background-color);
+}
+
+/* Закрываем поле и кнопки, которые входят в фоновое изображение панели. */
+.demo-stage:has(.voice-window--messages:not([hidden])) .scene-background__messages-body::before {
+  top: 66px;
+  left: 67px;
+  width: 738px;
+  height: 54px;
+  background: var(--background-unaccented_background-color);
+}
+
+.scene-background__messages-body::after {
+  top: 529px;
+  left: 43px;
+  width: 723px;
+  bottom: 0;
+  background: var(--background-unaccented_background-color);
+}
+
+.scene-background__input-field-body {
+  position: relative;
+  width: 796px;
+  overflow: hidden;
+  background: var(--background-background-color);
+}
+
+.scene-background__input-field-body img {
+  position: absolute;
+  top: -13.44%;
+  left: -134.67%;
+  width: 241.21%;
+  height: 115.56%;
+}
+
+.scene-input-field {
+  position: absolute;
+  top: 312px;
+  right: 90px;
+  box-sizing: border-box;
+  width: 460px;
+  height: 24px;
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 1px solid var(--border-unaccented_border-color);
+  background: var(--background-background-color);
+  color: var(--text-text-color);
+  font: inherit;
+  font-size: 14px;
+}
+
+.scene-input-field:focus {
+  outline: none;
+  caret-color: var(--text-text-color);
+}
+
+.scene-input-shortcut {
+  top: 676px;
+  left: calc(50% - 6px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.demo-stage[data-location="input-field"]:has(.voice-window--input-field[hidden]) .scene-input-shortcut {
+  display: block;
+}
+
+.voice-window--input-field {
+  top: 336px;
+  right: 82px;
+  width: 481px;
+}
+
+.voice-window--input-field > .voice-window__input-dismiss {
+  top: 6px;
+  right: auto;
+  left: 100%;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.voice-window--input-field .voice-window__input-confirm {
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+  box-shadow: 0 0 calc(var(--blur-shadow-blur_d) / 2) var(--color-shadow-color_d);
+}
+
+.voice-window--input-field .voice-window__input-confirm .btn__icon {
+  padding-bottom: 0;
+}
+
+.demo-stage:is([data-location="messages"], [data-location="input-field"]) > [data-task-editor],
+.demo-stage[data-location="messages"] .scene-background__help-task,
+.demo-stage:not([data-location="messages"]) .scene-background__help-messages {
+  display: none;
+}
+
+.voice-window--messages {
+  top: 68px;
+  right: 62px;
+  width: 742px;
+}
+
+/* Активная область поверх микрофона на изображении панели сообщений. */
+.messages-microphone {
+  position: absolute;
+  top: 66px;
+  right: 173px;
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
 .demo-stage:has(.editor-audio:not([hidden])) .scene-background__editor-divider-cover {
   display: none;
 }

@@ -691,7 +691,8 @@ body {
   color: var(--text-label_contrast_text-color);
 }
 
-.voice-window--variants:has(.voice-window__insert-options--tumbler:not([hidden])) .voice-window__preview:has(:checked) {
+.voice-window--variants:has(.voice-window__insert-options--tumbler:not([hidden]))
+  :is(.voice-window__preview:has(:checked), .voice-window--messages .voice-window__transcript) {
   background: var(--background-background-color);
   color: var(--text-text-color);
   box-shadow: 0 0 calc(var(--blur-shadow-blur_d) / 2) var(--color-shadow-color_d);

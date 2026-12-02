@@ -2,13 +2,26 @@ const canvas = document.getElementById('demo-canvas');
 const stage = document.getElementById('demo-stage');
 
 const voiceWindow = stage.querySelector('.voice-window--variants');
-const insertOptions = voiceWindow.querySelectorAll('[data-unified-variant]');
+const messagesWindow = stage.querySelector('.voice-window--messages');
+const messagesDismiss = messagesWindow.querySelector('.voice-window__dismiss');
+const taskInsertOptions = [...voiceWindow.querySelectorAll('[data-unified-variant]')];
+const messagesInsertOptions = taskInsertOptions.map(options => {
+  const preview = options.cloneNode(true);
+  preview.inert = true;
+  for (const input of preview.querySelectorAll('.tumbler__input')) {
+    input.removeAttribute('name');
+  }
+  return preview;
+});
+messagesDismiss.before(...messagesInsertOptions);
+const insertOptions = [...taskInsertOptions, ...messagesInsertOptions];
 const tumblerChoices = voiceWindow.querySelectorAll('.tumbler__input, .voice-window__preview-input');
 const previewInputs = voiceWindow.querySelectorAll('.voice-window__preview-input');
 const tumblerConfirmButtons = voiceWindow.querySelectorAll('.voice-window__tumbler-confirm');
 const editorAudio = document.getElementById('editor-audio');
 const processingControls = document.getElementById('voice-processing-controls').content;
 const rawText = voiceWindow.querySelector('.voice-window__text').textContent.trim();
+messagesWindow.querySelector('.voice-window__transcript').textContent = rawText;
 const processedText = 'Нужно отрисовать объединенный механизм голосового ввода и отправки аудиосообщения. Также нужно добавить возможность голосового ввода в любое поле на сайте по шорткату';
 const sampleOpening = 'Сейчас голосовой ввод работает только в БТР.';
 const sampleText = `${sampleOpening} По проекту добавим возможность ввода во все поля на сайте`;
@@ -349,7 +362,7 @@ function getDescriptionLineBottom() {
 }
 
 function resizeDescription() {
-  if (dictationTranscript.hidden) return;
+  if (dictationTranscript.hidden || stage.dataset.location !== 'tasks') return;
   let height = resizeTextArea(dictationTranscript);
   if (inlineAudio) {
     height = dictationTranscript.value ? height : 0;
@@ -363,8 +376,69 @@ function resizeDescription() {
 
 dictationTranscript.addEventListener('input', resizeDescription);
 descriptionAfterAudio.addEventListener('input', resizeDescription);
-resizeDescription();
-dictationTranscript.focus({ preventScroll: true });
+
+const locationGroup = scenarioCard.querySelector('[aria-labelledby="demo-location-title"]');
+const taskBody = stage.querySelector('.scene-background__task-body');
+const messagesBody = stage.querySelector('.scene-background__messages-body');
+const messagesMicrophone = stage.querySelector('.messages-microphone');
+const inputFieldBody = stage.querySelector('.scene-background__input-field-body');
+const inputField = stage.querySelector('.scene-input-field');
+const inputFieldWindow = stage.querySelector('.voice-window--input-field');
+const inputFieldDismiss = inputFieldWindow.querySelector('.voice-window__dismiss');
+
+inputFieldDismiss.addEventListener('click', () => {
+  inputFieldWindow.hidden = true;
+  inputField.focus({ preventScroll: true });
+});
+
+document.addEventListener('keydown', event => {
+  if (stage.dataset.location !== 'input-field' || !event.ctrlKey || !event.shiftKey ||
+      event.altKey || event.metaKey || event.code !== 'KeyC') return;
+
+  event.preventDefault();
+  if (!inputFieldWindow.hidden) return;
+  inputFieldWindow.hidden = false;
+  inputFieldDismiss.focus({ preventScroll: true });
+});
+
+function setMessagesWindowOpen(open) {
+  messagesWindow.hidden = !open;
+  messagesMicrophone.hidden = open || messagesBody.hidden;
+}
+
+messagesDismiss.addEventListener('click', () => {
+  setMessagesWindowOpen(false);
+  messagesMicrophone.focus({ preventScroll: true });
+});
+messagesMicrophone.addEventListener('click', () => {
+  setMessagesWindowOpen(true);
+  messagesDismiss.focus({ preventScroll: true });
+});
+
+function selectLocation() {
+  const location = locationGroup.querySelector('input:checked').value;
+  const showMessages = location === 'messages';
+  const showInputField = location === 'input-field';
+  stage.dataset.location = location;
+  taskBody.hidden = location !== 'tasks';
+  messagesBody.hidden = !showMessages;
+  inputFieldBody.hidden = !showInputField;
+  inputField.hidden = !showInputField;
+  inputFieldWindow.hidden = !showInputField;
+  setMessagesWindowOpen(showMessages);
+  editorStateGroup.hidden = location !== 'tasks';
+  unifiedVariantGroup.hidden = showInputField;
+
+  if (location !== 'tasks') {
+    closeUnifiedWindow();
+  } else {
+    resizeDescription();
+  }
+}
+
+locationGroup.addEventListener('change', selectLocation);
+selectLocation();
+if (stage.dataset.location === 'tasks') dictationTranscript.focus({ preventScroll: true });
 document.fonts.ready.then(resizeDescription);
 const audioLayoutResize = new ResizeObserver(() => {
   if (inlineAudio) resizeDescription();
