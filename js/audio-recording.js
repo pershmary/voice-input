@@ -1,9 +1,13 @@
 function bindAudioWidgetSelection(widget, remove, isSelectable) {
   const clearSelection = () => widget.removeAttribute('data-audio-selected');
 
+  widget.addEventListener('pointerdown', event => {
+    if (event.button === 0 && event.target.closest('.editor-audio__volume')) event.preventDefault();
+  });
+
   widget.addEventListener('click', event => {
-    const button = event.target.closest('button');
-    if (!isSelectable() || (button && button !== widget)) return;
+    const control = event.target.closest('button, .editor-audio__volume');
+    if (!isSelectable() || (control && control !== widget)) return;
     widget.setAttribute('data-audio-selected', '');
     widget.focus({ preventScroll: true });
   });

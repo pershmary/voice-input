@@ -75,6 +75,33 @@
   content: none;
 }
 
+.voice-toolbar[aria-disabled="true"] {
+  --tb-bd: color-mix(in srgb, var(--border-info_border-color) 10%, transparent);
+  --tb-ic-def: var(--icon-readonly_icon-color);
+  background-image: linear-gradient(rgb(255 255 255 / 20%), rgb(255 255 255 / 20%));
+}
+
+.voice-toolbar[aria-disabled="true"] :is(.tb__caption, .tb__arrow) {
+  color: var(--text-readonly_text-color);
+}
+
+.voice-toolbar[aria-disabled="true"] .voice-toolbar__assistant {
+  opacity: 0.5;
+}
+
+.voice-toolbar[aria-disabled="true"] .voice-toolbar__close {
+  --clb-ic-r: var(--icon-readonly_icon-color);
+  --clb-ic-h: var(--icon-readonly_icon-color);
+}
+
+.voice-toolbar[aria-disabled="true"] .voice-toolbar__close::before {
+  content: "";
+}
+
+.voice-toolbar[aria-disabled="true"] .voice-toolbar__close img {
+  display: none;
+}
+
 .voice-launch {
   position: relative;
   display: flex;
@@ -218,9 +245,9 @@
 .dictation-preview {
   position: absolute;
   top: 157px;
-  left: 814px;
+  left: var(--task-description-left);
   box-sizing: border-box;
-  width: 720px;
+  width: var(--task-description-width);
   min-height: 53px;
   padding: 2px 0 9px;
   border: 0;
@@ -274,7 +301,8 @@
 }
 
 .dictation-transcript[aria-busy="true"] + .dictation-preview .dictation-preview__draft,
-.voice-window[data-processing] .voice-window__text {
+.voice-window[data-processing] .voice-window__text,
+.editor-audio[data-processing] .editor-audio__transcript {
   opacity: 1;
   color: transparent;
   background-image: linear-gradient(90deg, rgb(0 0 0 / 30%), var(--text-info_text-color) 50%, rgb(0 0 0 / 30%));
@@ -295,7 +323,8 @@
   }
 
   .dictation-transcript[aria-busy="true"] + .dictation-preview .dictation-preview__draft,
-  .voice-window[data-processing] .voice-window__text {
+  .voice-window[data-processing] .voice-window__text,
+  .editor-audio[data-processing] .editor-audio__transcript {
     animation: none;
     background-position: center;
   }
@@ -308,7 +337,8 @@
   }
 
   .dictation-transcript[aria-busy="true"] + .dictation-preview .dictation-preview__draft,
-  .voice-window[data-processing] .voice-window__text {
+  .voice-window[data-processing] .voice-window__text,
+  .editor-audio[data-processing] .editor-audio__transcript {
     animation: none;
     background-image: none;
     color: CanvasText;

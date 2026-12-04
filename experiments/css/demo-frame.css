@@ -332,28 +332,13 @@ body {
   align-items: center;
   gap: 6px;
   color: var(--text-info_text-color);
-  font-size: var(--font-font-size-font-size_l);
+  font-size: var(--font-font-size-font-size_m);
   letter-spacing: -0.0141em;
 }
 
 .voice-window__processing-controls .voice-processing-spinner {
   --voice-spinner-color: currentColor;
   display: block;
-}
-
-.voice-window__skip {
-  height: var(--inline_height-inline_height_m);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-label_text-color);
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-}
-
-.voice-window__skip:hover {
-  text-decoration: underline;
 }
 
 .voice-window--radio-buttons {

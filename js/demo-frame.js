@@ -1,130 +1,161 @@
 const canvas = document.getElementById('demo-canvas');
 const stage = document.getElementById('demo-stage');
 
-const voiceWindow = stage.querySelector('.voice-window--variants');
+const voiceWindow = stage.querySelector('.voice-window--tasks');
+const voiceToolbar = stage.querySelector('#voice-toolbar');
+const unifiedMicrophone = voiceToolbar.querySelector('.voice-toolbar__microphone');
 const messagesWindow = stage.querySelector('.voice-window--messages');
 const messagesDismiss = messagesWindow.querySelector('.voice-window__dismiss');
 const taskInsertOptions = [...voiceWindow.querySelectorAll('[data-unified-variant]')];
 const messagesInsertOptions = taskInsertOptions.map(options => {
-  const preview = options.cloneNode(true);
-  preview.inert = true;
-  for (const input of preview.querySelectorAll('.tumbler__input')) {
-    input.removeAttribute('name');
+  const copy = options.cloneNode(true);
+  for (const input of copy.querySelectorAll('.tumbler__input')) {
+    input.name = `messages-${input.name}`;
   }
-  return preview;
+  return copy;
 });
 messagesDismiss.before(...messagesInsertOptions);
 const insertOptions = [...taskInsertOptions, ...messagesInsertOptions];
-const tumblerChoices = voiceWindow.querySelectorAll('.tumbler__input, .voice-window__preview-input');
 const previewInputs = voiceWindow.querySelectorAll('.voice-window__preview-input');
-const tumblerConfirmButtons = voiceWindow.querySelectorAll('.voice-window__tumbler-confirm');
 const editorAudio = document.getElementById('editor-audio');
+const editorAudioTranscript = editorAudio.querySelector('.editor-audio__transcript');
 const processingControls = document.getElementById('voice-processing-controls').content;
 const rawText = voiceWindow.querySelector('.voice-window__text').textContent.trim();
-messagesWindow.querySelector('.voice-window__transcript').textContent = rawText;
 const processedText = 'Нужно отрисовать объединенный механизм голосового ввода и отправки аудиосообщения. Также нужно добавить возможность голосового ввода в любое поле на сайте по шорткату';
 const sampleOpening = 'Сейчас голосовой ввод работает только в БТР.';
 const sampleText = `${sampleOpening} По проекту добавим возможность ввода во все поля на сайте`;
-editorAudio.querySelector('.editor-audio__transcript').textContent = processedText;
 
 const processingDuration = 2000;
+const recordingDuration = 12000;
+const recordingSampleInterval = 80;
 stage.style.setProperty('--dictation-processing-duration', `${processingDuration}ms`);
 let unifiedProcessingTimeout;
-let unifiedRecordingInterval;
-let toggleUnifiedRecordingPause;
+let editorAudioProcessingTimeout;
 
-function setUnifiedRecordingPaused(paused) {
-  voiceWindow.toggleAttribute('data-recording-paused', paused);
-  const button = voiceWindow.querySelector('[data-unified-pause]');
-  button.setAttribute('aria-label', paused ? 'Продолжить' : 'Пауза');
-  button.firstElementChild.textContent = paused ? '\uE9B1' : '\uE639';
-}
-
-function startUnifiedRecording() {
-  clearInterval(unifiedRecordingInterval);
-  setUnifiedRecordingPaused(false);
-  const words = rawText.split(/\s+/);
-  const duration = 12000;
-  const sampleInterval = 80;
-  let startedAt = performance.now();
-  let recordedTime = 0;
-  let displayedSeconds = -1;
+function createRecordingTranscriptRenderer(transcript, text) {
+  const words = text.split(/\s+/);
   let displayedWords = -1;
 
-  voiceWindow.setAttribute('data-recording-preview', '');
-  for (const bar of voiceWindow.querySelector('.voice-window__waveform').children) {
-    bar.style.removeProperty('--recording-height');
-  }
-
-  function render(elapsed) {
-    const seconds = Math.floor(elapsed / 1000);
-    if (seconds !== displayedSeconds) {
-      const timer = voiceWindow.querySelector('.voice-window__timer');
-      timer.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-      timer.dateTime = `PT${seconds}S`;
-      displayedSeconds = seconds;
-    }
-
-    const wordCount = Math.floor(elapsed / duration * words.length);
-    if (wordCount !== displayedWords) {
-      const transcript = voiceWindow.querySelector('.voice-window__text');
-      transcript.textContent = wordCount ? words.slice(0, wordCount).join(' ') : 'Здесь появится текст';
-      transcript.classList.toggle('voice-window__text--placeholder', wordCount === 0);
-      displayedWords = wordCount;
-    }
-
-    const sample = Math.floor(elapsed / sampleInterval);
-    const bars = voiceWindow.querySelector('.voice-window__waveform').children;
-    for (let index = 0; index < Math.min(sample, bars.length); index++) {
-      const recordedSample = sample - index;
-      const envelope = Math.max(0, Math.sin(recordedSample * 0.31));
-      const variation = 0.4 + 0.6 * Math.abs(Math.sin(recordedSample * 1.7));
-      const height = 2 + Math.round(18 * envelope * variation);
-      bars[index].style.setProperty('--recording-height', `${height}px`);
-    }
-  }
-
-  function update() {
-    const elapsed = Math.min(recordedTime + performance.now() - startedAt, duration);
-    render(elapsed);
-    if (elapsed === duration) clearInterval(unifiedRecordingInterval);
-    return elapsed;
-  }
-
-  toggleUnifiedRecordingPause = () => {
-    const paused = !voiceWindow.hasAttribute('data-recording-paused');
-    if (paused) {
-      recordedTime = update();
-      clearInterval(unifiedRecordingInterval);
-    } else if (recordedTime < duration) {
-      startedAt = performance.now();
-      unifiedRecordingInterval = setInterval(update, sampleInterval);
-    }
-    setUnifiedRecordingPaused(paused);
+  return elapsed => {
+    const wordCount = Math.floor(elapsed / recordingDuration * words.length);
+    if (wordCount === displayedWords) return;
+    transcript.textContent = wordCount ? words.slice(0, wordCount).join(' ') : 'Здесь появится текст';
+    transcript.classList.toggle('voice-window__text--placeholder', wordCount === 0);
+    displayedWords = wordCount;
   };
+}
 
-  render(0);
-  unifiedRecordingInterval = setInterval(update, sampleInterval);
+function bindVoiceRecording(panel, { text = rawText } = {}) {
+  const pauseButton = panel.querySelector('[data-unified-pause]');
+  const timer = panel.querySelector('.voice-window__timer');
+  const bars = panel.querySelector('.voice-window__waveform').children;
+  const transcript = panel.querySelector('.voice-window__text');
+  let interval;
+  let togglePause;
+
+  function setPaused(paused) {
+    panel.toggleAttribute('data-recording-paused', paused);
+    pauseButton.setAttribute('aria-label', paused ? 'Продолжить' : 'Пауза');
+    const resumeIcon = panel.hasAttribute('data-text-only') ? '\uEC80' : '\uE9B1';
+    pauseButton.firstElementChild.textContent = paused ? resumeIcon : '\uE639';
+  }
+
+  function stop() {
+    clearInterval(interval);
+    togglePause = undefined;
+  }
+
+  function start() {
+    stop();
+    setPaused(false);
+    const renderTranscript = createRecordingTranscriptRenderer(transcript, text);
+    let startedAt = performance.now();
+    let recordedTime = 0;
+    let displayedSeconds = -1;
+
+    panel.setAttribute('data-recording-preview', '');
+    for (const bar of bars) bar.style.removeProperty('--recording-height');
+
+    function render(elapsed) {
+      const seconds = Math.floor(elapsed / 1000);
+      if (seconds !== displayedSeconds) {
+        timer.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+        timer.dateTime = `PT${seconds}S`;
+        displayedSeconds = seconds;
+      }
+
+      renderTranscript(elapsed);
+
+      const sample = Math.floor(elapsed / recordingSampleInterval);
+      for (let index = 0; index < Math.min(sample, bars.length); index++) {
+        const recordedSample = sample - index;
+        const envelope = Math.max(0, Math.sin(recordedSample * 0.31));
+        const variation = 0.4 + 0.6 * Math.abs(Math.sin(recordedSample * 1.7));
+        const height = 2 + Math.round(18 * envelope * variation);
+        bars[index].style.setProperty('--recording-height', `${height}px`);
+      }
+    }
+
+    function update() {
+      const elapsed = Math.min(recordedTime + performance.now() - startedAt, recordingDuration);
+      render(elapsed);
+      if (elapsed === recordingDuration) clearInterval(interval);
+      return elapsed;
+    }
+
+    togglePause = () => {
+      const paused = !panel.hasAttribute('data-recording-paused');
+      if (paused) {
+        recordedTime = update();
+        clearInterval(interval);
+      } else if (recordedTime < recordingDuration) {
+        startedAt = performance.now();
+        interval = setInterval(update, recordingSampleInterval);
+      }
+      setPaused(paused);
+    };
+
+    render(0);
+    interval = setInterval(update, recordingSampleInterval);
+  }
+
+  pauseButton.addEventListener('click', () => togglePause?.());
+  pauseButton.before(document.getElementById('voice-paused-play').content.cloneNode(true));
+  panel.querySelector('[data-unified-restart]').addEventListener('click', start);
+  return { start, stop };
+}
+
+const taskRecording = bindVoiceRecording(voiceWindow);
+const messagesRecording = bindVoiceRecording(messagesWindow);
+
+function startVoiceProcessing(panel, finish, text = processedText) {
+  panel.setAttribute('data-processing', '');
+  panel.querySelector('.voice-window__skip')?.focus({ preventScroll: true });
+  return setTimeout(() => finish(text), processingDuration);
+}
+
+function setUnifiedWindowOpen(open) {
+  voiceWindow.hidden = !open;
+  voiceToolbar.setAttribute('aria-disabled', String(open));
+  unifiedMicrophone.disabled = open;
+  unifiedMicrophone.setAttribute('aria-expanded', String(open));
 }
 
 function closeUnifiedWindow() {
   clearTimeout(unifiedProcessingTimeout);
-  clearInterval(unifiedRecordingInterval);
-  toggleUnifiedRecordingPause = undefined;
-  voiceWindow.hidden = true;
+  taskRecording.stop();
+  setUnifiedWindowOpen(false);
   voiceWindow.removeAttribute('data-processing');
   for (const input of previewInputs) input.disabled = false;
   voiceWindow.style.removeProperty('top');
-  unifiedMicrophone.setAttribute('aria-expanded', 'false');
 }
 
 function openUnifiedWindow() {
-  if (unifiedMicrophone.getAttribute('aria-expanded') === 'true') return;
-  selectTumblerOutput('text');
-  startUnifiedRecording();
+  if (!voiceWindow.hidden) return;
+  selectTaskOutput('text');
+  taskRecording.start();
   voiceWindow.style.top = `${getDescriptionLineBottom()}px`;
-  voiceWindow.hidden = false;
-  unifiedMicrophone.setAttribute('aria-expanded', 'true');
+  setUnifiedWindowOpen(true);
   voiceWindow.focus({ preventScroll: true });
 }
 
@@ -133,11 +164,17 @@ function dismissUnifiedWindow() {
   dictationTranscript.focus({ preventScroll: true });
 }
 
-function removeUnifiedAudio() {
+function hideUnifiedAudio() {
+  clearTimeout(editorAudioProcessingTimeout);
+  editorAudio.removeAttribute('data-processing');
   clearEditorAudioSelection();
   editorAudio.hidden = true;
   dictationTranscript.hidden = false;
   joinDescription();
+}
+
+function removeUnifiedAudio() {
+  hideUnifiedAudio();
   resizeDescription();
   unifiedMicrophone.focus({ preventScroll: true });
 }
@@ -145,8 +182,8 @@ function removeUnifiedAudio() {
 function finishUnifiedProcessing(text) {
   const restoreFocus = voiceWindow.contains(document.activeElement);
   closeUnifiedWindow();
-  const { value, selectionStart, selectionEnd } = dictationTranscript;
-  writeInsertion({ value, selectionStart, selectionEnd }, text);
+  writeInsertion(dictationTranscript, text);
+  resizeDescription();
   if (restoreFocus) dictationTranscript.focus({ preventScroll: true });
 }
 
@@ -154,54 +191,62 @@ const clearEditorAudioSelection = bindAudioWidgetSelection(
   editorAudio, removeUnifiedAudio, () => !editorAudio.hidden && !editorAudio.disabled
 );
 function insertUnifiedText() {
-  clearInterval(unifiedRecordingInterval);
-  voiceWindow.setAttribute('data-processing', '');
+  taskRecording.stop();
   for (const input of previewInputs) input.disabled = true;
-  voiceWindow.querySelector('.voice-window__skip').focus({ preventScroll: true });
-  unifiedProcessingTimeout = setTimeout(() => finishUnifiedProcessing(processedText), processingDuration);
+  unifiedProcessingTimeout = startVoiceProcessing(voiceWindow, finishUnifiedProcessing);
 }
 
 function insertUnifiedAudio() {
   closeUnifiedWindow();
   if (dictationTranscript.value) splitDescription();
   else dictationTranscript.hidden = true;
+  editorAudioTranscript.textContent = rawText;
   editorAudio.hidden = false;
+  editorAudioProcessingTimeout = startVoiceProcessing(editorAudio, text => {
+    editorAudioTranscript.textContent = text;
+    editorAudio.removeAttribute('data-processing');
+  });
   resizeDescription();
   editorAudio.focus({ preventScroll: true });
 }
 
-function selectTumblerOutput(value) {
-  for (const choice of tumblerChoices) choice.checked = choice.value === value;
-  for (const button of tumblerConfirmButtons) {
-    button.setAttribute('aria-label', value === 'audio' ? 'Вставить аудио' : 'Вставить текст');
+function bindVoiceInsertion(panel, insertText, insertAudio) {
+  const choices = panel.querySelectorAll('.tumbler__input, .voice-window__preview-input');
+  const confirmButtons = panel.querySelectorAll('.voice-window__tumbler-confirm');
+
+  function selectOutput(value) {
+    for (const choice of choices) choice.checked = choice.value === value;
+    for (const button of confirmButtons) {
+      button.setAttribute('aria-label', value === 'audio' ? 'Вставить аудио' : 'Вставить текст');
+    }
   }
+
+  for (const button of panel.querySelectorAll('[data-insert-voice]')) {
+    button.addEventListener('click', button.dataset.insertVoice === 'text' ? insertText : insertAudio);
+  }
+  for (const choice of choices) {
+    choice.addEventListener('change', () => selectOutput(choice.value));
+  }
+  for (const button of confirmButtons) {
+    const options = button.closest('[data-unified-variant]');
+    button.addEventListener('click', () => {
+      if (options.querySelector('.tumbler__input:checked').value === 'audio') {
+        insertAudio();
+      } else {
+        insertText();
+      }
+    });
+  }
+
+  return selectOutput;
 }
 
 voiceWindow.tabIndex = -1;
 voiceWindow.querySelector('.voice-window__toolbar').prepend(processingControls.cloneNode(true));
 voiceWindow.querySelector('.voice-window__dismiss').addEventListener('click', dismissUnifiedWindow);
-const pauseButton = voiceWindow.querySelector('[data-unified-pause]');
-pauseButton.addEventListener('click', () => toggleUnifiedRecordingPause?.());
-pauseButton.before(document.getElementById('voice-paused-play').content.cloneNode(true));
-voiceWindow.querySelector('[data-unified-restart]').addEventListener('click', startUnifiedRecording);
 voiceWindow.querySelector('.voice-window__skip').addEventListener('click', () => finishUnifiedProcessing(rawText));
 
-for (const button of voiceWindow.querySelectorAll('[data-insert-voice]')) {
-  button.addEventListener('click', button.dataset.insertVoice === 'text' ? insertUnifiedText : insertUnifiedAudio);
-}
-for (const choice of tumblerChoices) {
-  choice.addEventListener('change', () => selectTumblerOutput(choice.value));
-}
-for (const button of tumblerConfirmButtons) {
-  const options = button.closest('[data-unified-variant]');
-  button.addEventListener('click', () => {
-    if (options.querySelector('.tumbler__input:checked').value === 'audio') {
-      insertUnifiedAudio();
-    } else {
-      insertUnifiedText();
-    }
-  });
-}
+const selectTaskOutput = bindVoiceInsertion(voiceWindow, insertUnifiedText, insertUnifiedAudio);
 
 const waveformPeaks = {
   7: 4, 8: 20, 9: 20, 10: 14, 11: 10, 12: 4,
@@ -260,30 +305,42 @@ const scenarioCard = document.createElement('div');
 scenarioCard.className = 'df-card df-card--scen';
 const panelOptions = document.getElementById('demo-panel-options-template').content.cloneNode(true);
 const editorStateGroup = panelOptions.querySelector('[aria-labelledby="demo-editor-state-title"]');
+const editorStates = { tasks: 'empty', messages: 'empty' };
 scenarioCard.append(panelOptions);
 frame.panel.querySelector('.df-panel__top').append(scenarioCard);
 
 const unifiedVariantGroup = scenarioCard.querySelector('[aria-labelledby="demo-unified-variant-title"]');
 function selectUnifiedVariant() {
   const variant = unifiedVariantGroup.querySelector('input:checked').value;
-  for (const options of insertOptions) options.hidden = options.dataset.unifiedVariant !== variant;
+  for (const options of insertOptions) {
+    options.hidden = options.dataset.unifiedVariant !== variant || Boolean(options.closest('[data-text-only]'));
+  }
 }
 unifiedVariantGroup.addEventListener('change', selectUnifiedVariant);
 selectUnifiedVariant();
 
-const unifiedMicrophone = stage.querySelector('.voice-toolbar__microphone');
-editorStateGroup.addEventListener('change', () => {
-  closeUnifiedWindow();
-  clearEditorAudioSelection();
-  editorAudio.hidden = true;
-  dictationTranscript.hidden = false;
-  joinDescription();
-  const withText = editorStateGroup.querySelector('input:checked').value === 'text';
-  dictationTranscript.value = withText ? sampleText : '';
+editorStateGroup.addEventListener('change', event => {
+  const { location } = stage.dataset;
+  const state = event.target.value;
+  editorStates[location] = state;
+
+  const inMessages = location === 'messages';
+  if (inMessages) {
+    hasMessagesAudio = false;
+    closeMessagesWindow();
+  } else {
+    closeUnifiedWindow();
+    hideUnifiedAudio();
+  }
+
+  const field = inMessages ? messagesEditor : dictationTranscript;
+  const withText = state === 'text';
+  field.value = withText ? sampleText : '';
   const caret = withText ? sampleOpening.length : 0;
-  dictationTranscript.setSelectionRange(caret, caret);
-  resizeDescription();
-  dictationTranscript.focus({ preventScroll: true });
+  field.setSelectionRange(caret, caret);
+  if (inMessages) resizeTextArea(field);
+  else resizeDescription();
+  field.focus({ preventScroll: true });
 });
 unifiedMicrophone.addEventListener('click', openUnifiedWindow);
 
@@ -378,16 +435,84 @@ dictationTranscript.addEventListener('input', resizeDescription);
 descriptionAfterAudio.addEventListener('input', resizeDescription);
 
 const locationGroup = scenarioCard.querySelector('[aria-labelledby="demo-location-title"]');
+const inputFieldOptions = scenarioCard.querySelector('#demo-input-field-options');
 const taskBody = stage.querySelector('.scene-background__task-body');
 const messagesBody = stage.querySelector('.scene-background__messages-body');
+const messagesComposer = stage.querySelector('.messages-composer');
+const messagesEditor = messagesComposer.querySelector('.messages-editor');
+const messagesRestart = messagesComposer.querySelector('.messages-restart-tip');
 const messagesMicrophone = stage.querySelector('.messages-microphone');
+const messagesVoiceDraft = stage.querySelector('.messages-voice-draft');
+const messagesHistory = stage.querySelector('.messages-history');
+const sentVoiceTemplate = document.getElementById('messages-sent-voice').content;
+const processingSpinner = processingControls.querySelector('.voice-processing-spinner');
+const sentTranscriptTimeouts = new Set();
+let messagesHistoryDay;
+let hasMessagesAudio = false;
+let messagesProcessingTimeout;
 const inputFieldBody = stage.querySelector('.scene-background__input-field-body');
-const inputField = stage.querySelector('.scene-input-field');
+const inputFieldEditor = stage.querySelector('.scene-input-editor');
+const inputField = inputFieldEditor.querySelector('.scene-input-field');
+const inputFieldMicrophone = inputFieldEditor.querySelector('.scene-input-microphone');
 const inputFieldWindow = stage.querySelector('.voice-window--input-field');
 const inputFieldDismiss = inputFieldWindow.querySelector('.voice-window__dismiss');
+const inputFieldTranscript = inputFieldWindow.querySelector('.voice-window__text');
+const inputFieldRecording = bindVoiceRecording(inputFieldWindow, {
+  text: inputFieldTranscript.textContent.trim()
+});
+let inputFieldProcessingTimeout;
+let inputFieldCapturedText = '';
+let inputFieldWidth;
 
-inputFieldDismiss.addEventListener('click', () => {
+function resizeInputField() {
+  if (inputFieldEditor.hidden) return;
+  resizeTextArea(inputField);
+  inputFieldWidth = inputField.offsetWidth;
+  stage.style.setProperty('--scene-input-field-height', `${inputFieldEditor.offsetHeight}px`);
+}
+
+function openInputFieldWindow() {
+  if (!inputFieldWindow.hidden) return;
+  inputFieldRecording.start();
+  inputFieldWindow.hidden = false;
+  inputFieldDismiss.focus({ preventScroll: true });
+}
+
+function closeInputFieldWindow() {
+  clearTimeout(inputFieldProcessingTimeout);
+  inputFieldRecording.stop();
   inputFieldWindow.hidden = true;
+  inputFieldWindow.removeAttribute('data-processing');
+}
+
+function finishInputFieldProcessing(text) {
+  closeInputFieldWindow();
+  writeInsertion(inputField, text);
+  resizeInputField();
+  inputField.focus({ preventScroll: true });
+}
+
+inputFieldWindow.querySelector('.voice-window__toolbar').prepend(processingControls.cloneNode(true));
+inputFieldWindow.querySelector('.voice-window__skip').addEventListener('click', () => {
+  finishInputFieldProcessing(inputFieldCapturedText);
+});
+inputFieldWindow.querySelector('.voice-window__input-confirm').addEventListener('click', () => {
+  inputFieldRecording.stop();
+  inputFieldCapturedText = inputFieldTranscript.classList.contains('voice-window__text--placeholder')
+    ? ''
+    : inputFieldTranscript.textContent;
+  const text = inputFieldCapturedText;
+  const processed = text ? text[0].toUpperCase() + text.slice(1) + '.' : '';
+  inputFieldProcessingTimeout = startVoiceProcessing(inputFieldWindow, finishInputFieldProcessing, processed);
+});
+
+inputField.addEventListener('input', resizeInputField);
+inputFieldOptions.querySelector('#demo-input-field-microphone').addEventListener('pointerdown', event => {
+  if (event.button === 0 && document.activeElement === inputField) event.preventDefault();
+});
+inputFieldMicrophone.addEventListener('click', openInputFieldWindow);
+inputFieldDismiss.addEventListener('click', () => {
+  closeInputFieldWindow();
   inputField.focus({ preventScroll: true });
 });
 
@@ -396,24 +521,119 @@ document.addEventListener('keydown', event => {
       event.altKey || event.metaKey || event.code !== 'KeyC') return;
 
   event.preventDefault();
-  if (!inputFieldWindow.hidden) return;
-  inputFieldWindow.hidden = false;
-  inputFieldDismiss.focus({ preventScroll: true });
+  openInputFieldWindow();
 });
 
 function setMessagesWindowOpen(open) {
   messagesWindow.hidden = !open;
-  messagesMicrophone.hidden = open || messagesBody.hidden;
+  messagesHistory.hidden = messagesBody.hidden || !messagesHistory.childElementCount;
+  messagesRestart.hidden = messagesHistory.hidden;
+  messagesVoiceDraft.hidden = messagesBody.hidden || !hasMessagesAudio;
+  const hideComposer = open || messagesBody.hidden || hasMessagesAudio;
+  messagesComposer.hidden = hideComposer;
+  messagesMicrophone.hidden = hideComposer;
+  messagesMicrophone.setAttribute('aria-expanded', String(open));
 }
 
-messagesDismiss.addEventListener('click', () => {
+function closeMessagesWindow() {
+  clearTimeout(messagesProcessingTimeout);
+  messagesRecording.stop();
+  messagesWindow.removeAttribute('data-processing');
   setMessagesWindowOpen(false);
+}
+
+function finishMessagesProcessing(text) {
+  const restoreFocus = messagesWindow.contains(document.activeElement);
+  closeMessagesWindow();
+  writeInsertion(messagesEditor, text);
+  resizeTextArea(messagesEditor);
+  if (restoreFocus) messagesEditor.focus({ preventScroll: true });
+}
+
+function insertMessagesText() {
+  messagesRecording.stop();
+  messagesProcessingTimeout = startVoiceProcessing(messagesWindow, finishMessagesProcessing);
+}
+
+function insertMessagesAudio() {
+  hasMessagesAudio = true;
+  closeMessagesWindow();
+  messagesVoiceDraft.focus({ preventScroll: true });
+}
+
+function closeMessagesVoiceDraft() {
+  hasMessagesAudio = false;
+  closeMessagesWindow();
+  messagesEditor.focus({ preventScroll: true });
+}
+
+function sendMessagesVoiceDraft() {
+  if (!hasMessagesAudio) return;
+
+  const now = new Date();
+  const day = now.toDateString();
+  if (messagesHistoryDay !== day) {
+    const date = document.createElement('time');
+    date.className = 'messages-history__date';
+    date.dateTime = now.toISOString();
+    date.textContent = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '');
+    messagesHistory.append(date);
+    messagesHistoryDay = day;
+  }
+
+  const message = sentVoiceTemplate.firstElementChild.cloneNode(true);
+  const time = message.querySelector('.messages-sent__time');
+  time.dateTime = now.toISOString();
+  time.textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  const transcript = message.querySelector('.messages-sent__transcript');
+  transcript.append(processingSpinner.cloneNode(true));
+  messagesHistory.append(message);
+
+  closeMessagesVoiceDraft();
+  stage.style.setProperty('--messages-composer-offset', `${messagesHistory.offsetHeight}px`);
+  messagesHistory.scrollTop = messagesHistory.scrollHeight;
+
+  const timeout = setTimeout(() => {
+    sentTranscriptTimeouts.delete(timeout);
+    transcript.textContent = processedText;
+    message.removeAttribute('data-processing');
+    message.querySelector('.messages-sent__more').hidden = false;
+  }, processingDuration);
+  sentTranscriptTimeouts.add(timeout);
+}
+
+const selectMessagesOutput = bindVoiceInsertion(messagesWindow, insertMessagesText, insertMessagesAudio);
+messagesVoiceDraft.querySelector('.messages-voice-draft__clear').addEventListener('click', closeMessagesVoiceDraft);
+messagesVoiceDraft.querySelector('.messages-voice-draft__send').addEventListener('click', sendMessagesVoiceDraft);
+messagesRestart.addEventListener('click', () => {
+  for (const timeout of sentTranscriptTimeouts) clearTimeout(timeout);
+  sentTranscriptTimeouts.clear();
+  messagesHistory.replaceChildren();
+  messagesHistoryDay = undefined;
+  stage.style.removeProperty('--messages-composer-offset');
+
+  editorStates.messages = 'empty';
+  editorStateGroup.querySelector('input[value="empty"]').checked = true;
+  messagesEditor.value = '';
+  closeMessagesVoiceDraft();
+  resizeTextArea(messagesEditor);
+});
+messagesEditor.addEventListener('input', () => resizeTextArea(messagesEditor));
+messagesDismiss.addEventListener('click', () => {
+  closeMessagesWindow();
   messagesMicrophone.focus({ preventScroll: true });
 });
 messagesMicrophone.addEventListener('click', () => {
+  messagesWindow.toggleAttribute('data-text-only', messagesEditor.value.length > 0);
+  selectMessagesOutput('text');
+  selectUnifiedVariant();
+  messagesRecording.start();
   setMessagesWindowOpen(true);
   messagesDismiss.focus({ preventScroll: true });
 });
+messagesWindow.querySelector('.voice-window__toolbar').prepend(processingControls.cloneNode(true));
+messagesWindow.querySelector('.voice-window__skip').addEventListener('click', () => finishMessagesProcessing(rawText));
+messagesWindow.querySelector('.voice-window__input-confirm').addEventListener('click', insertMessagesText);
 
 function selectLocation() {
   const location = locationGroup.querySelector('input:checked').value;
@@ -423,10 +643,17 @@ function selectLocation() {
   taskBody.hidden = location !== 'tasks';
   messagesBody.hidden = !showMessages;
   inputFieldBody.hidden = !showInputField;
-  inputField.hidden = !showInputField;
-  inputFieldWindow.hidden = !showInputField;
-  setMessagesWindowOpen(showMessages);
-  editorStateGroup.hidden = location !== 'tasks';
+  inputFieldEditor.hidden = !showInputField;
+  closeInputFieldWindow();
+  resizeInputField();
+  closeMessagesWindow();
+  inputFieldOptions.hidden = !showInputField;
+  editorStateGroup.hidden = showInputField;
+  if (!showInputField) {
+    for (const option of editorStateGroup.querySelectorAll('input')) {
+      option.checked = option.value === editorStates[location];
+    }
+  }
   unifiedVariantGroup.hidden = showInputField;
 
   if (location !== 'tasks') {
@@ -434,24 +661,32 @@ function selectLocation() {
   } else {
     resizeDescription();
   }
+  if (showInputField) inputField.focus({ preventScroll: true });
 }
 
 locationGroup.addEventListener('change', selectLocation);
 selectLocation();
 if (stage.dataset.location === 'tasks') dictationTranscript.focus({ preventScroll: true });
 document.fonts.ready.then(resizeDescription);
+document.fonts.ready.then(resizeInputField);
+const inputFieldResize = new ResizeObserver(() => {
+  if (!inputFieldEditor.hidden && inputField.offsetWidth !== inputFieldWidth) {
+    requestAnimationFrame(resizeInputField);
+  }
+});
+inputFieldResize.observe(inputField);
 const audioLayoutResize = new ResizeObserver(() => {
   if (inlineAudio) resizeDescription();
 });
 audioLayoutResize.observe(editorAudioPanel);
 
-function writeInsertion({ value, selectionStart, selectionEnd }, text) {
+function writeInsertion(field, text) {
+  const { value, selectionStart, selectionEnd } = field;
   const before = value.slice(0, selectionStart);
   const after = value.slice(selectionEnd);
   const prefix = text && /\S$/.test(before) ? ' ' : '';
   const suffix = text && /^\S/.test(after) ? ' ' : '';
-  dictationTranscript.value = text ? before + prefix + text + suffix + after : value;
+  field.value = text ? before + prefix + text + suffix + after : value;
   const caret = selectionStart + prefix.length + text.length;
-  dictationTranscript.setSelectionRange(caret, text ? caret : selectionEnd);
-  resizeDescription();
+  field.setSelectionRange(caret, text ? caret : selectionEnd);
 }

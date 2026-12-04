@@ -164,31 +164,29 @@
 }
 
 .scene-background__messages-body::before,
-.scene-background__messages-body::after {
+.scene-background__messages-body::after,
+.messages-sent-composer-background::after {
   position: absolute;
   z-index: 1;
   content: "";
 }
 
-.scene-background__messages-body::before {
-  top: 72px;
-  left: 71px;
-  width: 1px;
-  height: 18px;
-  background: var(--background-background-color);
-}
-
-.demo-stage:has(.messages-microphone:not([hidden])) .scene-background__messages-body::before {
-  background: linear-gradient(var(--text-text-color), var(--text-text-color)) center / 1px 16px no-repeat,
-    var(--background-background-color);
-}
-
 /* Закрываем поле и кнопки, которые входят в фоновое изображение панели. */
-.demo-stage:has(.voice-window--messages:not([hidden])) .scene-background__messages-body::before {
+.demo-stage:has(.voice-window--messages:not([hidden])) .scene-background__messages-body::before,
+.demo-stage:has(.voice-window--messages:not([hidden])) .messages-sent-composer-background::after {
   top: 66px;
   left: 67px;
   width: 738px;
   height: 54px;
+  background: var(--background-unaccented_background-color);
+}
+
+.demo-stage:has(.messages-voice-draft:not([hidden])) .scene-background__messages-body::before,
+.demo-stage:has(.messages-voice-draft:not([hidden])) .messages-sent-composer-background::after {
+  top: 61px;
+  left: 59px;
+  width: 753px;
+  height: 63px;
   background: var(--background-unaccented_background-color);
 }
 
@@ -202,6 +200,7 @@
 
 .scene-background__input-field-body {
   position: relative;
+  isolation: isolate;
   width: 796px;
   overflow: hidden;
   background: var(--background-background-color);
@@ -215,25 +214,85 @@
   height: 115.56%;
 }
 
-.scene-input-field {
+.demo-stage[data-location="input-field"] {
+  --scene-input-field-top: 312px;
+  --scene-input-line-height: 17px;
+  --scene-input-field-base-height: calc(var(--scene-input-line-height) + 8px);
+  --scene-input-field-height: var(--scene-input-field-base-height);
+}
+
+/* Сдвигаем следующие поля на фоновом изображении вместе с нижней границей редактора. */
+.scene-background__input-field-body::after {
   position: absolute;
-  top: 312px;
+  inset: calc(var(--scene-input-field-top) + var(--scene-input-field-base-height)) 10px 0 0;
+  background: var(--background-background-color);
+  content: "";
+}
+
+.scene-background__input-field-details {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  clip-path: inset(calc(var(--scene-input-field-top) + var(--scene-input-field-base-height)) 10px 0 0);
+  transform: translateY(calc(var(--scene-input-field-height) - var(--scene-input-field-base-height)));
+}
+
+.scene-input-editor {
+  position: absolute;
+  top: var(--scene-input-field-top);
   right: 90px;
   box-sizing: border-box;
   width: 460px;
-  height: 24px;
+  padding: 3px 0;
+  background: var(--background-background-color);
+  box-shadow: inset 0 -1px var(--border-unaccented_border-color);
+}
+
+.scene-input-editor:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: var(--icon-icon_size-icon-size_s);
+  align-items: start;
+  gap: var(--offset-offset_s);
+}
+
+.scene-input-field {
+  box-sizing: border-box;
+  min-height: calc(var(--scene-input-line-height) + 2px);
+  max-height: calc(8 * var(--scene-input-line-height) + 2px);
   padding: 0 0 2px;
   border: 0;
-  border-bottom: 1px solid var(--border-unaccented_border-color);
-  background: var(--background-background-color);
+  resize: none;
+  background: transparent;
   color: var(--text-text-color);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--font-font-size-font-size_m);
+  line-height: var(--scene-input-line-height);
+  letter-spacing: -.0141em;
+}
+
+.scene-input-field::placeholder {
+  color: var(--components-input-placeholder-color_inputtext);
+}
+
+.demo-stage:has(.voice-window--input-field:not([hidden])) .scene-input-field::placeholder {
+  color: transparent;
 }
 
 .scene-input-field:focus {
   outline: none;
   caret-color: var(--text-text-color);
+}
+
+.scene-input-microphone {
+  --btn-h: var(--icon-icon_size-icon-size_s);
+  display: none;
+}
+
+.demo-canvas:has(#demo-input-field-microphone:checked, .scene-input-field:placeholder-shown)
+  .demo-stage:has(.voice-window--input-field[hidden]) .scene-input-editor:focus-within .scene-input-microphone {
+  display: inline-flex;
 }
 
 .scene-input-shortcut {
@@ -243,12 +302,12 @@
   pointer-events: none;
 }
 
-.demo-stage[data-location="input-field"]:has(.voice-window--input-field[hidden]) .scene-input-shortcut {
+.demo-stage[data-location="input-field"]:has(.scene-input-field:focus):has(.voice-window--input-field[hidden]) .scene-input-shortcut {
   display: block;
 }
 
 .voice-window--input-field {
-  top: 336px;
+  top: calc(var(--scene-input-field-top) + var(--scene-input-field-height));
   right: 82px;
   width: 481px;
 }
@@ -268,14 +327,14 @@
   cursor: pointer;
 }
 
-.voice-window--input-field .voice-window__input-confirm {
+.voice-window--variants .voice-window__input-confirm {
   width: 28px;
   height: 28px;
   margin-left: 4px;
   box-shadow: 0 0 calc(var(--blur-shadow-blur_d) / 2) var(--color-shadow-color_d);
 }
 
-.voice-window--input-field .voice-window__input-confirm .btn__icon {
+.voice-window--variants .voice-window__input-confirm .btn__icon {
   padding-bottom: 0;
 }
 
@@ -286,15 +345,205 @@
 }
 
 .voice-window--messages {
-  top: 68px;
+  top: calc(68px + var(--messages-composer-offset, 0px));
   right: 62px;
   width: 742px;
+}
+
+.messages-history {
+  position: absolute;
+  box-sizing: border-box;
+  top: 60px;
+  right: 52px;
+  width: 819px;
+  max-height: 380px;
+  padding: 20px 15px 30px 85px;
+  overflow: auto;
+  border-radius: 0 16px 0 0;
+  background: var(--background-background-color);
+  color: var(--text-text-color);
+  font-size: var(--font-font-size-font-size_m);
+  letter-spacing: -.0141em;
+}
+
+.messages-history__date {
+  display: block;
+  margin: 0 12px 4px 0;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: right;
+}
+
+.messages-history > .messages-sent + * {
+  margin-top: 8px;
+}
+
+.messages-sent {
+  position: relative;
+  box-sizing: border-box;
+  height: 70px;
+  padding: 6px 12px 0;
+  border-radius: 20px;
+  background: var(--background-same-secondary_same_background-color);
+}
+
+.messages-sent__audio,
+.messages-sent__waveform {
+  display: flex;
+  align-items: center;
+}
+
+.messages-sent__play {
+  --btn-is: var(--icon-icon_size-icon-size_2xs);
+}
+
+.messages-sent__play.btn:disabled {
+  --btn-bg: var(--btn-bg-r);
+  --btn-bd: transparent;
+  --btn-ic: var(--btn-ic-r);
+  --btn-sh: 0 0 calc(var(--blur-shadow-blur_d) / 2) var(--color-shadow-color_d);
+}
+
+.messages-sent__play .btn__icon {
+  padding-bottom: .5px;
+}
+
+.messages-sent__waveform {
+  gap: 2px;
+  padding: 0 6px 0 10px;
+}
+
+.messages-sent__waveform span {
+  width: 2px;
+  height: 12px;
+  background: var(--background-contrast-info_active_color);
+}
+
+.messages-sent__waveform span:nth-child(-n+3) { height: 8px; }
+.messages-sent__waveform span:nth-child(5) { height: 16px; }
+.messages-sent__waveform span:nth-child(6) { height: 10px; }
+
+.messages-sent__speed {
+  width: 32px;
+  color: var(--text-info_text-color);
+  text-align: right;
+}
+
+.messages-sent__transcript {
+  max-width: 625px;
+  margin-top: 4px;
+  overflow: hidden;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.messages-sent[data-processing] .messages-sent__transcript {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-unaccented_text-color);
+}
+
+.messages-sent__transcript .voice-processing-spinner {
+  display: block;
+}
+
+.messages-sent__more:not([hidden]) {
+  display: block;
+}
+
+.messages-sent__time {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  color: var(--text-unaccented_text-color);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.messages-sent-composer-background {
+  position: absolute;
+  isolation: isolate;
+  top: calc(60px + var(--messages-composer-offset, 0px));
+  right: 52px;
+  display: none;
+  width: 819px;
+  height: 65px;
+  background: url("../assets/scene/messages-sent-panel.png") -19px -208px no-repeat;
+  pointer-events: none;
+}
+
+.messages-history:not([hidden]) + .messages-sent-composer-background {
+  display: block;
+}
+
+.messages-sent-composer-background::after {
+  translate: 0 -60px;
+}
+
+.messages-composer {
+  position: absolute;
+  top: calc(68px + var(--messages-composer-offset, 0px));
+  right: 102px;
+  box-sizing: border-box;
+  width: 702px;
+  padding: 3px 104px 3px 4px;
+  border-radius: 8px;
+  /* The microphone and adjacent icons remain visible in the panel image. */
+  background: linear-gradient(transparent 28px, var(--background-background-color) 28px);
+}
+
+.messages-restart-tip:not([hidden]) {
+  top: calc(100% + 34px);
+  left: calc(50% - 8.5px);
+  display: block;
+  transform: translateX(-50%);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Cover the microphone and camera in the panel image when the microphone moves. */
+.messages-composer:has(.messages-editor:not(:placeholder-shown))::after {
+  position: absolute;
+  top: 0;
+  right: 38px;
+  width: 66px;
+  height: 28px;
+  background: var(--background-background-color);
+  pointer-events: none;
+  content: "";
+}
+
+.messages-editor {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  max-height: 120px;
+  padding: 0;
+  border: 0;
+  resize: none;
+  background: var(--background-background-color);
+  color: var(--text-text-color);
+  font: inherit;
+  font-size: var(--font-font-size-font-size_m);
+  line-height: 20px;
+  letter-spacing: -.0141em;
+}
+
+.messages-editor::placeholder {
+  color: var(--components-input-placeholder-color_inputtext);
+}
+
+.messages-editor:focus {
+  outline: none;
 }
 
 /* Активная область поверх микрофона на изображении панели сообщений. */
 .messages-microphone {
   position: absolute;
-  top: 66px;
+  top: calc(66px + var(--messages-composer-offset, 0px));
   right: 173px;
   width: 32px;
   height: 28px;
@@ -303,6 +552,117 @@
   border-radius: 6px;
   background: transparent;
   cursor: pointer;
+}
+
+.messages-composer:has(.messages-editor:not(:placeholder-shown)) + .messages-microphone {
+  right: 140px;
+  background: url("../assets/scene/messages-panel.png") -676px -82px no-repeat;
+}
+
+.messages-voice-draft {
+  position: absolute;
+  top: calc(66px + var(--messages-composer-offset, 0px));
+  right: 66px;
+  width: 738px;
+  gap: 20px;
+}
+
+.messages-voice-draft:focus {
+  outline: none;
+}
+
+.messages-voice-draft:not([hidden]),
+.messages-voice-draft__content,
+.messages-voice-draft__audio,
+.messages-voice-draft__reactions {
+  display: flex;
+  align-items: center;
+}
+
+.messages-voice-draft__content,
+.messages-voice-draft__audio {
+  flex: 1;
+  min-width: 0;
+}
+
+.messages-voice-draft__content,
+.messages-voice-draft__reactions {
+  gap: 6px;
+}
+
+.messages-voice-draft__audio {
+  height: 32px;
+  gap: 12px;
+  padding-left: 8px;
+  overflow: clip;
+  border-radius: 26px;
+  background: var(--background-background-color);
+  box-shadow: 0 0 var(--blur-shadow-blur_c) var(--color-shadow-color_c);
+}
+
+.messages-voice-draft__time,
+.messages-sent__duration {
+  min-width: 31px;
+  color: var(--text-label_text-color);
+  font-size: var(--font-font-size-font-size_m);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.0141em;
+  text-align: center;
+}
+
+.messages-voice-draft .voice-window__waveform {
+  flex: 1;
+  opacity: 1;
+}
+
+.messages-voice-draft button {
+  flex: none;
+}
+
+/* Сохраняем цвета макета у неактивных кнопок черновика. */
+.messages-voice-draft .btn:disabled {
+  --btn-bg: var(--btn-bg-r, transparent);
+  --btn-bd: transparent;
+  --btn-fg: var(--btn-fg-r);
+  --btn-ic: var(--btn-ic-r);
+}
+
+.messages-voice-draft .btn--filled:disabled {
+  --btn-sh: 0 0 calc(var(--blur-shadow-blur_d) / 2) var(--color-shadow-color_d);
+}
+
+.messages-voice-draft .btn__icon,
+.messages-voice-draft__speed .btn__caption {
+  padding-bottom: 1px;
+}
+
+.messages-voice-draft__clear {
+  --btn-h: 16px;
+}
+
+.messages-voice-draft__speaker,
+.messages-voice-draft__reactions button {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.messages-voice-draft__speaker {
+  width: 24px;
+  height: 24px;
+}
+
+.messages-voice-draft__speed {
+  margin-left: 8px;
+  padding: 0;
+}
+
+.messages-voice-draft__play {
+  --btn-h: 32px;
+  margin-left: 24px;
 }
 
 .demo-stage:has(.editor-audio:not([hidden])) .scene-background__editor-divider-cover {
@@ -393,14 +753,20 @@
   clip-path: inset(0 0 calc(100% - 217px) 0);
 }
 
+.demo-stage[data-location="tasks"].demo-stage--inline-audio {
+  --task-editor-bottom: calc(157px + var(--dictation-editor-height, 53px));
+  /* Leave room for the task fields drawn below row 217 in the background image. */
+  min-height: calc(var(--task-editor-bottom) + 160px);
+}
+
 .demo-stage:has(:where(.dictation-transcript:not([hidden]))) .scene-background__task-body::after {
-  inset: max(210px, calc(157px + var(--dictation-editor-height, 0px))) 0 0;
+  inset: var(--task-editor-bottom, max(210px, calc(157px + var(--dictation-editor-height, 0px)))) 0 0;
   width: auto;
   height: auto;
   background: url("../assets/scene/task-panel.png") no-repeat -8px -218px;
 }
 
-.demo-stage:has(.editor-audio:not([hidden])) .scene-background__task-body::after {
+.demo-stage:not(.demo-stage--inline-audio):has(.editor-audio:not([hidden])) .scene-background__task-body::after {
   inset: 308px 0 0;
   width: auto;
   height: auto;
@@ -428,15 +794,15 @@
   left: 0;
   box-sizing: border-box;
   width: 704px;
-  height: 104px;
-  padding: 6px 6px 12px 14px;
+  padding: 6px 6px 12px 12px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 20px;
   box-shadow: 0 0 var(--blur-shadow-blur_c) var(--color-shadow-color_c);
-  background: var(--background-info_background-color);
+  background: var(--background-background-color);
   color: var(--text-text-color);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--font-font-size-font-size_m);
+  letter-spacing: -0.0141em;
   text-align: left;
   cursor: pointer;
 }
@@ -447,11 +813,20 @@
   height: 32px;
 }
 
+.editor-audio__volume {
+  display: flex;
+  flex: 0 0 24px;
+  align-items: center;
+  height: 24px;
+  margin-right: 12px;
+  cursor: default;
+}
+
 .editor-audio__controls time {
   flex: 0 0 31px;
   margin-right: 12px;
   color: var(--text-label_text-color);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .editor-audio .voice-window__waveform {
@@ -461,6 +836,8 @@
 
 .editor-audio__speed {
   flex: 0 0 42px;
+  box-sizing: border-box;
+  padding: 0 0 1px 4px;
   color: var(--text-info_text-color);
   text-align: center;
 }
@@ -471,6 +848,7 @@
   height: 32px;
   place-items: center;
   border-radius: 50%;
+  box-shadow: 0 0 var(--blur-shadow-blur_d) var(--color-shadow-color_d);
   background: var(--background-contrast-info_color);
   color: #fff;
   font: 16px/1 "cbuc-icons";
@@ -480,31 +858,27 @@
   position: relative;
   display: block;
   height: 32px;
-  margin-top: 6px;
+  margin-top: 4px;
+  padding-right: 6px;
   overflow: hidden;
   line-height: 20px;
 }
 
 .editor-audio__transcript::after {
   position: absolute;
-  inset: 16px 13px 0 0;
-  background: linear-gradient(transparent, var(--background-info_background-color));
+  inset: 16px 15px 0 0;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--background-background-color) 90%, transparent));
   content: "";
 }
 
 .editor-audio__more {
-  display: flex;
-  align-items: flex-end;
-  gap: 5px;
-  height: 12px;
+  display: block;
   margin-top: 4px;
+  padding-top: 2px;
 }
 
-.editor-audio__more span {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--icon-label_icon-color);
+.editor-audio__more img {
+  display: block;
 }
 
 .demo-stage--compare-audio .scene-background {

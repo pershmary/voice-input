@@ -20,6 +20,8 @@ body {
 }
 
 .demo-stage {
+  --task-description-left: 814px;
+  --task-description-width: 720px;
   box-sizing: border-box;
   width: 1600px;
   height: 900px;
@@ -128,6 +130,43 @@ body {
   text-decoration: underline;
 }
 
+.demo-panel-switch {
+  align-items: center;
+  gap: var(--offset-offset_s);
+}
+
+.demo-panel-switch input {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: inherit;
+}
+
+.demo-panel-switch__track {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: var(--components-toggle-switcher-width_switcher);
+  height: var(--components-toggle-switcher-height_horizontal_switcher);
+  padding: 2px;
+  border-radius: var(--components-toggle-switcher-border-radius_switcher);
+  background: var(--background-contrast-unaccented_contrast_background-color);
+}
+
+.demo-panel-switch__track::before {
+  content: "";
+  width: var(--components-toggle-switcher-marker_size_switcher);
+  height: var(--components-toggle-switcher-marker_size_switcher);
+  border-radius: 50%;
+  background: var(--components-toggle-marker_contrast-color_switcher);
+}
+
+.demo-panel-switch input:checked + .demo-panel-switch__track {
+  justify-content: flex-end;
+  background: var(--background-contrast-primary_color);
+}
+
 .df-panel .df-team {
   gap: 4px;
   padding: 6px;
@@ -157,6 +196,7 @@ body {
 
 .voice-window {
   position: absolute;
+  container: voice-window / inline-size;
   top: 187px;
   right: 69px;
   width: 746px;
@@ -290,7 +330,9 @@ body {
   cursor: default;
 }
 
-.voice-window:not([data-recording-paused]) .voice-window__paused-play {
+.voice-window:is(:not([data-recording-paused]), [data-text-only]) .voice-window__paused-play,
+.voice-window[data-text-only] .voice-window__reaction,
+.voice-window:not([data-text-only]) .voice-window__input-confirm {
   display: none;
 }
 
@@ -338,33 +380,32 @@ body {
   justify-content: space-between;
 }
 
+.voice-window__processing-label--short {
+  display: none;
+}
+
+@container voice-window (width < 560px) {
+  .voice-window__processing-label--full {
+    display: none;
+  }
+
+  .voice-window__processing-label--short {
+    display: inline;
+  }
+}
+
 .voice-window__processing-status {
   display: flex;
   align-items: center;
   gap: 6px;
   color: var(--text-info_text-color);
-  font-size: var(--font-font-size-font-size_l);
+  font-size: var(--font-font-size-font-size_m);
   letter-spacing: -0.0141em;
 }
 
 .voice-window__processing-controls .voice-processing-spinner {
   --voice-spinner-color: currentColor;
   display: block;
-}
-
-.voice-window__skip {
-  height: var(--inline_height-inline_height_m);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-label_text-color);
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-}
-
-.voice-window__skip:hover {
-  text-decoration: underline;
 }
 
 .voice-window--radio-buttons {
@@ -471,8 +512,18 @@ body {
   border-radius: 20px;
 }
 
+.voice-window--tasks {
+  --transcript-margin: var(--offset-offset_2xs);
+  --transcript-padding: 8px;
+  --transcript-inset: calc(var(--transcript-margin) + var(--transcript-padding));
+  right: auto;
+  left: calc(var(--task-description-left) - var(--transcript-inset));
+  width: calc(var(--task-description-width) + 2 * var(--transcript-inset));
+  padding-bottom: var(--transcript-margin);
+}
+
 .voice-window--variants .voice-window__toolbar {
-  padding-left: 6px;
+  padding-left: var(--transcript-margin, 6px);
 }
 
 .voice-window--variants .voice-window__audio {
@@ -480,7 +531,7 @@ body {
   display: flex;
   flex: 1 1 0;
   gap: 12px;
-  padding-inline: 8px;
+  padding-inline: var(--transcript-padding, 8px) 8px;
 }
 
 .voice-window--variants .voice-window__timer,
@@ -500,6 +551,12 @@ body {
   border-radius: 12px;
   background: var(--background-background-color);
   color: var(--text-text-color);
+}
+
+.voice-window--tasks .voice-window__transcript {
+  margin-inline: var(--transcript-margin);
+  padding-inline: var(--transcript-padding);
+  border-radius: var(--border-radius-border-radius_l);
 }
 
 .voice-window__playback {
