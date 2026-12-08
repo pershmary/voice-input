@@ -313,6 +313,14 @@ frame.panel.setAttribute('aria-label', 'Системная область');
 const scenarioCard = document.createElement('div');
 scenarioCard.className = 'df-card df-card--scen';
 const panelOptions = document.getElementById('demo-panel-options-template').content.cloneNode(true);
+const hintsSwitch = panelOptions.querySelector('.demo-hints-switch');
+frame.panel.querySelector('.df-devices').append(hintsSwitch);
+hintsSwitch.addEventListener('pointerdown', event => {
+  const focused = document.activeElement;
+  if (event.button === 0 && stage.contains(focused) && focused.matches('input[type="text"], textarea')) {
+    event.preventDefault();
+  }
+});
 const editorStateGroup = panelOptions.querySelector('[aria-labelledby="demo-editor-state-title"]');
 const editorStates = { tasks: 'empty', messages: 'empty' };
 scenarioCard.append(panelOptions);
@@ -567,6 +575,7 @@ search.addEventListener('focusout', event => {
   if (!search.contains(event.relatedTarget)) setSearchOpen(false);
 });
 document.addEventListener('pointerdown', event => {
+  if (event.defaultPrevented && hintsSwitch.contains(event.target)) return;
   if (!search.contains(event.target) && (search.hasAttribute('data-open') || !searchVoiceWindow.hidden)) {
     setSearchOpen(false);
   }
@@ -666,7 +675,7 @@ inputFieldWindow.querySelector('.voice-window__input-confirm').addEventListener(
 });
 
 inputField.addEventListener('input', resizeInputField);
-inputFieldOptions.querySelector('#demo-input-field-microphone').addEventListener('pointerdown', event => {
+inputFieldOptions.querySelector('input').addEventListener('pointerdown', event => {
   if (event.button === 0 && document.activeElement === inputField) event.preventDefault();
 });
 inputFieldMicrophone.addEventListener('click', openInputFieldWindow);

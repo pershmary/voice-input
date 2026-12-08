@@ -241,6 +241,33 @@ body {
   background: var(--background-contrast-primary_color);
 }
 
+.demo-hints-switch {
+  align-self: center;
+  margin-inline-start: auto;
+  margin-inline-end: 8px;
+  color: var(--text-text-color);
+  font-size: var(--font-font-size-font-size_m);
+}
+
+.demo-hints-switch .demo-panel-switch__track {
+  width: var(--components-toggle-switcher-width_switcher-small);
+  height: var(--components-toggle-switcher-height_horizontal_switcher-small);
+  padding: 0;
+  color: var(--background-contrast-unaccented_contrast_background-color);
+}
+
+.demo-hints-switch .demo-panel-switch__track::before {
+  border: 1px solid currentColor;
+}
+
+.demo-hints-switch input:checked + .demo-panel-switch__track {
+  color: var(--background-contrast-primary_color);
+}
+
+.demo-canvas:has(#demo-hints:not(:checked)) .demo-stage .keyboard-shortcut-tip {
+  display: none;
+}
+
 .df-panel .df-team {
   gap: 4px;
   padding: 6px;

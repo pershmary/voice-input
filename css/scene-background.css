@@ -58,7 +58,7 @@
   padding: 0 4px 0 8px;
 }
 
-.scene-search:focus-within .scene-search__field {
+.scene-search__input-wrap:is(:hover, :focus-within) > .scene-search__field {
   padding-right: 32px;
 }
 
@@ -66,7 +66,8 @@
   padding-right: 56px;
 }
 
-.scene-search:is([data-open], :focus-within) .scene-search__field-actions,
+.scene-search[data-open] .scene-search__field-actions,
+.scene-search__input-wrap:is(:hover, :focus-within) > .scene-search__field-actions,
 .scene-search__header-actions:not([hidden]) {
   display: flex;
   align-items: center;
@@ -85,7 +86,8 @@
 
 .scene-search:not([data-open]) .scene-search__settings,
 .scene-search__field:placeholder-shown + .scene-search__field-actions .scene-search__clear,
-.scene-search__field:not(:placeholder-shown) + .scene-search__field-actions .scene-search__microphone {
+.scene-search__field:not(:placeholder-shown) + .scene-search__field-actions .scene-search__microphone,
+.scene-search__input-wrap:not(:hover, :focus-within) .scene-search__microphone {
   display: none;
 }
 
@@ -465,10 +467,6 @@
   color: var(--components-input-placeholder-color_inputtext);
 }
 
-.demo-stage:has(.voice-window--input-field:not([hidden])) .scene-input-field::placeholder {
-  color: transparent;
-}
-
 .scene-input-field:focus {
   outline: none;
   caret-color: var(--text-text-color);
@@ -476,12 +474,15 @@
 
 .scene-input-microphone {
   --btn-h: var(--icon-icon_size-icon-size_s);
-  display: none;
 }
 
-.demo-canvas:has(#demo-input-field-microphone:checked, .scene-input-field:placeholder-shown)
-  .demo-stage:has(.voice-window--input-field[hidden]) .scene-input-editor:focus-within .scene-input-microphone {
-  display: inline-flex;
+.demo-canvas:not(:has(#demo-input-field-microphone:checked))
+  .scene-input-field:not(:placeholder-shown) + .scene-input-microphone,
+.scene-input-editor:not(:focus-within)
+  .scene-input-field:not(:placeholder-shown) + .scene-input-microphone,
+.demo-stage:has(> .voice-window--input-field:not([hidden])) .scene-input-microphone,
+.scene-input-editor:not(:hover, :focus-within) .scene-input-microphone {
+  display: none;
 }
 
 .scene-input-shortcut {

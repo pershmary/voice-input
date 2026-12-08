@@ -12,16 +12,21 @@
   <link rel="stylesheet" href="vendor/ui-kit/components/button/button.css">
   <link rel="stylesheet" href="vendor/ui-kit/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/demo-frame.css?v=scene-tips">
-  <link rel="stylesheet" href="css/scene-background.css?v=compact-search-shortcut">
-  <link rel="stylesheet" href="css/voice-toolbar.css?v=audio-transcript-processing">
+  <link rel="stylesheet" href="css/demo-frame.css?v=hints-switch">
+  <link rel="stylesheet" href="css/scene-background.css?v=field-microphone-layout">
+  <link rel="stylesheet" href="css/voice-toolbar.css?v=editor-toolbar">
   <link rel="stylesheet" href="css/audio-recording.css?v=scene-tips">
   <script defer src="vendor/ui-kit/components/demo-frame/demo-frame.js"></script>
   <script defer src="js/audio-recording.js?v=audio-widget-design"></script>
-  <script defer src="js/demo-frame.js?v=scene-tips"></script>
+  <script defer src="js/demo-frame.js?v=editor-toolbar"></script>
 </head>
 <body>
   <template id="demo-panel-options-template">
+    <label class="demo-panel-option demo-panel-switch demo-hints-switch">
+      <input type="checkbox" role="switch" id="demo-hints" checked>
+      <span class="demo-panel-switch__track" aria-hidden="true"></span>
+      <span>Подсказки</span>
+    </label>
     <div class="demo-scenario-group demo-location-group" role="radiogroup" aria-labelledby="demo-location-title">
       <div class="df-group" id="demo-location-title">Место внедрения</div>
       <div class="df-options" role="group" aria-labelledby="demo-text-editor-title">
