@@ -12,12 +12,52 @@
   display: block;
 }
 
-.scene-search-background {
+.scene-search-background,
+.scene-search-directory-background {
   position: absolute;
   inset: 0;
   display: none;
   pointer-events: none;
   user-select: none;
+}
+
+.scene-search-directory-field {
+  position: absolute;
+  top: 11px;
+  left: 89px;
+  box-sizing: border-box;
+  width: 449px;
+  height: 22px;
+  padding: 0 11px;
+  border: 0;
+  outline: none;
+  background: #fff;
+  color: var(--text-text-color);
+  font: 14px Arial, sans-serif;
+}
+
+.scene-search-directory-field::placeholder {
+  color: var(--components-input-placeholder-color_inputtext);
+  opacity: 1;
+}
+
+.scene-search-directory-field:not(:placeholder-shown) {
+  padding-right: 36px;
+}
+
+.scene-search--directory :is(.scene-search-directory-clear, .scene-search-directory-microphone) {
+  position: absolute;
+  top: 10px;
+  left: 508px;
+  width: 24px;
+  height: 24px;
+}
+
+.scene-search-directory-field:placeholder-shown + .scene-search-directory-clear,
+.scene-search-directory-field:not(:placeholder-shown) ~ .scene-search-directory-microphone,
+.scene-search--directory .scene-search__header:not(:hover):not(:focus-within) .scene-search-directory-microphone,
+.scene-search--directory:has(> .voice-window:not([hidden])) :is(.scene-search-directory-clear, .scene-search-directory-microphone) {
+  display: none;
 }
 
 .scene-search {
@@ -43,6 +83,66 @@
   box-shadow: 0 4px var(--blur-shadow-blur_a) var(--color-shadow-color_a);
 }
 
+.scene-search--directory,
+.scene-search--directory[data-open] {
+  top: 8px;
+  left: 449px;
+  width: 624px;
+}
+
+.scene-search--directory:not([data-open]) {
+  width: 0;
+  height: 0;
+}
+
+.scene-search-directory-header {
+  position: relative;
+  width: 570px;
+  height: 24px;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.scene-search-directory-header img {
+  position: absolute;
+  top: -19px;
+  left: -34px;
+}
+
+.scene-search--directory .scene-search__close {
+  width: 24px;
+  height: 24px;
+}
+
+.scene-search--directory .scene-search__close img {
+  grid-area: 1 / 1;
+  place-self: center;
+  margin: -2px;
+}
+
+.scene-search--directory .scene-search__suggestions-crop {
+  height: 816px;
+}
+
+.scene-search--directory .scene-search__suggestions-crop img {
+  top: -52px;
+  left: -11px;
+}
+
+.scene-search--directory .scene-search-directory-results {
+  height: 652px;
+}
+
+.scene-search--directory .scene-search-directory-results img {
+  top: -65px;
+  left: -41px;
+}
+
+.scene-search--directory .scene-search__close[hidden] {
+  display: none;
+}
+
 .scene-search__input-wrap {
   position: relative;
   flex: 1;
@@ -56,6 +156,25 @@
   gap: 4px;
   height: 44px;
   padding: 0 4px 0 8px;
+}
+
+.scene-search--directory .scene-search__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  height: 44px;
+  padding: 0 4px 0 8px;
+}
+
+.scene-search--directory[data-open] .scene-search__header {
+  box-sizing: border-box;
+  width: 100%;
+  padding-right: 8px;
+}
+
+.scene-search--directory .scene-search__close {
+  margin-left: auto;
 }
 
 .scene-search__input-wrap:is(:hover, :focus-within) > .scene-search__field {
@@ -195,11 +314,12 @@
   display: none;
 }
 
-.demo-stage[data-location="search-autocomplete"] :is(.scene-search-background, .scene-search) {
+.demo-stage[data-location="search-autocomplete"] :is(.scene-search-background, .scene-search:not(.scene-search--directory)),
+.demo-stage[data-location="search-directory"] :is(.scene-search-directory-background, .scene-search--directory) {
   display: block;
 }
 
-.demo-stage[data-location="search-autocomplete"] .scene-background {
+.demo-stage:is([data-location="search-autocomplete"], [data-location="search-directory"]) .scene-background {
   display: none;
 }
 
@@ -519,6 +639,17 @@
 }
 
 .scene-search__input-wrap > .voice-window--input-field:focus {
+  outline: none;
+}
+
+.scene-search--directory:has(> .voice-window:not([hidden])) {
+  z-index: 1;
+}
+
+.scene-search--directory > .voice-window--input-field {
+  z-index: 1;
+  inset: 33px auto auto calc(100px - var(--transcript-inset));
+  width: calc(427px + 2 * var(--transcript-inset));
   outline: none;
 }
 

@@ -13,12 +13,12 @@
   <link rel="stylesheet" href="vendor/ui-kit/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/demo-frame.css?v=hints-switch">
-  <link rel="stylesheet" href="css/scene-background.css?v=field-microphone-layout">
+  <link rel="stylesheet" href="css/scene-background.css?v=search-directory-static-results">
   <link rel="stylesheet" href="css/voice-toolbar.css?v=editor-toolbar">
   <link rel="stylesheet" href="css/audio-recording.css?v=scene-tips">
   <script defer src="vendor/ui-kit/components/demo-frame/demo-frame.js"></script>
   <script defer src="js/audio-recording.js?v=audio-widget-design"></script>
-  <script defer src="js/demo-frame.js?v=editor-toolbar"></script>
+  <script defer src="js/demo-frame.js?v=search-directory-static-results"></script>
 </head>
 <body>
   <template id="demo-panel-options-template">
@@ -185,6 +185,34 @@
         </div>
       </div>
       <img class="scene-search-background" src="assets/scene/search-autocomplete.png?v=2" width="1600" height="900" alt="">
+      <img class="scene-search-directory-background" src="assets/scene/search-directory.png" width="1600" height="900" alt="">
+      <div class="scene-search scene-search--directory">
+        <div class="scene-search__header">
+          <div class="scene-search-directory-header">
+            <img src="assets/scene/search-directory-header.png" width="691" height="350" alt="Торги">
+          </div>
+          <input class="scene-search-directory-field" type="text" role="combobox" aria-label="Поиск торгов" aria-expanded="false" aria-controls="scene-search-directory-suggestions" aria-keyshortcuts="Control+Shift+C" placeholder="Введите слово для поиска или номер торга" autocomplete="off">
+          <button type="button" class="btn btn--link btn--style-label btn--size-m btn--icon scene-search__clear scene-search-directory-clear" aria-label="Очистить поиск">
+            <span class="btn__icon" aria-hidden="true">&#xE66C;</span>
+          </button>
+          <button type="button" class="btn btn--link btn--style-label btn--size-m btn--icon scene-search__microphone scene-search-directory-microphone" aria-label="Голосовой ввод" aria-controls="search-directory-voice-window" aria-expanded="false">
+            <span class="btn__icon" aria-hidden="true">&#xE9B1;</span>
+          </button>
+          <button type="button" class="scene-search__icon scene-search__close" aria-label="Закрыть автодополнение" hidden>
+            <img src="assets/scene/search-close.svg" width="28" height="28" alt="">
+          </button>
+        </div>
+        <div class="scene-search__suggestions" id="scene-search-directory-suggestions" role="listbox" aria-label="Подсказки поиска торгов" hidden>
+          <div class="scene-search__suggestions-crop">
+            <img src="assets/scene/search-directory-suggestions.png" width="653" height="906" alt="">
+          </div>
+          <div class="scene-search__suggestions-crop scene-search-directory-results" hidden>
+            <img src="assets/scene/search-directory-results.png" width="690" height="943" alt="Четыре результата поиска по запросу «Поставка бензина»">
+          </div>
+          <div class="scene-search__empty" role="status" hidden>Нет данных</div>
+          <div class="scene-search__more">Показать все</div>
+        </div>
+      </div>
       <div class="scene-search">
         <div class="scene-search__header">
           <div class="scene-search__input-wrap">
