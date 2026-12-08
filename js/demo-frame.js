@@ -461,7 +461,7 @@ descriptionAfterAudio.addEventListener('input', resizeDescription);
 
 const locationGroup = scenarioCard.querySelector('[aria-labelledby="demo-location-title"]');
 const stagePlaceholder = stage.querySelector('.demo-stage__placeholder');
-const search = stage.querySelector('.scene-search:not(.scene-search--directory)');
+const search = stage.querySelector('.scene-search:not(.scene-search--directory, .scene-search--standard)');
 const searchField = search.querySelector('.scene-search__field');
 const searchMicrophone = search.querySelector('.scene-search__microphone');
 const searchSubmit = search.querySelector('.scene-search__submit');
@@ -584,6 +584,28 @@ function clearSearchQuery(field) {
   field.value = '';
   field.dispatchEvent(new Event('input', { bubbles: true }));
 }
+
+const standardSearch = stage.querySelector('.scene-search--standard');
+const standardField = standardSearch.querySelector('.scene-search__field');
+const standardVoice = bindSearchVoice(standardSearch, standardField, {
+  id: 'search-standard-voice-window',
+  label: 'Окно голосового ввода в поиск. Только текст',
+  transcript: 'голосовой ввод',
+  mount: standardSearch,
+  onConfirm() {
+    standardSearch.setAttribute('data-voice-query', '');
+  }
+});
+standardField.addEventListener('input', () => {
+  standardSearch.removeAttribute('data-voice-query');
+});
+standardSearch.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && standardVoice.dismiss()) event.preventDefault();
+});
+standardSearch.querySelector('.scene-search-standard-clear').addEventListener('click', () => {
+  clearSearchQuery(standardField);
+  standardField.focus({ preventScroll: true });
+});
 
 search.querySelector('.scene-search__clear').addEventListener('click', () => {
   searchField.focus({ preventScroll: true });
@@ -887,12 +909,14 @@ function selectLocation() {
   const showTasks = location === 'tasks';
   const showMessages = location === 'messages';
   const showInputField = location === 'input-field';
+  const showSearchStandard = location === 'search-standard';
+  if (!showSearchStandard) standardVoice.close();
   const showSearchAutocomplete = location === 'search-autocomplete';
   const showSearchDirectory = location === 'search-directory';
   if (!showSearchAutocomplete) setSearchOpen(false);
   if (!showSearchDirectory) setDirectorySearchOpen(false);
   const showEditorOptions = showTasks || showMessages;
-  const showPlaceholder = !showEditorOptions && !showInputField && !showSearchAutocomplete && !showSearchDirectory;
+  const showPlaceholder = !showEditorOptions && !showInputField && !showSearchStandard && !showSearchAutocomplete && !showSearchDirectory;
   stage.dataset.location = location;
   stage.toggleAttribute('data-placeholder', showPlaceholder);
   stagePlaceholder.textContent = showPlaceholder ? 'Макет готовится' : '';

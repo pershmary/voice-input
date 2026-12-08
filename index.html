@@ -13,12 +13,12 @@
   <link rel="stylesheet" href="vendor/ui-kit/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/demo-frame.css?v=hints-switch">
-  <link rel="stylesheet" href="css/scene-background.css?v=search-directory-static-results">
+  <link rel="stylesheet" href="css/scene-background.css?v=search-standard-results">
   <link rel="stylesheet" href="css/voice-toolbar.css?v=editor-toolbar">
   <link rel="stylesheet" href="css/audio-recording.css?v=scene-tips">
   <script defer src="vendor/ui-kit/components/demo-frame/demo-frame.js"></script>
   <script defer src="js/audio-recording.js?v=audio-widget-design"></script>
-  <script defer src="js/demo-frame.js?v=search-directory-static-results"></script>
+  <script defer src="js/demo-frame.js?v=search-standard-voice"></script>
 </head>
 <body>
   <template id="demo-panel-options-template">
@@ -49,6 +49,11 @@
       </div>
       <div class="df-options" role="group" aria-labelledby="demo-search-title">
         <div class="demo-location-group__label" id="demo-search-title">Строка поиска</div>
+        <label class="demo-panel-option">
+          <input type="radio" name="demo-location" value="search-standard">
+          <span class="df-radio__box" aria-hidden="true"></span>
+          <span class="df-radio__text">Обычная</span>
+        </label>
         <label class="demo-panel-option">
           <input type="radio" name="demo-location" value="search-autocomplete">
           <span class="df-radio__box" aria-hidden="true"></span>
@@ -185,7 +190,23 @@
         </div>
       </div>
       <img class="scene-search-background" src="assets/scene/search-autocomplete.png?v=2" width="1600" height="900" alt="">
+      <img class="scene-search-standard-background" src="assets/scene/search-standard.png" width="1600" height="900" alt="">
+      <img class="scene-search-standard-no-results" src="assets/scene/search-standard-no-results.png" width="1600" height="900" alt="Не найдено ни одного проекта">
+      <img class="scene-search-standard-results" src="assets/scene/search-standard-results.png" width="1600" height="900" alt="Два проекта: «Голосовой ввод через горячие клавиши» и «Голосовой ввод текста»">
       <img class="scene-search-directory-background" src="assets/scene/search-directory.png" width="1600" height="900" alt="">
+      <div class="scene-search scene-search--standard" role="search" aria-label="Обычный поиск">
+        <input class="scene-search__field" type="text" aria-label="Поиск" aria-keyshortcuts="Control+Shift+C" placeholder="Найти" autocomplete="off">
+        <div class="scene-search-standard-actions">
+          <button type="button" class="scene-search__microphone scene-search-standard-microphone" aria-label="Голосовой ввод" aria-controls="search-standard-voice-window" aria-expanded="false">
+            <span aria-hidden="true">&#xE9B1;</span>
+          </button>
+          <button type="button" class="scene-search-standard-clear" aria-label="Очистить поиск">
+            <span aria-hidden="true">&#xE66C;</span>
+          </button>
+          <span class="scene-search-standard-magnifier" aria-hidden="true">&#xE662;</span>
+          <span class="scene-search-standard-scope">Все</span>
+        </div>
+      </div>
       <div class="scene-search scene-search--directory">
         <div class="scene-search__header">
           <div class="scene-search-directory-header">
