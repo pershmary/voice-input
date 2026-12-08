@@ -12,13 +12,13 @@
   <link rel="stylesheet" href="vendor/ui-kit/components/button/button.css">
   <link rel="stylesheet" href="vendor/ui-kit/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/demo-frame.css?v=processing-header">
+  <link rel="stylesheet" href="css/demo-frame.css?v=numbered-variants">
   <link rel="stylesheet" href="css/scene-background.css?v=unified-audio-without-toolbar">
   <link rel="stylesheet" href="css/voice-toolbar.css?v=unified-placeholder">
-  <link rel="stylesheet" href="css/audio-recording.css?v=audio-toolbar-visible">
+  <link rel="stylesheet" href="css/audio-recording.css?v=scene-tips">
   <script defer src="vendor/ui-kit/components/demo-frame/demo-frame.js"></script>
   <script defer src="js/audio-recording.js?v=audio-selection-without-transcript"></script>
-  <script defer src="js/demo-frame.js?v=main-demo-link"></script>
+  <script defer src="js/demo-frame.js?v=scene-tips"></script>
 </head>
 <body>
   <template id="demo-panel-options-template">
@@ -82,6 +82,76 @@
         </label>
       </div>
     </div>
+  </template>
+  <template id="numbered-voice-window-template">
+      <section class="voice-window voice-window--variants voice-window--numbered-experiment" aria-label="Окно голосового ввода">
+        <div class="voice-window__toolbar">
+          <label class="voice-window__audio voice-window__preview">
+            <input class="voice-window__preview-input" type="radio" name="voice-preview" value="audio" aria-label="Осциллограмма">
+            <time class="voice-window__timer" datetime="PT12S">0:12</time>
+            <span class="voice-window__waveform" aria-hidden="true"></span>
+          </label>
+          <div class="voice-window__playback">
+            <button type="button" class="btn btn--link btn--style-info btn--icon" data-unified-pause aria-label="Пауза">
+              <span class="btn__icon" aria-hidden="true">&#xE639;</span>
+            </button>
+            <button type="button" class="btn btn--link btn--style-info btn--icon" data-unified-restart aria-label="Сброс">
+              <span class="btn__icon" aria-hidden="true">&#xE629;</span>
+            </button>
+            <span class="voice-window__reaction" aria-hidden="true">
+              <img src="assets/voice-toolbar/add-reaction.svg" width="18" height="18" alt="">
+            </span>
+          </div>
+          <div class="voice-window__insert-options voice-window__insert-options--split" data-unified-variant="1">
+            <button type="button" class="btn btn--same btn--style-info btn--size-m" data-insert-voice="text"><span class="btn__caption">Вставить текст</span></button>
+            <button type="button" class="btn btn--same btn--style-info btn--size-m" data-insert-voice="audio" aria-label="Вставить аудио"><span class="btn__caption">аудио</span></button>
+          </div>
+          <div class="voice-window__insert-options voice-window__insert-options--pill" data-unified-variant="3">
+            <span class="voice-window__insert-label voice-window__insert-label--muted">Вставить</span>
+            <button type="button" class="btn btn--link btn--style-info btn--size-m" data-insert-voice="audio" aria-label="Вставить аудио"><span class="btn__caption">аудио</span></button>
+            <span class="voice-window__insert-divider" aria-hidden="true"></span>
+            <button type="button" class="btn btn--link btn--style-info btn--size-m" data-insert-voice="text" aria-label="Вставить текст"><span class="btn__caption">текст</span></button>
+          </div>
+          <div class="voice-window__insert-options voice-window__insert-options--pill voice-window__insert-options--icon-links" data-unified-variant="4">
+            <span class="voice-window__insert-label">Вставить</span>
+            <button type="button" class="btn btn--link btn--style-info btn--size-m btn--icon" data-insert-voice="audio" aria-label="Вставить аудио"><span class="btn__icon" aria-hidden="true">&#xE90E;</span></button>
+            <span class="voice-window__insert-divider" aria-hidden="true"></span>
+            <button type="button" class="btn btn--link btn--style-info btn--size-m btn--icon" data-insert-voice="text" aria-label="Вставить текст"><span class="btn__icon" aria-hidden="true">&#xEAC9;</span></button>
+          </div>
+          <div class="voice-window__insert-options" data-unified-variant="6">
+            <button type="button" class="btn btn--outlined btn--style-info btn--size-m" data-insert-voice="audio" aria-label="Вставить аудио"><span class="btn__caption">Аудио</span><span class="btn__icon voice-window__insert-arrow" aria-hidden="true">&#xE740;</span></button>
+            <button type="button" class="btn btn--outlined btn--style-info btn--size-m" data-insert-voice="text" aria-label="Вставить текст"><span class="btn__caption">Текст</span><span class="btn__icon voice-window__insert-arrow" aria-hidden="true">&#xE740;</span></button>
+          </div>
+          <div class="voice-window__insert-options" data-unified-variant="7">
+            <span>Вставить</span>
+            <button type="button" class="btn btn--same btn--style-info btn--size-l btn--icon" data-insert-voice="audio" aria-label="Вставить аудио"><span class="btn__icon" aria-hidden="true">&#xE90E;</span></button>
+            <button type="button" class="btn btn--same btn--style-info btn--size-l btn--icon" data-insert-voice="text" aria-label="Вставить текст"><span class="btn__icon" aria-hidden="true">&#xEAC9;</span></button>
+          </div>
+          <div class="voice-window__insert-options voice-window__insert-options--tumbler" data-unified-variant="8">
+            <div class="voice-window__tumbler-track voice-window__tumbler-track--captioned">
+              <span class="voice-window__tumbler-label">Вставить</span>
+              <div class="tumbler tumbler--size-l" role="radiogroup" aria-label="Формат вставки">
+                <label class="tumbler__item">
+                  <input class="tumbler__input" type="radio" name="voice-format-8" value="audio">
+                  <span class="tumbler__caption">аудио</span>
+                </label>
+                <label class="tumbler__item">
+                  <input class="tumbler__input" type="radio" name="voice-format-8" value="text" checked>
+                  <span class="tumbler__caption">текст</span>
+                </label>
+              </div>
+              <button type="button" class="btn btn--filled btn--style-info btn--size-l btn--icon voice-window__tumbler-confirm voice-window__confirm" data-insert-voice aria-label="Вставить текст"><span class="btn__icon" aria-hidden="true">&#xE740;</span></button>
+            </div>
+          </div>
+          <button type="button" class="close-button close-button--external voice-window__dismiss" aria-label="Закрыть">
+            <img src="assets/voice-toolbar/unified-close.svg" width="28" height="28" alt="">
+          </button>
+        </div>
+        <label class="voice-window__transcript voice-window__preview">
+          <input class="voice-window__preview-input" type="radio" name="voice-preview" value="text" aria-label="Текст" checked>
+          <span class="voice-window__text">нужно отрисовать объединенный механизм голосового ввода и отправки аудиосообщения также нужно добавить возможность голосового ввода в любое поле на сайте по шорткату</span>
+        </label>
+      </section>
   </template>
   <div class="demo-canvas" id="demo-canvas">
     <main class="demo-stage" id="demo-stage" aria-label="Сцена демо">

@@ -32,12 +32,12 @@ stage.style.setProperty('--dictation-processing-duration', `${processingDuration
 let unifiedProcessingTimeout;
 let editorAudioProcessingTimeout;
 
-function createRecordingTranscriptRenderer(transcript, text) {
+function createRecordingTranscriptRenderer(transcript, text, duration) {
   const words = text.split(/\s+/);
   let displayedWords = -1;
 
   return elapsed => {
-    const wordCount = Math.floor(elapsed / recordingDuration * words.length);
+    const wordCount = Math.floor(elapsed / duration * words.length);
     if (wordCount === displayedWords) return;
     transcript.textContent = wordCount ? words.slice(0, wordCount).join(' ') : 'Здесь появится текст';
     transcript.classList.toggle('voice-window__text--placeholder', wordCount === 0);
@@ -45,7 +45,7 @@ function createRecordingTranscriptRenderer(transcript, text) {
   };
 }
 
-function bindVoiceRecording(panel, { text = rawText } = {}) {
+function bindVoiceRecording(panel, { text = rawText, duration = recordingDuration } = {}) {
   const pauseButton = panel.querySelector('[data-unified-pause]');
   const timer = panel.querySelector('.voice-window__timer');
   const bars = panel.querySelector('.voice-window__waveform').children;
@@ -56,8 +56,7 @@ function bindVoiceRecording(panel, { text = rawText } = {}) {
   function setPaused(paused) {
     panel.toggleAttribute('data-recording-paused', paused);
     pauseButton.setAttribute('aria-label', paused ? 'Продолжить' : 'Пауза');
-    const resumeIcon = panel.hasAttribute('data-text-only') ? '\uEC80' : '\uE9B1';
-    pauseButton.firstElementChild.textContent = paused ? resumeIcon : '\uE639';
+    pauseButton.firstElementChild.textContent = paused ? '\uE9B1' : '\uE639';
   }
 
   function stop() {
@@ -68,7 +67,7 @@ function bindVoiceRecording(panel, { text = rawText } = {}) {
   function start() {
     stop();
     setPaused(false);
-    const renderTranscript = createRecordingTranscriptRenderer(transcript, text);
+    const renderTranscript = createRecordingTranscriptRenderer(transcript, text, duration);
     let startedAt = performance.now();
     let recordedTime = 0;
     let displayedSeconds = -1;
@@ -97,9 +96,9 @@ function bindVoiceRecording(panel, { text = rawText } = {}) {
     }
 
     function update() {
-      const elapsed = Math.min(recordedTime + performance.now() - startedAt, recordingDuration);
+      const elapsed = Math.min(recordedTime + performance.now() - startedAt, duration);
       render(elapsed);
-      if (elapsed === recordingDuration) clearInterval(interval);
+      if (elapsed === duration) clearInterval(interval);
       return elapsed;
     }
 
@@ -108,7 +107,7 @@ function bindVoiceRecording(panel, { text = rawText } = {}) {
       if (paused) {
         recordedTime = update();
         clearInterval(interval);
-      } else if (recordedTime < recordingDuration) {
+      } else if (recordedTime < duration) {
         startedAt = performance.now();
         interval = setInterval(update, recordingSampleInterval);
       }
@@ -282,11 +281,12 @@ const team = [
 const frame = DemoFrame.mount({
   stage,
   viewport: canvas,
-  headHeight: 100,
+  headHeight: 100 + 16,
   head: {
     title: 'Голосовой ввод',
-    version: '27.xxxx',
-    status: 'Не показали'
+    version: '27.хххх',
+    status: 'Устный ок 20.11.26',
+    href: 'http://axure.tensor.ru/StandardsV8/guidelines.html'
   },
   devices: [
     { id: 'monitor', icon: 'monitor', label: 'Монитор', size: '1600х900', name: 'монитор' }
@@ -294,6 +294,15 @@ const frame = DemoFrame.mount({
   links: [{ title: 'Эксперименты', href: './experiments/index.html' }],
   team
 });
+
+const headLink = frame.head.querySelector('.df-head__link');
+headLink.target = '_blank';
+headLink.rel = 'noopener';
+
+const headBack = document.createElement('img');
+headBack.src = 'assets/scene/heading-back.svg';
+headBack.alt = '';
+headLink.querySelector('.df-head__back').replaceChildren(headBack);
 
 const headDescription = document.createElement('p');
 headDescription.className = 'demo-head-description';
@@ -309,7 +318,15 @@ const editorStates = { tasks: 'empty', messages: 'empty' };
 scenarioCard.append(panelOptions);
 frame.panel.querySelector('.df-panel__top').append(scenarioCard);
 
-const unifiedVariantGroup = scenarioCard.querySelector('[aria-labelledby="demo-unified-variant-title"]');
+const unifiedVariants = scenarioCard.querySelector('.demo-window-variants');
+const unifiedVariantGroup = unifiedVariants.querySelector('#demo-unified-variant-options');
+const unifiedVariantToggle = unifiedVariants.querySelector('.demo-window-variants__toggle');
+unifiedVariantToggle.addEventListener('click', () => {
+  const expanded = unifiedVariantGroup.hidden;
+  unifiedVariantGroup.hidden = !expanded;
+  unifiedVariantToggle.setAttribute('aria-expanded', String(expanded));
+});
+
 function selectUnifiedVariant() {
   const variant = unifiedVariantGroup.querySelector('input:checked').value;
   for (const options of insertOptions) {
@@ -435,6 +452,149 @@ dictationTranscript.addEventListener('input', resizeDescription);
 descriptionAfterAudio.addEventListener('input', resizeDescription);
 
 const locationGroup = scenarioCard.querySelector('[aria-labelledby="demo-location-title"]');
+const stagePlaceholder = stage.querySelector('.demo-stage__placeholder');
+const search = stage.querySelector('.scene-search');
+const searchField = search.querySelector('.scene-search__field');
+const searchMicrophone = search.querySelector('.scene-search__microphone');
+const searchSubmit = search.querySelector('.scene-search__submit');
+const searchSuggestions = search.querySelector('.scene-search__suggestions-crop');
+const searchResults = search.querySelector('.scene-search__results');
+const searchEmpty = search.querySelector('.scene-search__empty');
+const searchOpenElements = search.querySelectorAll('.scene-search__header-actions, .scene-search__suggestions');
+const searchVoiceTranscript = 'голосовой ввод';
+const searchVoiceQuery = searchVoiceTranscript[0].toUpperCase() + searchVoiceTranscript.slice(1);
+const inputFieldWindow = document.getElementById('input-field-voice-window');
+const searchVoiceWindow = inputFieldWindow.cloneNode(true);
+searchVoiceWindow.id = 'search-voice-window';
+searchVoiceWindow.tabIndex = -1;
+searchVoiceWindow.setAttribute('aria-label', 'Окно голосового ввода в поиск. Только текст');
+search.querySelector('.scene-search__input-wrap').append(searchVoiceWindow);
+const searchVoiceDismiss = searchVoiceWindow.querySelector('.voice-window__dismiss');
+const searchRecording = bindVoiceRecording(searchVoiceWindow, { text: searchVoiceTranscript, duration: 2400 });
+searchVoiceWindow.querySelector('.voice-window__toolbar').prepend(processingControls.cloneNode(true));
+let searchProcessingTimeout;
+let searchHasVoiceResults = false;
+
+function openSearchVoice() {
+  if (!searchVoiceWindow.hidden) return;
+  searchVoiceWindow.hidden = false;
+  searchMicrophone.setAttribute('aria-expanded', 'true');
+  searchRecording.start();
+  searchVoiceWindow.focus({ preventScroll: true });
+}
+
+function closeSearchVoice() {
+  if (searchVoiceWindow.hidden) return;
+  clearTimeout(searchProcessingTimeout);
+  searchRecording.stop();
+  searchVoiceWindow.hidden = true;
+  searchVoiceWindow.removeAttribute('data-processing');
+  searchMicrophone.setAttribute('aria-expanded', 'false');
+}
+
+searchMicrophone.addEventListener('click', openSearchVoice);
+searchVoiceDismiss.addEventListener('click', () => {
+  searchField.focus({ preventScroll: true });
+  closeSearchVoice();
+});
+function finishSearchVoiceProcessing() {
+  searchField.focus({ preventScroll: true });
+  closeSearchVoice();
+  const end = searchField.value.length;
+  searchField.setSelectionRange(end, end);
+  writeInsertion(searchField, searchVoiceQuery);
+  searchHasVoiceResults = searchField.value === searchVoiceQuery;
+  setSearchOpen(true);
+}
+
+searchVoiceWindow.querySelector('.voice-window__skip').addEventListener('click', finishSearchVoiceProcessing);
+searchVoiceWindow.querySelector('.voice-window__input-confirm').addEventListener('click', () => {
+  if (searchVoiceWindow.hasAttribute('data-processing')) return;
+  searchRecording.stop();
+  searchProcessingTimeout = startVoiceProcessing(searchVoiceWindow, finishSearchVoiceProcessing, searchVoiceQuery);
+});
+
+function updateSearchQueryState() {
+  const hasText = searchField.value.length > 0;
+  searchSuggestions.hidden = hasText;
+  searchResults.hidden = !searchHasVoiceResults;
+  searchEmpty.hidden = !hasText || searchHasVoiceResults;
+  searchSubmit.classList.toggle('btn--filled', hasText);
+  searchSubmit.classList.toggle('btn--style-primary', hasText);
+  searchSubmit.classList.toggle('btn--ghost', !hasText);
+  searchSubmit.classList.toggle('btn--style-secondary', !hasText);
+}
+
+function setSearchOpen(open) {
+  if (open) {
+    updateSearchQueryState();
+  } else {
+    closeSearchVoice();
+  }
+  search.toggleAttribute('data-open', open);
+  searchField.setAttribute('aria-expanded', String(open));
+  for (const element of searchOpenElements) element.hidden = !open;
+}
+
+function openSearchSuggestions() {
+  if (searchVoiceWindow.hidden) setSearchOpen(true);
+}
+
+searchField.addEventListener('focus', openSearchSuggestions);
+searchField.addEventListener('click', openSearchSuggestions);
+searchField.addEventListener('input', () => {
+  searchHasVoiceResults = false;
+  if (searchField.value && searchVoiceWindow.hidden && !search.hasAttribute('data-open')) {
+    setSearchOpen(true);
+  } else {
+    updateSearchQueryState();
+  }
+});
+function clearSearchQuery() {
+  if (!searchField.value) return;
+  searchField.value = '';
+  searchField.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+search.querySelector('.scene-search__clear').addEventListener('click', () => {
+  searchField.focus({ preventScroll: true });
+  clearSearchQuery();
+});
+search.querySelector('.scene-search__suggestions').addEventListener('pointerdown', event => {
+  if (event.button === 0) event.preventDefault();
+});
+search.addEventListener('focusout', event => {
+  if (!search.contains(event.relatedTarget)) setSearchOpen(false);
+});
+document.addEventListener('pointerdown', event => {
+  if (!search.contains(event.target) && (search.hasAttribute('data-open') || !searchVoiceWindow.hidden)) {
+    setSearchOpen(false);
+  }
+});
+
+function closeSearch() {
+  searchField.focus({ preventScroll: true });
+  setSearchOpen(false);
+}
+
+search.querySelector('.scene-search__close').addEventListener('click', () => {
+  clearSearchQuery();
+  closeSearch();
+});
+search.addEventListener('keydown', event => {
+  if (event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey && event.code === 'KeyC') {
+    event.preventDefault();
+    openSearchVoice();
+    return;
+  }
+  if (event.key !== 'Escape' || (searchVoiceWindow.hidden && !search.hasAttribute('data-open'))) return;
+  event.preventDefault();
+  if (searchVoiceWindow.hidden) {
+    closeSearch();
+  } else {
+    searchVoiceDismiss.click();
+  }
+});
 const inputFieldOptions = scenarioCard.querySelector('#demo-input-field-options');
 const taskBody = stage.querySelector('.scene-background__task-body');
 const messagesBody = stage.querySelector('.scene-background__messages-body');
@@ -454,7 +614,6 @@ const inputFieldBody = stage.querySelector('.scene-background__input-field-body'
 const inputFieldEditor = stage.querySelector('.scene-input-editor');
 const inputField = inputFieldEditor.querySelector('.scene-input-field');
 const inputFieldMicrophone = inputFieldEditor.querySelector('.scene-input-microphone');
-const inputFieldWindow = stage.querySelector('.voice-window--input-field');
 const inputFieldDismiss = inputFieldWindow.querySelector('.voice-window__dismiss');
 const inputFieldTranscript = inputFieldWindow.querySelector('.voice-window__text');
 const inputFieldRecording = bindVoiceRecording(inputFieldWindow, {
@@ -637,10 +796,17 @@ messagesWindow.querySelector('.voice-window__input-confirm').addEventListener('c
 
 function selectLocation() {
   const location = locationGroup.querySelector('input:checked').value;
+  const showTasks = location === 'tasks';
   const showMessages = location === 'messages';
   const showInputField = location === 'input-field';
+  const showSearchAutocomplete = location === 'search-autocomplete';
+  if (!showSearchAutocomplete) setSearchOpen(false);
+  const showEditorOptions = showTasks || showMessages;
+  const showPlaceholder = !showEditorOptions && !showInputField && !showSearchAutocomplete;
   stage.dataset.location = location;
-  taskBody.hidden = location !== 'tasks';
+  stage.toggleAttribute('data-placeholder', showPlaceholder);
+  stagePlaceholder.textContent = showPlaceholder ? 'Макет готовится' : '';
+  taskBody.hidden = !showTasks;
   messagesBody.hidden = !showMessages;
   inputFieldBody.hidden = !showInputField;
   inputFieldEditor.hidden = !showInputField;
@@ -648,15 +814,15 @@ function selectLocation() {
   resizeInputField();
   closeMessagesWindow();
   inputFieldOptions.hidden = !showInputField;
-  editorStateGroup.hidden = showInputField;
-  if (!showInputField) {
+  editorStateGroup.hidden = !showEditorOptions;
+  if (showEditorOptions) {
     for (const option of editorStateGroup.querySelectorAll('input')) {
       option.checked = option.value === editorStates[location];
     }
   }
-  unifiedVariantGroup.hidden = showInputField;
+  unifiedVariants.hidden = !showEditorOptions;
 
-  if (location !== 'tasks') {
+  if (!showTasks) {
     closeUnifiedWindow();
   } else {
     resizeDescription();

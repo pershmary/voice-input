@@ -25,6 +25,28 @@ radioMenuGroup.querySelector('.voice-window__menu-trigger').setAttribute('aria-c
 radioMenuWindow.querySelector('.voice-window__insert').replaceWith(radioMenuGroup);
 radioWindow.after(radioMenuWindow);
 
+const numberedWindowScenarios = [
+  { id: 'unified-variant-6', title: '2. Обычные кнопки с иконкой' },
+  { id: 'unified-variant-7', title: '3. Кнопки-иконки' },
+  { id: 'unified-variant-1', title: '4. Двойная кнопка' },
+  { id: 'unified-variant-8', title: '5. Тумблер с подписью' },
+  { id: 'unified-variant-3', title: '7. Гиперссылки на подложке' },
+  { id: 'unified-variant-4', title: '8. Иконки на подложке' },
+];
+const numberedWindowTemplate = document.getElementById('numbered-voice-window-template').content.firstElementChild;
+for (const { id } of numberedWindowScenarios) {
+  const voiceWindow = numberedWindowTemplate.cloneNode(true);
+  voiceWindow.dataset.voiceScenario = id;
+  voiceWindow.hidden = true;
+  for (const options of voiceWindow.querySelectorAll('[data-unified-variant]')) {
+    if (id !== `unified-variant-${options.dataset.unifiedVariant}`) options.remove();
+  }
+  for (const input of voiceWindow.querySelectorAll('.voice-window__preview-input')) {
+    input.name = `${id}-preview`;
+  }
+  radioMenuWindow.before(voiceWindow);
+}
+
 const voiceWindows = [...stage.querySelectorAll('[data-voice-scenario]')];
 const insertButtons = stage.querySelectorAll('[data-insert-voice]');
 const editorAudio = document.getElementById('editor-audio');
@@ -129,7 +151,9 @@ function closeUnifiedWindow() {
       timer.textContent = '0:12';
       timer.dateTime = 'PT12S';
     }
-    voiceWindow.querySelector('.voice-window__transcript input')?.removeAttribute('disabled');
+    for (const input of voiceWindow.querySelectorAll('.voice-window__preview-input, .voice-window__transcript input, .tumbler__input')) {
+      input.disabled = false;
+    }
   }
   closeFormatMenus();
   unifiedMicrophone.setAttribute('aria-expanded', 'false');
@@ -239,7 +263,9 @@ for (const voiceWindow of voiceWindows) {
       } else {
         closeFormatMenus();
         voiceWindow.setAttribute('data-processing', '');
-        voiceWindow.querySelector('.voice-window__transcript input')?.setAttribute('disabled', '');
+        for (const input of voiceWindow.querySelectorAll('.voice-window__preview-input, .voice-window__transcript input, .tumbler__input')) {
+          input.disabled = true;
+        }
         skipProcessing.focus({ preventScroll: true });
         unifiedProcessingTimeout = setTimeout(() => finishUnifiedProcessing(voiceWindow, processedText), processingDuration);
       }
@@ -377,7 +403,7 @@ const team = [
   { label: 'Разработка', name: 'Киямов Тимур', icon: 'development' }
 ];
 
-const windowScenarios = [
+const originalWindowScenarios = [
   { id: 'radio-buttons', title: 'Радиокнопки' },
   { id: radioMenuScenario, title: 'Радиокнопки + двойная кнопка' },
   { id: 'toggle', title: 'Тумблер' },
@@ -387,6 +413,7 @@ const windowScenarios = [
   { id: 'icon-tumbler-with-caption', title: 'Тумблер с иконками и подписью' },
   { id: 'links-on-background', title: 'Гиперссылки на подложке' }
 ];
+const windowScenarios = [...originalWindowScenarios, ...numberedWindowScenarios];
 let windowScenario = windowScenarios[0].id;
 let approach;
 
@@ -403,7 +430,8 @@ const frame = DemoFrame.mount({
     { id: 'monitor', icon: 'monitor', label: 'Монитор', size: '1600х900', name: 'монитор' }
   ],
   scenarios: [
-    { group: 'Варианты окна', items: windowScenarios }
+    { group: 'Варианты окна', items: originalWindowScenarios },
+    { group: 'Из основного демо', items: numberedWindowScenarios }
   ],
   bottomScenarios: [
     { id: 'compare-audio', title: 'Окно ввода и виджет "Аудио"' }
