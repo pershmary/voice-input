@@ -322,6 +322,62 @@
   display: none;
 }
 
+.scene-search__input-wrap:has(> .scene-filter-search__employee:not([hidden])) {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  padding: var(--search-field-border-width);
+  border-radius: 14px;
+  background: var(--background-background-color);
+  box-shadow: inset 0 0 0 var(--search-field-border-width) var(--border-border-color);
+  color: var(--text-text-color);
+  font-size: var(--components-input-font-size-font-size_m_input);
+  letter-spacing: -0.0141em;
+}
+
+.scene-filter-search__employee:not([hidden]) + .scene-search__field {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  padding-inline-start: var(--offset-offset_xs);
+  border: 0;
+  background: transparent;
+  cursor: text;
+}
+
+.scene-filter-search__employee:not([hidden]) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--offset-offset_xs);
+  height: 26px;
+  padding-inline: var(--offset-offset_s) 1px;
+  border-radius: var(--components-button-border-radius_button);
+  background: var(--background-same-secondary_same_background-color);
+  white-space: nowrap;
+}
+
+.scene-filter-search__employee img {
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--background-background-color);
+}
+
+.scene-filter-search__remove {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-inline-start: -8px;
+  padding: 0 0 1px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--icon-unaccented_icon-color);
+  font: 16px/1 var(--icon-font-family-s_icon_font-family);
+  cursor: pointer;
+}
+
 .scene-search--standard {
   left: 1210px;
   border-radius: 14px;
@@ -406,7 +462,8 @@
 .demo-stage[data-location="search-standard"]:has(.scene-search--standard[data-voice-query]) .scene-search-standard-results,
 .demo-stage[data-location="search-standard"]:has(.scene-search--standard:not([data-voice-query]) .scene-search__field:not(:placeholder-shown)) .scene-search-standard-no-results,
 .demo-stage[data-location="search-standard"] .scene-search--standard,
-.demo-stage[data-location="search-autocomplete"] :is(.scene-search-background, .scene-search:not(.scene-search--directory, .scene-search--standard)),
+.demo-stage[data-location="search-autocomplete"] .scene-search-background,
+.demo-stage[data-location="search-autocomplete"] .scene-search--autocomplete,
 .demo-stage[data-location="search-directory"] :is(.scene-search-directory-background, .scene-search--directory) {
   display: block;
 }
@@ -707,9 +764,7 @@
 .demo-stage[data-location="search-autocomplete"] .scene-input-shortcut {
   top: 10px;
   left: 903px;
-  padding: 5px 9px;
   transform: none;
-  font-size: var(--font-font-size-font-size_m);
 }
 
 .demo-stage[data-location="search-autocomplete"]:has(.scene-search__field:focus) .scene-input-shortcut,

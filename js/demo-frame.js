@@ -461,8 +461,26 @@ descriptionAfterAudio.addEventListener('input', resizeDescription);
 
 const locationGroup = scenarioCard.querySelector('[aria-labelledby="demo-location-title"]');
 const stagePlaceholder = stage.querySelector('.demo-stage__placeholder');
-const search = stage.querySelector('.scene-search:not(.scene-search--directory, .scene-search--standard)');
+const search = stage.querySelector('.scene-search--autocomplete');
 const searchField = search.querySelector('.scene-search__field');
+const searchFilterSwitch = locationGroup.querySelector('#demo-search-filter');
+const searchFilterLabel = searchFilterSwitch.closest('label');
+const searchEmployeeFilter = search.querySelector('.scene-filter-search__employee');
+
+function updateSearchEmployeeFilter() {
+  searchEmployeeFilter.hidden = !searchFilterSwitch.checked;
+}
+
+searchFilterSwitch.addEventListener('change', updateSearchEmployeeFilter);
+searchEmployeeFilter.querySelector('.scene-filter-search__remove').addEventListener('click', () => {
+  searchField.focus({ preventScroll: true });
+  searchFilterSwitch.checked = false;
+  updateSearchEmployeeFilter();
+});
+searchFilterLabel.addEventListener('pointerdown', event => {
+  if (event.button === 0 && document.activeElement === searchField) event.preventDefault();
+});
+updateSearchEmployeeFilter();
 const searchMicrophone = search.querySelector('.scene-search__microphone');
 const searchSubmit = search.querySelector('.scene-search__submit');
 const searchSuggestions = search.querySelector('.scene-search__suggestions-crop');
@@ -552,10 +570,14 @@ function updateSearchQueryState() {
   searchSuggestions.hidden = hasText;
   searchResults.hidden = !searchHasVoiceResults;
   searchEmpty.hidden = !hasText || searchHasVoiceResults;
-  searchSubmit.classList.toggle('btn--filled', hasText);
-  searchSubmit.classList.toggle('btn--style-primary', hasText);
-  searchSubmit.classList.toggle('btn--ghost', !hasText);
-  searchSubmit.classList.toggle('btn--style-secondary', !hasText);
+  updateSearchSubmit(searchSubmit, hasText);
+}
+
+function updateSearchSubmit(button, hasText) {
+  button.classList.toggle('btn--filled', hasText);
+  button.classList.toggle('btn--style-primary', hasText);
+  button.classList.toggle('btn--ghost', !hasText);
+  button.classList.toggle('btn--style-secondary', !hasText);
 }
 
 function setSearchOpen(open) {
@@ -633,7 +655,7 @@ function bindSearchPopup(root, field, { setOpen, open, isOpen, dismissVoice }) {
     if (!root.contains(event.relatedTarget)) setOpen(false);
   });
   document.addEventListener('pointerdown', event => {
-    if (event.defaultPrevented && hintsSwitch.contains(event.target)) return;
+    if (event.defaultPrevented && (hintsSwitch.contains(event.target) || searchFilterLabel.contains(event.target))) return;
     if (!root.contains(event.target) && isOpen()) setOpen(false);
   });
   root.querySelector('.scene-search__close').addEventListener('click', () => {
@@ -905,7 +927,7 @@ messagesWindow.querySelector('.voice-window__skip').addEventListener('click', ()
 messagesWindow.querySelector('.voice-window__input-confirm').addEventListener('click', insertMessagesText);
 
 function selectLocation() {
-  const location = locationGroup.querySelector('input:checked').value;
+  const location = locationGroup.querySelector('input[name="demo-location"]:checked').value;
   const showTasks = location === 'tasks';
   const showMessages = location === 'messages';
   const showInputField = location === 'input-field';
@@ -916,7 +938,8 @@ function selectLocation() {
   if (!showSearchAutocomplete) setSearchOpen(false);
   if (!showSearchDirectory) setDirectorySearchOpen(false);
   const showEditorOptions = showTasks || showMessages;
-  const showPlaceholder = !showEditorOptions && !showInputField && !showSearchStandard && !showSearchAutocomplete && !showSearchDirectory;
+  const showPlaceholder = !showEditorOptions && !showInputField &&
+    !showSearchStandard && !showSearchAutocomplete && !showSearchDirectory;
   stage.dataset.location = location;
   stage.toggleAttribute('data-placeholder', showPlaceholder);
   stagePlaceholder.textContent = showPlaceholder ? 'Макет готовится' : '';
@@ -944,7 +967,9 @@ function selectLocation() {
   if (showInputField) inputField.focus({ preventScroll: true });
 }
 
-locationGroup.addEventListener('change', selectLocation);
+locationGroup.addEventListener('change', event => {
+  if (event.target.name === 'demo-location') selectLocation();
+});
 selectLocation();
 if (stage.dataset.location === 'tasks') dictationTranscript.focus({ preventScroll: true });
 document.fonts.ready.then(resizeDescription);

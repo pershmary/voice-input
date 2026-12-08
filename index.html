@@ -12,17 +12,17 @@
   <link rel="stylesheet" href="vendor/ui-kit/components/button/button.css">
   <link rel="stylesheet" href="vendor/ui-kit/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/demo-frame.css?v=hints-switch">
+  <link rel="stylesheet" href="css/demo-frame.css?v=search-filter-switch-alignment">
   <link rel="stylesheet" href="css/scene-background.css?v=search-standard-results">
   <link rel="stylesheet" href="css/voice-toolbar.css?v=editor-toolbar">
-  <link rel="stylesheet" href="css/audio-recording.css?v=scene-tips">
+  <link rel="stylesheet" href="css/audio-recording.css?v=figma-hints">
   <script defer src="vendor/ui-kit/components/demo-frame/demo-frame.js"></script>
   <script defer src="js/audio-recording.js?v=audio-widget-design"></script>
   <script defer src="js/demo-frame.js?v=search-standard-voice"></script>
 </head>
 <body>
   <template id="demo-panel-options-template">
-    <label class="demo-panel-option demo-panel-switch demo-hints-switch">
+    <label class="demo-panel-option demo-panel-switch demo-panel-switch--small demo-hints-switch">
       <input type="checkbox" role="switch" id="demo-hints" checked>
       <span class="demo-panel-switch__track" aria-hidden="true"></span>
       <span>Подсказки</span>
@@ -54,16 +54,18 @@
           <span class="df-radio__box" aria-hidden="true"></span>
           <span class="df-radio__text">Обычная</span>
         </label>
-        <label class="demo-panel-option">
-          <input type="radio" name="demo-location" value="search-autocomplete">
-          <span class="df-radio__box" aria-hidden="true"></span>
-          <span class="df-radio__text">С автодополнением</span>
-        </label>
-        <label class="demo-panel-option">
-          <input type="radio" name="demo-location" value="search-filter">
-          <span class="df-radio__box" aria-hidden="true"></span>
-          <span class="df-radio__text">С фильтром</span>
-        </label>
+        <div class="demo-search-options">
+          <label class="demo-panel-option">
+            <input type="radio" name="demo-location" value="search-autocomplete">
+            <span class="df-radio__box" aria-hidden="true"></span>
+            <span class="df-radio__text">С автодополнением</span>
+          </label>
+          <label class="demo-panel-option demo-panel-switch demo-panel-switch--small">
+            <input type="checkbox" role="switch" id="demo-search-filter">
+            <span class="demo-panel-switch__track" aria-hidden="true"></span>
+            <span class="df-radio__text">Фильтр</span>
+          </label>
+        </div>
         <label class="demo-panel-option">
           <input type="radio" name="demo-location" value="search-directory">
           <span class="df-radio__box" aria-hidden="true"></span>
@@ -234,9 +236,16 @@
           <div class="scene-search__more">Показать все</div>
         </div>
       </div>
-      <div class="scene-search">
+      <div class="scene-search scene-search--autocomplete">
         <div class="scene-search__header">
           <div class="scene-search__input-wrap">
+            <div class="scene-filter-search__employee" hidden>
+              <img src="assets/scene/search-filter-employee.png" width="16" height="16" alt="">
+              <span>Уваров Иван</span>
+              <button type="button" class="scene-filter-search__remove" aria-label="Сбросить фильтр по сотруднику">
+                <span aria-hidden="true">&#xE66C;</span>
+              </button>
+            </div>
             <input class="scene-search__field" type="text" role="combobox" aria-label="Поиск" aria-expanded="false" aria-controls="scene-search-suggestions" aria-keyshortcuts="Control+Shift+C" placeholder="Найти" autocomplete="off">
             <div class="scene-search__field-actions">
               <button type="button" class="btn btn--link btn--style-label btn--size-m btn--icon scene-search__microphone" aria-label="Голосовой ввод" aria-controls="search-voice-window" aria-expanded="false">
