@@ -70,12 +70,14 @@ function setUnifiedRecordingPaused(voiceWindow, paused) {
 
 function startUnifiedRecording(voiceWindow) {
   clearInterval(unifiedRecordingInterval);
+  recordingPlaceholder.show();
   setUnifiedRecordingPaused(voiceWindow, false);
   const transcript = voiceWindow.querySelector('.voice-window__text');
   const timer = voiceWindow.querySelector('.voice-window__timer');
   const bars = [...voiceWindow.querySelector('.voice-window__waveform').children];
   const words = rawText.split(/\s+/);
   const duration = 12000;
+  const transcriptDuration = duration / 1.5;
   const sampleInterval = 80;
   let startedAt = performance.now();
   let recordedTime = 0;
@@ -93,7 +95,7 @@ function startUnifiedRecording(voiceWindow) {
       displayedSeconds = seconds;
     }
 
-    const wordCount = Math.floor(elapsed / duration * words.length);
+    const wordCount = Math.floor(Math.min(elapsed / transcriptDuration, 1) * words.length);
     if (wordCount !== displayedWords) {
       transcript.textContent = wordCount ? words.slice(0, wordCount).join(' ') : 'Здесь появится текст';
       transcript.classList.toggle('voice-window__text--placeholder', wordCount === 0);
@@ -136,6 +138,7 @@ function startUnifiedRecording(voiceWindow) {
 function closeUnifiedWindow() {
   clearTimeout(unifiedProcessingTimeout);
   clearInterval(unifiedRecordingInterval);
+  recordingPlaceholder.hide();
   toggleUnifiedRecordingPause = undefined;
   for (const voiceWindow of voiceWindows) {
     voiceWindow.hidden = true;
@@ -524,6 +527,9 @@ canvas.prepend(frame.root);
 const dictationToolbar = document.getElementById('dictation-toolbar');
 const voiceToolbar = document.getElementById('voice-toolbar');
 const dictationTranscript = document.getElementById('dictation-transcript');
+const recordingPlaceholder = bindRecordingPlaceholder(
+  dictationTranscript, stage, field => getDescriptionLineBottom() - field.offsetTop
+);
 const descriptionAfterAudio = document.getElementById('description-after-audio');
 const audioRecordingRoot = document.getElementById('audio-recording');
 const editorAudioPanel = editorAudio.closest('.editor-audio-panel');
@@ -577,14 +583,9 @@ function getDescriptionLineBottom() {
   mirror.className = 'dictation-preview';
   mirror.style.cssText = 'display: block; visibility: hidden;';
   mirror.setAttribute('aria-hidden', 'true');
-  const text = document.createTextNode(`${value}\u200b`);
-  mirror.append(text);
   stage.append(mirror);
 
-  const range = document.createRange();
-  range.setStart(text, caret);
-  range.setEnd(text, caret + (value[caret] === '\n' ? 0 : 1));
-  const rect = range.getBoundingClientRect();
+  const rect = measureTextAreaCaret(mirror, value, caret);
   const mirrorRect = mirror.getBoundingClientRect();
   const scale = mirrorRect.height / mirror.offsetHeight;
   const lineCenter = (rect.top + rect.height / 2 - mirrorRect.top) / scale - paddingTopPx;
@@ -622,7 +623,7 @@ new MutationObserver(() => {
 const rawWords = rawText.split(' ');
 const processedWords = processedText.split(' ');
 
-const wordInterval = 500;
+const wordInterval = 500 / 1.5;
 const processingDuration = 2000;
 stage.style.setProperty('--dictation-processing-duration', `${processingDuration}ms`);
 let tickTimeout;
@@ -675,6 +676,8 @@ function updateDictation() {
   dictationTimer.textContent = `${minutesLabel}:${secondsLabel}`;
   dictationTimer.dateTime = `PT${seconds}S`;
   writeInsertion(dictationSource, rawWords.slice(0, recordedWordCount).join(' '));
+  if (recordedWordCount === 0) recordingPlaceholder.show();
+  else recordingPlaceholder.hide();
   if (runningSince !== null) {
     tickTimeout = setTimeout(updateDictation, wordInterval - activeTime % wordInterval);
   }
@@ -721,6 +724,7 @@ function stopDictation() {
 
 function finishDictation(text = '') {
   stopDictation();
+  recordingPlaceholder.hide();
   clearTimeout(processingTimeout);
   dictationTranscript.removeAttribute('aria-busy');
   dictationTranscript.readOnly = false;

@@ -78,7 +78,7 @@
 .voice-toolbar[aria-disabled="true"] {
   --tb-bd: color-mix(in srgb, var(--border-info_border-color) 10%, transparent);
   --tb-ic-def: var(--icon-readonly_icon-color);
-  background-image: linear-gradient(rgb(255 255 255 / 20%), rgb(255 255 255 / 20%));
+  background-image: linear-gradient(rgb(255 255 255 / 40%), rgb(255 255 255 / 40%));
 }
 
 .voice-toolbar[aria-disabled="true"] :is(.tb__caption, .tb__arrow) {
@@ -249,7 +249,7 @@
   box-sizing: border-box;
   width: var(--task-description-width);
   min-height: 53px;
-  padding: 2px 0 9px;
+  padding: 2px var(--task-description-text-right-inset) 9px 0;
   border: 0;
   border-bottom: 1px solid var(--border-unaccented_border-color);
   border-radius: 0;
@@ -291,7 +291,6 @@
   opacity: 1;
 }
 
-.demo-stage:has(.voice-toolbar__microphone[aria-expanded="true"]) #dictation-transcript::placeholder,
 .dictation-transcript:read-only::placeholder {
   color: transparent;
 }

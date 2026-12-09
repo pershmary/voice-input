@@ -4,7 +4,10 @@ const stage = document.getElementById('demo-stage');
 const voiceWindow = stage.querySelector('.voice-window--tasks');
 const voiceToolbar = stage.querySelector('#voice-toolbar');
 const unifiedMicrophone = voiceToolbar.querySelector('.voice-toolbar__microphone');
+const dictationTranscript = document.getElementById('dictation-transcript');
 const messagesWindow = stage.querySelector('.voice-window--messages');
+const messagesComposer = stage.querySelector('.messages-composer');
+const messagesEditor = messagesComposer.querySelector('.messages-editor');
 const messagesDismiss = messagesWindow.querySelector('.voice-window__dismiss');
 const taskInsertOptions = [...voiceWindow.querySelectorAll('[data-unified-variant]')];
 const messagesInsertOptions = taskInsertOptions.map(options => {
@@ -14,7 +17,7 @@ const messagesInsertOptions = taskInsertOptions.map(options => {
   }
   return copy;
 });
-messagesDismiss.before(...messagesInsertOptions);
+messagesWindow.querySelector('.voice-window__toolbar').append(...messagesInsertOptions);
 const insertOptions = [...taskInsertOptions, ...messagesInsertOptions];
 const previewInputs = voiceWindow.querySelectorAll('.voice-window__preview-input');
 const editorAudio = document.getElementById('editor-audio');
@@ -24,6 +27,9 @@ const rawText = voiceWindow.querySelector('.voice-window__text').textContent.tri
 const processedText = 'Нужно отрисовать объединенный механизм голосового ввода и отправки аудиосообщения. Также нужно добавить возможность голосового ввода в любое поле на сайте по шорткату';
 const sampleOpening = 'Сейчас голосовой ввод работает только в БТР.';
 const sampleText = `${sampleOpening} По проекту добавим возможность ввода во все поля на сайте`;
+const sabydocFrame = stage.querySelector('.demo-stage__sabydoc');
+const sabydocOrigin = location.protocol === 'file:' ? '*' : location.origin;
+const sabydocMessageOrigin = location.protocol === 'file:' ? 'null' : location.origin;
 
 const processingDuration = 2000;
 const recordingDuration = 12000;
@@ -34,10 +40,11 @@ let editorAudioProcessingTimeout;
 
 function createRecordingTranscriptRenderer(transcript, text, duration) {
   const words = text.split(/\s+/);
+  const transcriptDuration = duration / 1.5;
   let displayedWords = -1;
 
   return elapsed => {
-    const wordCount = Math.floor(elapsed / duration * words.length);
+    const wordCount = Math.floor(Math.min(elapsed / transcriptDuration, 1) * words.length);
     if (wordCount === displayedWords) return;
     transcript.textContent = wordCount ? words.slice(0, wordCount).join(' ') : 'Здесь появится текст';
     transcript.classList.toggle('voice-window__text--placeholder', wordCount === 0);
@@ -45,11 +52,15 @@ function createRecordingTranscriptRenderer(transcript, text, duration) {
   };
 }
 
-function bindVoiceRecording(panel, { text = rawText, duration = recordingDuration } = {}) {
+function bindVoiceRecording(panel, field, { text = rawText, duration = recordingDuration } = {}) {
   const pauseButton = panel.querySelector('[data-unified-pause]');
   const timer = panel.querySelector('.voice-window__timer');
   const bars = panel.querySelector('.voice-window__waveform').children;
   const transcript = panel.querySelector('.voice-window__text');
+  const getLineBottom = field instanceof HTMLTextAreaElement
+    ? field => getTextAreaLineBottom(field, false)
+    : undefined;
+  const placeholder = field && bindRecordingPlaceholder(field, stage, getLineBottom);
   let interval;
   let togglePause;
 
@@ -64,8 +75,14 @@ function bindVoiceRecording(panel, { text = rawText, duration = recordingDuratio
     togglePause = undefined;
   }
 
+  function close() {
+    stop();
+    placeholder?.hide();
+  }
+
   function start() {
     stop();
+    placeholder?.show();
     setPaused(false);
     const renderTranscript = createRecordingTranscriptRenderer(transcript, text, duration);
     let startedAt = performance.now();
@@ -121,11 +138,11 @@ function bindVoiceRecording(panel, { text = rawText, duration = recordingDuratio
   pauseButton.addEventListener('click', () => togglePause?.());
   pauseButton.before(document.getElementById('voice-paused-play').content.cloneNode(true));
   panel.querySelector('[data-unified-restart]').addEventListener('click', start);
-  return { start, stop };
+  return { start, stop, close };
 }
 
-const taskRecording = bindVoiceRecording(voiceWindow);
-const messagesRecording = bindVoiceRecording(messagesWindow);
+const taskRecording = bindVoiceRecording(voiceWindow, dictationTranscript);
+const messagesRecording = bindVoiceRecording(messagesWindow, messagesEditor);
 
 function startVoiceProcessing(panel, finish, text = processedText) {
   panel.setAttribute('data-processing', '');
@@ -142,7 +159,7 @@ function setUnifiedWindowOpen(open) {
 
 function closeUnifiedWindow() {
   clearTimeout(unifiedProcessingTimeout);
-  taskRecording.stop();
+  taskRecording.close();
   setUnifiedWindowOpen(false);
   voiceWindow.removeAttribute('data-processing');
   for (const input of previewInputs) input.disabled = false;
@@ -153,7 +170,7 @@ function openUnifiedWindow() {
   if (!voiceWindow.hidden) return;
   selectTaskOutput('text');
   taskRecording.start();
-  voiceWindow.style.top = `${getDescriptionLineBottom()}px`;
+  voiceWindow.style.top = `${dictationTranscript.offsetTop + getTextAreaLineBottom(dictationTranscript)}px`;
   setUnifiedWindowOpen(true);
   voiceWindow.focus({ preventScroll: true });
 }
@@ -321,8 +338,8 @@ hintsSwitch.addEventListener('pointerdown', event => {
     event.preventDefault();
   }
 });
-const editorStateGroup = panelOptions.querySelector('[aria-labelledby="demo-editor-state-title"]');
-const editorStates = { tasks: 'empty', messages: 'empty' };
+const editorTextSwitch = panelOptions.querySelector('#demo-editor-text');
+const appliedEditorText = { tasks: false, sabydoc: false, messages: false };
 scenarioCard.append(panelOptions);
 frame.panel.querySelector('.df-panel__top').append(scenarioCard);
 
@@ -344,10 +361,30 @@ function selectUnifiedVariant() {
 unifiedVariantGroup.addEventListener('change', selectUnifiedVariant);
 selectUnifiedVariant();
 
-editorStateGroup.addEventListener('change', event => {
-  const { location } = stage.dataset;
-  const state = event.target.value;
-  editorStates[location] = state;
+function setSabydocState(focus = false) {
+  const withText = editorTextSwitch.checked;
+  appliedEditorText.sabydoc = withText;
+  sabydocFrame.contentWindow?.postMessage({
+    type: 'sabydoc-editor-state',
+    text: withText ? sampleText : '',
+    caret: withText ? sampleOpening.length : 0,
+    focus
+  }, sabydocOrigin);
+}
+
+sabydocFrame.addEventListener('load', () => {
+  if (sabydocFrame.hasAttribute('src')) setSabydocState(!sabydocFrame.hidden);
+});
+
+function applyEditorText(location, focus = false) {
+  const withText = editorTextSwitch.checked;
+  appliedEditorText[location] = withText;
+
+  if (location === 'sabydoc') {
+    closeSabydocVoice();
+    setSabydocState(focus);
+    return;
+  }
 
   const inMessages = location === 'messages';
   if (inMessages) {
@@ -359,13 +396,16 @@ editorStateGroup.addEventListener('change', event => {
   }
 
   const field = inMessages ? messagesEditor : dictationTranscript;
-  const withText = state === 'text';
   field.value = withText ? sampleText : '';
   const caret = withText ? sampleOpening.length : 0;
   field.setSelectionRange(caret, caret);
   if (inMessages) resizeTextArea(field);
   else resizeDescription();
-  field.focus({ preventScroll: true });
+  if (focus) field.focus({ preventScroll: true });
+}
+
+editorTextSwitch.addEventListener('change', () => {
+  applyEditorText(stage.dataset.location, true);
 });
 unifiedMicrophone.addEventListener('click', openUnifiedWindow);
 
@@ -379,7 +419,6 @@ frame.panel.querySelectorAll('.df-team__label').forEach((label, index) => {
 
 canvas.prepend(frame.root);
 
-const dictationTranscript = document.getElementById('dictation-transcript');
 const descriptionAfterAudio = document.getElementById('description-after-audio');
 const editorAudioPanel = editorAudio.closest('.editor-audio-panel');
 let inlineAudio;
@@ -414,33 +453,37 @@ function resizeTextArea(field) {
   return field.offsetHeight;
 }
 
-function getDescriptionLineBottom() {
-  const { value, selectionStart, selectionEnd, selectionDirection, offsetTop, scrollTop } = dictationTranscript;
+function getTextAreaLineBottom(field, clampToField = true) {
+  const { value, selectionStart, selectionEnd, selectionDirection, clientWidth, clientHeight, scrollTop } = field;
   const caret = selectionDirection === 'backward' ? selectionStart : selectionEnd;
-  const { lineHeight, paddingTop } = getComputedStyle(dictationTranscript);
-  const lineHeightPx = parseFloat(lineHeight);
-  const paddingTopPx = parseFloat(paddingTop);
+  const { font, lineHeight, letterSpacing, paddingTop, paddingLeft, paddingRight, tabSize } = getComputedStyle(field);
 
   // Measure the full text so that wrapped words retain their original line breaks.
   const mirror = document.createElement('div');
-  mirror.className = 'dictation-preview';
-  mirror.style.cssText = 'display: block; visibility: hidden;';
+  Object.assign(mirror.style, {
+    position: 'absolute',
+    visibility: 'hidden',
+    width: `${clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)}px`,
+    font,
+    lineHeight,
+    letterSpacing,
+    tabSize,
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'break-word'
+  });
   mirror.setAttribute('aria-hidden', 'true');
-  const text = document.createTextNode(`${value}\u200b`);
-  mirror.append(text);
   stage.append(mirror);
 
-  const range = document.createRange();
-  range.setStart(text, caret);
-  range.setEnd(text, caret + (value[caret] === '\n' ? 0 : 1));
-  const rect = range.getBoundingClientRect();
+  const rect = measureTextAreaCaret(mirror, value, caret);
   const mirrorRect = mirror.getBoundingClientRect();
   const scale = mirrorRect.height / mirror.offsetHeight;
-  const lineCenter = (rect.top + rect.height / 2 - mirrorRect.top) / scale - paddingTopPx;
+  const lineHeightPx = parseFloat(lineHeight);
+  const lineCenter = (rect.top + rect.height / 2 - mirrorRect.top) / scale;
   const line = Math.max(0, Math.floor(lineCenter / lineHeightPx));
   mirror.remove();
 
-  return offsetTop + paddingTopPx + (line + 1) * lineHeightPx - scrollTop;
+  const lineBottom = parseFloat(paddingTop) + (line + 1) * lineHeightPx - scrollTop;
+  return field.clientTop + (clampToField ? Math.min(clientHeight, Math.max(0, lineBottom)) : lineBottom);
 }
 
 function resizeDescription() {
@@ -488,6 +531,67 @@ const searchResults = search.querySelector('.scene-search__results');
 const searchEmpty = search.querySelector('.scene-search__empty');
 const searchOpenElements = search.querySelectorAll('.scene-search__header-actions, .scene-search__suggestions');
 const inputFieldWindow = document.getElementById('input-field-voice-window');
+const sabydocVoiceWindow = inputFieldWindow.cloneNode(true);
+sabydocVoiceWindow.id = 'sabydoc-voice-window';
+sabydocVoiceWindow.classList.add('voice-window--sabydoc');
+sabydocVoiceWindow.setAttribute('aria-label', 'Голосовой ввод в документе');
+stage.append(sabydocVoiceWindow);
+const sabydocRecording = bindVoiceRecording(sabydocVoiceWindow, null);
+const sabydocDismiss = sabydocVoiceWindow.querySelector('.voice-window__dismiss');
+const sabydocTranscript = sabydocVoiceWindow.querySelector('.voice-window__text');
+let sabydocProcessingTimeout;
+let sabydocCapturedText = '';
+
+function closeSabydocVoice({ restoreFocus = false, text = '' } = {}) {
+  if (sabydocVoiceWindow.hidden) return;
+  clearTimeout(sabydocProcessingTimeout);
+  sabydocRecording.close();
+  sabydocVoiceWindow.hidden = true;
+  sabydocVoiceWindow.removeAttribute('data-processing');
+  sabydocFrame.contentWindow.postMessage({ type: 'sabydoc-voice-close', text, restoreFocus }, sabydocOrigin);
+}
+
+function openSabydocVoice({ left, width, top, bottom }) {
+  if (!sabydocVoiceWindow.hidden) return;
+  sabydocVoiceWindow.style.setProperty('--sabydoc-column-left', `${left}px`);
+  sabydocVoiceWindow.style.setProperty('--sabydoc-column-width', `${width}px`);
+  sabydocVoiceWindow.hidden = false;
+  sabydocRecording.start();
+  const height = sabydocVoiceWindow.offsetHeight;
+  const y = bottom + height <= stage.clientHeight - 16 ? bottom : top - height;
+  sabydocVoiceWindow.style.top = `${Math.max(16, y)}px`;
+  sabydocDismiss.focus({ preventScroll: true });
+}
+
+window.addEventListener('message', event => {
+  if (stage.dataset.location !== 'sabydoc' || event.source !== sabydocFrame.contentWindow ||
+      event.origin !== sabydocMessageOrigin || event.data?.type !== 'sabydoc-voice-open') return;
+  const { left, width, top, bottom } = event.data;
+  if ([left, width, top, bottom].every(Number.isFinite) && width > 0) {
+    openSabydocVoice({ left, width, top, bottom });
+  }
+});
+
+sabydocVoiceWindow.querySelector('.voice-window__toolbar').prepend(processingControls.cloneNode(true));
+sabydocDismiss.addEventListener('click', () => closeSabydocVoice({ restoreFocus: true }));
+sabydocVoiceWindow.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeSabydocVoice({ restoreFocus: true });
+});
+sabydocVoiceWindow.querySelector('.voice-window__skip').addEventListener('click', () => {
+  closeSabydocVoice({ restoreFocus: true, text: sabydocCapturedText });
+});
+sabydocVoiceWindow.querySelector('.voice-window__input-confirm').addEventListener('click', () => {
+  if (sabydocVoiceWindow.hasAttribute('data-processing')) return;
+  sabydocRecording.stop();
+  sabydocCapturedText = sabydocTranscript.classList.contains('voice-window__text--placeholder')
+    ? ''
+    : sabydocTranscript.textContent;
+  const captured = sabydocCapturedText;
+  const text = captured === rawText ? processedText : captured && captured[0].toUpperCase() + captured.slice(1) + '.';
+  sabydocProcessingTimeout = startVoiceProcessing(sabydocVoiceWindow, result => {
+    closeSabydocVoice({ restoreFocus: true, text: result });
+  }, text);
+});
 let searchHasVoiceResults = false;
 
 function bindSearchVoice(root, field, { id, label, transcript, mount, onConfirm }) {
@@ -498,7 +602,7 @@ function bindSearchVoice(root, field, { id, label, transcript, mount, onConfirm 
   mount.append(panel);
 
   const microphone = root.querySelector('.scene-search__microphone');
-  const recording = bindVoiceRecording(panel, { text: transcript, duration: 2400 });
+  const recording = bindVoiceRecording(panel, field, { text: transcript, duration: 2400 });
   const query = transcript[0].toUpperCase() + transcript.slice(1);
   panel.querySelector('.voice-window__toolbar').prepend(processingControls.cloneNode(true));
   let processingTimeout;
@@ -514,7 +618,7 @@ function bindSearchVoice(root, field, { id, label, transcript, mount, onConfirm 
   function close() {
     if (panel.hidden) return;
     clearTimeout(processingTimeout);
-    recording.stop();
+    recording.close();
     panel.hidden = true;
     panel.removeAttribute('data-processing');
     microphone.setAttribute('aria-expanded', 'false');
@@ -730,8 +834,6 @@ directorySearch.querySelector('.scene-search__clear').addEventListener('click', 
 const inputFieldOptions = scenarioCard.querySelector('#demo-input-field-options');
 const taskBody = stage.querySelector('.scene-background__task-body');
 const messagesBody = stage.querySelector('.scene-background__messages-body');
-const messagesComposer = stage.querySelector('.messages-composer');
-const messagesEditor = messagesComposer.querySelector('.messages-editor');
 const messagesRestart = messagesComposer.querySelector('.messages-restart-tip');
 const messagesMicrophone = stage.querySelector('.messages-microphone');
 const messagesVoiceDraft = stage.querySelector('.messages-voice-draft');
@@ -748,7 +850,7 @@ const inputField = inputFieldEditor.querySelector('.scene-input-field');
 const inputFieldMicrophone = inputFieldEditor.querySelector('.scene-input-microphone');
 const inputFieldDismiss = inputFieldWindow.querySelector('.voice-window__dismiss');
 const inputFieldTranscript = inputFieldWindow.querySelector('.voice-window__text');
-const inputFieldRecording = bindVoiceRecording(inputFieldWindow, {
+const inputFieldRecording = bindVoiceRecording(inputFieldWindow, inputField, {
   text: inputFieldTranscript.textContent.trim()
 });
 let inputFieldProcessingTimeout;
@@ -771,7 +873,7 @@ function openInputFieldWindow() {
 
 function closeInputFieldWindow() {
   clearTimeout(inputFieldProcessingTimeout);
-  inputFieldRecording.stop();
+  inputFieldRecording.close();
   inputFieldWindow.hidden = true;
   inputFieldWindow.removeAttribute('data-processing');
 }
@@ -818,17 +920,18 @@ document.addEventListener('keydown', event => {
 function setMessagesWindowOpen(open) {
   messagesWindow.hidden = !open;
   messagesHistory.hidden = messagesBody.hidden || !messagesHistory.childElementCount;
-  messagesRestart.hidden = messagesHistory.hidden;
+  messagesRestart.hidden = open || messagesHistory.hidden;
   messagesVoiceDraft.hidden = messagesBody.hidden || !hasMessagesAudio;
-  const hideComposer = open || messagesBody.hidden || hasMessagesAudio;
+  const hideComposer = messagesBody.hidden || hasMessagesAudio;
   messagesComposer.hidden = hideComposer;
-  messagesMicrophone.hidden = hideComposer;
+  messagesComposer.inert = open;
+  messagesMicrophone.hidden = open || hideComposer;
   messagesMicrophone.setAttribute('aria-expanded', String(open));
 }
 
 function closeMessagesWindow() {
   clearTimeout(messagesProcessingTimeout);
-  messagesRecording.stop();
+  messagesRecording.close();
   messagesWindow.removeAttribute('data-processing');
   setMessagesWindowOpen(false);
 }
@@ -903,11 +1006,8 @@ messagesRestart.addEventListener('click', () => {
   messagesHistoryDay = undefined;
   stage.style.removeProperty('--messages-composer-offset');
 
-  editorStates.messages = 'empty';
-  editorStateGroup.querySelector('input[value="empty"]').checked = true;
-  messagesEditor.value = '';
   closeMessagesVoiceDraft();
-  resizeTextArea(messagesEditor);
+  applyEditorText('messages');
 });
 messagesEditor.addEventListener('input', () => resizeTextArea(messagesEditor));
 messagesDismiss.addEventListener('click', () => {
@@ -915,6 +1015,11 @@ messagesDismiss.addEventListener('click', () => {
   messagesMicrophone.focus({ preventScroll: true });
 });
 messagesMicrophone.addEventListener('click', () => {
+  const { paddingLeft } = getComputedStyle(messagesEditor);
+  const textLeft = messagesComposer.offsetLeft + messagesEditor.offsetLeft + messagesEditor.clientLeft + parseFloat(paddingLeft);
+  const lineBottom = messagesComposer.offsetTop + messagesEditor.offsetTop + getTextAreaLineBottom(messagesEditor);
+  messagesWindow.style.setProperty('--voice-target-left', `${textLeft}px`);
+  messagesWindow.style.top = `${lineBottom}px`;
   messagesWindow.toggleAttribute('data-text-only', messagesEditor.value.length > 0);
   selectMessagesOutput('text');
   selectUnifiedVariant();
@@ -929,6 +1034,8 @@ messagesWindow.querySelector('.voice-window__input-confirm').addEventListener('c
 function selectLocation() {
   const location = locationGroup.querySelector('input[name="demo-location"]:checked').value;
   const showTasks = location === 'tasks';
+  const showSabydoc = location === 'sabydoc';
+  if (!showSabydoc) closeSabydocVoice();
   const showMessages = location === 'messages';
   const showInputField = location === 'input-field';
   const showSearchStandard = location === 'search-standard';
@@ -937,12 +1044,14 @@ function selectLocation() {
   const showSearchDirectory = location === 'search-directory';
   if (!showSearchAutocomplete) setSearchOpen(false);
   if (!showSearchDirectory) setDirectorySearchOpen(false);
-  const showEditorOptions = showTasks || showMessages;
+  const showEditorOptions = showTasks || showSabydoc || showMessages;
   const showPlaceholder = !showEditorOptions && !showInputField &&
     !showSearchStandard && !showSearchAutocomplete && !showSearchDirectory;
   stage.dataset.location = location;
   stage.toggleAttribute('data-placeholder', showPlaceholder);
   stagePlaceholder.textContent = showPlaceholder ? 'Макет готовится' : '';
+  sabydocFrame.hidden = !showSabydoc;
+  if (showSabydoc && !sabydocFrame.hasAttribute('src')) sabydocFrame.src = sabydocFrame.dataset.src;
   taskBody.hidden = !showTasks;
   messagesBody.hidden = !showMessages;
   inputFieldBody.hidden = !showInputField;
@@ -951,13 +1060,11 @@ function selectLocation() {
   resizeInputField();
   closeMessagesWindow();
   inputFieldOptions.hidden = !showInputField;
-  editorStateGroup.hidden = !showEditorOptions;
-  if (showEditorOptions) {
-    for (const option of editorStateGroup.querySelectorAll('input')) {
-      option.checked = option.value === editorStates[location];
-    }
+  editorTextSwitch.closest('label').hidden = !showEditorOptions;
+  if (showEditorOptions && appliedEditorText[location] !== editorTextSwitch.checked) {
+    applyEditorText(location);
   }
-  unifiedVariants.hidden = !showEditorOptions;
+  unifiedVariants.hidden = !showTasks && !showMessages;
 
   if (!showTasks) {
     closeUnifiedWindow();

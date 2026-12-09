@@ -12,13 +12,14 @@
   <link rel="stylesheet" href="vendor/ui-kit/components/button/button.css">
   <link rel="stylesheet" href="vendor/ui-kit/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/demo-frame.css?v=numbered-variants">
+  <link rel="stylesheet" href="css/demo-frame.css?v=voice-processing-header">
   <link rel="stylesheet" href="css/scene-background.css?v=unified-audio-without-toolbar">
-  <link rel="stylesheet" href="css/voice-toolbar.css?v=unified-placeholder">
+  <link rel="stylesheet" href="css/voice-toolbar.css?v=recording-placeholder">
   <link rel="stylesheet" href="css/audio-recording.css?v=figma-hints">
   <script defer src="vendor/ui-kit/components/demo-frame/demo-frame.js"></script>
   <script defer src="js/audio-recording.js?v=audio-selection-without-transcript"></script>
-  <script defer src="js/demo-frame.js?v=scene-tips"></script>
+  <script defer src="../js/recording-placeholder.js"></script>
+  <script defer src="js/demo-frame.js?v=transcript-speed"></script>
 </head>
 <body>
   <template id="demo-panel-options-template">
@@ -575,11 +576,11 @@
       <template id="voice-processing-controls">
         <div class="voice-window__processing-controls">
           <div class="voice-window__processing-status" role="status">
+            <span>Расставляем знаки препинания и исправляем ошибки...</span>
             <span class="voice-processing-spinner" aria-hidden="true">
               <span></span><span></span><span></span><span></span><span></span><span></span>
               <span></span><span></span><span></span><span></span><span></span><span></span>
             </span>
-            Расставляем знаки препинания и исправляем ошибки...
           </div>
           <button type="button" class="btn btn--link btn--style-label btn--size-m voice-window__skip">Пропустить</button>
         </div>

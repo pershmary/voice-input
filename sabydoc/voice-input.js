@@ -1,0 +1,83 @@
+'use strict';
+
+(() => {
+  const editor = document.querySelector('.doc');
+  const microphone = document.querySelector('.app-toolbar [aria-label="Голосовой ввод"]');
+  const floatingMicrophone = document.querySelector('.doc-toolbar [title="Голосовой ввод"]');
+  const localFile = location.protocol === 'file:';
+  const parentOrigin = localFile ? 'null' : location.origin;
+  let lastRange;
+  let insertionRange;
+
+  function rememberSelection() {
+    const selection = window.getSelection();
+    if (selection.rangeCount && editor.contains(selection.anchorNode) && editor.contains(selection.focusNode)) {
+      lastRange = selection.getRangeAt(0).cloneRange();
+    }
+  }
+
+  function setRecording(active) {
+    for (const button of [microphone, floatingMicrophone]) button?.setAttribute('aria-expanded', String(active));
+    editor.dispatchEvent(new CustomEvent('voice-recording', { detail: active ? insertionRange : null }));
+  }
+
+  function open() {
+    if (insertionRange || window.parent === window) return;
+    rememberSelection();
+    insertionRange = lastRange?.cloneRange() || document.createRange();
+    if (!lastRange) {
+      insertionRange.selectNodeContents(editor.firstElementChild || editor);
+      insertionRange.collapse(true);
+    }
+    const column = editor.getBoundingClientRect();
+    const anchor = insertionRange.getClientRects()[0] || column;
+    setRecording(true);
+    window.parent.postMessage({
+      type: 'sabydoc-voice-open', left: column.left, width: column.width,
+      top: anchor.top, bottom: anchor.bottom
+    }, localFile ? '*' : parentOrigin);
+  }
+
+  function insert(text, range) {
+    const lineSelector = 'p, div, li, h1, h2, h3, h4, h5, h6';
+    const blockFor = node => {
+      const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+      const block = element.closest(lineSelector);
+      return editor.contains(block) ? block : editor;
+    };
+    const before = range.cloneRange();
+    const after = range.cloneRange();
+    before.setStart(blockFor(range.startContainer), 0);
+    const endBlock = blockFor(range.endContainer);
+    after.setEnd(endBlock, endBlock.childNodes.length);
+    const prefix = /\S$/.test(before.toString()) ? ' ' : '';
+    const suffix = /^\S/.test(after.toString()) ? ' ' : '';
+    DocumentHistory.change(() => document.execCommand('insertText', false, prefix + text + suffix));
+    const selection = window.getSelection();
+    if (suffix && selection.isCollapsed && selection.anchorOffset > 0) {
+      selection.collapse(selection.anchorNode, selection.anchorOffset - 1);
+    }
+  }
+
+  document.addEventListener('selectionchange', rememberSelection);
+  for (const button of [microphone, floatingMicrophone]) {
+    if (!button) continue;
+    button.setAttribute('aria-expanded', 'false');
+    button.addEventListener('mousedown', event => event.preventDefault());
+    button.addEventListener('click', open);
+  }
+  window.addEventListener('message', event => {
+    if (event.source !== window.parent || event.origin !== parentOrigin ||
+        event.data?.type !== 'sabydoc-voice-close' || !insertionRange) return;
+    const { text, restoreFocus } = event.data;
+    const range = insertionRange;
+    insertionRange = null;
+    setRecording(false);
+    if (!restoreFocus || !editor.contains(range.commonAncestorContainer)) return;
+    editor.focus({ preventScroll: true });
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    if (text) insert(text, range);
+  });
+})();

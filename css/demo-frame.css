@@ -22,6 +22,7 @@ body {
 .demo-stage {
   --task-description-left: 814px;
   --task-description-width: 720px;
+  --task-description-text-right-inset: 20px;
   box-sizing: border-box;
   width: 1600px;
   height: 900px;
@@ -29,6 +30,18 @@ body {
 
 .demo-stage[data-placeholder] > :not(.demo-stage__placeholder) {
   display: none;
+}
+
+.demo-stage[data-location="sabydoc"] > .scene-background {
+  display: none;
+}
+
+.demo-stage__sabydoc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 .demo-stage__placeholder {
@@ -140,6 +153,16 @@ body {
 
 .df-panel .demo-location-group .df-group {
   height: 18px;
+}
+
+.demo-location-group__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.demo-location-group__heading > [hidden] {
+  display: none;
 }
 
 .demo-location-group__label {
@@ -312,6 +335,7 @@ body {
 
 .voice-window {
   position: absolute;
+  translate: 0 4px;
   container: voice-window / inline-size;
   top: 187px;
   right: 69px;
@@ -633,10 +657,14 @@ body {
 
 .voice-window--tasks {
   --transcript-margin: var(--offset-offset_2xs);
+  --voice-target-left: var(--task-description-left);
   right: auto;
-  left: calc(var(--task-description-left) - var(--transcript-inset));
-  width: calc(var(--task-description-width) + 2 * var(--transcript-inset));
+  width: calc(var(--task-description-width) - var(--task-description-text-right-inset) + 2 * var(--transcript-inset));
   padding-bottom: var(--transcript-margin);
+}
+
+:is(.voice-window--tasks, .voice-window--messages) {
+  left: calc(var(--voice-target-left) - var(--transcript-inset));
 }
 
 .voice-window--variants .voice-window__toolbar {
@@ -1007,11 +1035,11 @@ body {
 }
 
 .voice-window[data-processing] .voice-window__toolbar {
-  padding-inline: 14px 20px;
+  padding-inline: var(--transcript-inset, 14px) 20px;
 }
 
 .voice-window--radio-buttons[data-processing] .voice-window__toolbar {
-  padding-left: 8px;
+  padding-left: calc(var(--transcript-inset) + 4px);
 }
 
 .voice-window--radio-buttons[data-processing] .voice-window__radio {

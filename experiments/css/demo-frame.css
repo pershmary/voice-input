@@ -146,6 +146,7 @@ body {
 
 .voice-window {
   position: absolute;
+  translate: 0 4px;
   top: 187px;
   right: 69px;
   width: 746px;
@@ -883,7 +884,7 @@ body {
 }
 
 .voice-window--radio-buttons[data-processing] .voice-window__toolbar {
-  padding-left: 8px;
+  padding-left: calc(var(--transcript-inset) + 4px);
 }
 
 .voice-window--radio-buttons[data-processing] .voice-window__radio {

@@ -264,11 +264,6 @@
   opacity: 1;
 }
 
-.demo-stage:has(.voice-toolbar__microphone[aria-expanded="true"]) #dictation-transcript::placeholder,
-.dictation-transcript:read-only::placeholder {
-  color: transparent;
-}
-
 .dictation-transcript:focus {
   outline: none;
 }
@@ -302,8 +297,7 @@
 }
 
 @media (forced-colors: active) {
-  .dictation-transcript:read-only:not([hidden]),
-  .dictation-transcript:read-only::placeholder {
+  .dictation-transcript:read-only:not([hidden]) {
     forced-color-adjust: none;
   }
 

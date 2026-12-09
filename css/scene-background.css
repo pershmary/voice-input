@@ -631,16 +631,7 @@
   content: "";
 }
 
-/* Закрываем поле и кнопки, которые входят в фоновое изображение панели. */
-.demo-stage:has(.voice-window--messages:not([hidden])) .scene-background__messages-body::before,
-.demo-stage:has(.voice-window--messages:not([hidden])) .messages-sent-composer-background::after {
-  top: 66px;
-  left: 67px;
-  width: 738px;
-  height: 54px;
-  background: var(--background-unaccented_background-color);
-}
-
+/* Закрываем поле и кнопки на фоновом изображении, пока виден черновик аудио. */
 .demo-stage:has(.messages-voice-draft:not([hidden])) .scene-background__messages-body::before,
 .demo-stage:has(.messages-voice-draft:not([hidden])) .messages-sent-composer-background::after {
   top: 61px;
@@ -741,6 +732,13 @@
   caret-color: var(--text-text-color);
 }
 
+.scene-input-editor:hover:not(:focus-within) .scene-input-microphone:not(:hover),
+.scene-search__input-wrap:hover:not(:focus-within) .scene-search__microphone:not(:hover),
+.scene-search--standard:hover:not(:focus-within) .scene-search-standard-microphone:not(:hover),
+.scene-search--directory .scene-search__header:hover:not(:focus-within) .scene-search-directory-microphone:not(:hover) {
+  opacity: 0.5;
+}
+
 .scene-input-microphone {
   --btn-h: var(--icon-icon_size-icon-size_s);
 }
@@ -778,6 +776,12 @@
   width: 481px;
 }
 
+.voice-window--sabydoc {
+  right: auto;
+  left: calc(var(--sabydoc-column-left) - var(--transcript-inset));
+  width: calc(var(--sabydoc-column-width) + 2 * var(--transcript-inset));
+}
+
 .scene-search__input-wrap > .voice-window--input-field,
 .scene-search--standard > .voice-window--input-field {
   --voice-window-inline-offset: calc(var(--search-field-inline-padding) + var(--search-field-border-width) - var(--transcript-inset));
@@ -802,7 +806,7 @@
   outline: none;
 }
 
-.voice-window--input-field > .voice-window__input-dismiss {
+.voice-window > .voice-window__input-dismiss {
   top: 6px;
   right: auto;
   left: 100%;
@@ -832,12 +836,6 @@
 .demo-stage[data-location="messages"] .scene-background__help-task,
 .demo-stage:not([data-location="messages"]) .scene-background__help-messages {
   display: none;
-}
-
-.voice-window--messages {
-  top: calc(68px + var(--messages-composer-offset, 0px));
-  right: 62px;
-  width: 742px;
 }
 
 .messages-history {
@@ -972,16 +970,30 @@
   translate: 0 -60px;
 }
 
+.demo-stage[data-location="messages"] {
+  --messages-composer-right: 102px;
+  --messages-text-right-inset: 7px;
+}
+
+.voice-window--messages {
+  right: calc(var(--messages-composer-right) + var(--messages-text-right-inset) - var(--transcript-inset));
+  width: auto;
+}
+
 .messages-composer {
   position: absolute;
   top: calc(68px + var(--messages-composer-offset, 0px));
-  right: 102px;
+  right: var(--messages-composer-right);
   box-sizing: border-box;
   width: 702px;
   padding: 3px 104px 3px 4px;
   border-radius: 8px;
   /* The microphone and adjacent icons remain visible in the panel image. */
   background: linear-gradient(transparent 28px, var(--background-background-color) 28px);
+}
+
+.messages-composer[inert] {
+  background: var(--background-background-color);
 }
 
 .messages-restart-tip:not([hidden]) {
@@ -994,7 +1006,7 @@
 }
 
 /* Cover the microphone and camera in the panel image when the microphone moves. */
-.messages-composer:has(.messages-editor:not(:placeholder-shown))::after {
+.messages-composer:not([inert]):has(.messages-editor:not(:placeholder-shown))::after {
   position: absolute;
   top: 0;
   right: 38px;

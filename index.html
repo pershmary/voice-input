@@ -12,13 +12,14 @@
   <link rel="stylesheet" href="vendor/ui-kit/components/button/button.css">
   <link rel="stylesheet" href="vendor/ui-kit/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/demo-frame.css?v=search-filter-sync">
-  <link rel="stylesheet" href="css/scene-background.css?v=search-filter-sync">
-  <link rel="stylesheet" href="css/voice-toolbar.css?v=editor-toolbar">
+  <link rel="stylesheet" href="css/demo-frame.css?v=editor-text-switch">
+  <link rel="stylesheet" href="css/scene-background.css?v=shared-voice-dismiss">
+  <link rel="stylesheet" href="css/voice-toolbar.css?v=task-voice-text-alignment">
   <link rel="stylesheet" href="css/audio-recording.css?v=figma-hints">
   <script defer src="vendor/ui-kit/components/demo-frame/demo-frame.js"></script>
   <script defer src="js/audio-recording.js?v=audio-widget-design"></script>
-  <script defer src="js/demo-frame.js?v=search-filter-sync"></script>
+  <script defer src="js/recording-placeholder.js"></script>
+  <script defer src="js/demo-frame.js?v=editor-text-switch"></script>
 </head>
 <body>
   <template id="demo-panel-options-template">
@@ -30,7 +31,14 @@
     <div class="demo-scenario-group demo-location-group" role="radiogroup" aria-labelledby="demo-location-title">
       <div class="df-group" id="demo-location-title">Место внедрения</div>
       <div class="df-options" role="group" aria-labelledby="demo-text-editor-title">
-        <div class="demo-location-group__label" id="demo-text-editor-title">Текстовый редактор</div>
+        <div class="demo-location-group__heading">
+          <div class="demo-location-group__label" id="demo-text-editor-title">Текстовый редактор</div>
+          <label class="demo-panel-option demo-panel-switch demo-panel-switch--small" hidden>
+            <input type="checkbox" role="switch" id="demo-editor-text">
+            <span class="demo-panel-switch__track" aria-hidden="true"></span>
+            <span>Текст</span>
+          </label>
+        </div>
         <label class="demo-panel-option">
           <input type="radio" name="demo-location" value="tasks" checked>
           <span class="df-radio__box" aria-hidden="true"></span>
@@ -89,21 +97,6 @@
         </label>
       </div>
     </div>
-    <div class="demo-scenario-group" role="radiogroup" aria-labelledby="demo-editor-state-title">
-      <div class="df-group" id="demo-editor-state-title">Состояние редактора</div>
-      <div class="df-options">
-        <label class="demo-panel-option">
-          <input type="radio" name="demo-editor-state" value="empty" checked>
-          <span class="df-radio__box" aria-hidden="true"></span>
-          <span class="df-radio__text">Пусто</span>
-        </label>
-        <label class="demo-panel-option">
-          <input type="radio" name="demo-editor-state" value="text">
-          <span class="df-radio__box" aria-hidden="true"></span>
-          <span class="df-radio__text">С текстом</span>
-        </label>
-      </div>
-    </div>
     <div class="demo-scenario-group demo-window-variants">
       <div class="df-group" id="demo-unified-variant-title">Варианты окна</div>
       <div class="df-options" id="demo-unified-variant-options" role="radiogroup"
@@ -129,6 +122,7 @@
   <div class="demo-canvas" id="demo-canvas">
     <main class="demo-stage" id="demo-stage" aria-label="Сцена демо">
       <div class="demo-stage__placeholder" role="status"></div>
+      <iframe class="demo-stage__sabydoc" title="Редактор Sabydoc" data-src="sabydoc/index.html" hidden></iframe>
       <div class="scene-background" aria-hidden="true">
         <div class="scene-background__navigation">
           <div class="scene-background__brand">
@@ -368,7 +362,7 @@
             </span>
           </div>
           <div class="voice-window__insert-options" data-unified-variant="5">
-            <button type="button" class="btn btn--outlined btn--style-info btn--size-m" data-insert-voice="audio" aria-label="Вставить аудио"><span class="btn__caption">Аудио</span></button>
+            <button type="button" class="btn btn--outlined btn--style-default btn--size-m" data-insert-voice="audio" aria-label="Вставить голосовую запись"><span class="btn__caption">Голос</span></button>
             <button type="button" class="btn btn--outlined btn--style-info btn--size-m" data-insert-voice="text" aria-label="Вставить текст"><span class="btn__caption">Текст</span></button>
           </div>
           <div class="voice-window__insert-options voice-window__insert-options--tumbler" data-unified-variant="10" hidden>
@@ -469,10 +463,10 @@
               <span class="btn__icon" aria-hidden="true">&#xE75E;</span>
             </button>
           </div>
-          <button type="button" class="close-button close-button--external voice-window__dismiss" aria-label="Закрыть">
-            <img src="assets/voice-toolbar/unified-close.svg" width="28" height="28" alt="">
-          </button>
         </div>
+        <button type="button" class="voice-window__dismiss voice-window__input-dismiss" aria-label="Закрыть">
+          <img src="assets/voice-toolbar/input-field-close.svg" width="28" height="28" alt="">
+        </button>
         <div class="voice-window__transcript"><span class="voice-window__text"></span></div>
       </section>
       <div class="keyboard-shortcut-tip audio-selection-tip" data-task-editor>Backspace или Delete</div>
@@ -514,12 +508,12 @@
       <template id="voice-processing-controls">
         <div class="voice-window__processing-controls">
           <div class="voice-window__processing-status" role="status">
+            <span class="voice-window__processing-label--full">Расставляем знаки препинания и исправляем ошибки...</span>
+            <span class="voice-window__processing-label--short">Исправляем ошибки...</span>
             <span class="voice-processing-spinner" aria-hidden="true">
               <span></span><span></span><span></span><span></span><span></span><span></span>
               <span></span><span></span><span></span><span></span><span></span><span></span>
             </span>
-            <span class="voice-window__processing-label--full">Расставляем знаки препинания и исправляем ошибки...</span>
-            <span class="voice-window__processing-label--short">Исправляем ошибки...</span>
           </div>
           <button type="button" class="btn btn--link btn--style-label btn--size-m voice-window__skip">Пропустить</button>
         </div>
