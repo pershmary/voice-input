@@ -297,18 +297,12 @@ const team = [
   { label: 'Разработка', name: 'Киямов Тимур', icon: 'development' }
 ];
 
-const frameDimensions = {
-  width: stage.offsetWidth,
-  gap: 10,
-  panelWidth: 280
-};
-canvas.style.width = `${frameDimensions.width + frameDimensions.gap + frameDimensions.panelWidth}px`;
-
 const frame = DemoFrame.mount({
-  ...frameDimensions,
   stage,
   viewport: canvas,
   headHeight: 100 + 16,
+  gap: 10,
+  panelWidth: 280,
   head: {
     title: 'Голосовой ввод',
     version: '27.хххх',

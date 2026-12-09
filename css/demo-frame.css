@@ -1,3 +1,7 @@
+html {
+  scrollbar-width: none;
+}
+
 body {
   margin: 0;
   background: #fff;
@@ -7,6 +11,7 @@ body {
 /* Размеры каркаса: сцена 1600×900, шапка с отступом 116, панель 280. */
 .demo-canvas {
   position: relative;
+  width: 1920px;
   height: 1016px;
 }
 
