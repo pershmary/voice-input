@@ -12,14 +12,14 @@
   <link rel="stylesheet" href="vendor/ui-kit/components/button/button.css">
   <link rel="stylesheet" href="vendor/ui-kit/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/demo-frame.css?v=editor-text-switch">
-  <link rel="stylesheet" href="css/scene-background.css?v=shared-voice-dismiss">
+  <link rel="stylesheet" href="css/demo-frame.css?v=messages-long">
+  <link rel="stylesheet" href="css/scene-background.css?v=messages-fixed-send">
   <link rel="stylesheet" href="css/voice-toolbar.css?v=task-voice-text-alignment">
   <link rel="stylesheet" href="css/audio-recording.css?v=figma-hints">
   <script defer src="vendor/ui-kit/components/demo-frame/demo-frame.js"></script>
   <script defer src="js/audio-recording.js?v=audio-widget-design"></script>
   <script defer src="js/recording-placeholder.js"></script>
-  <script defer src="js/demo-frame.js?v=editor-text-switch"></script>
+  <script defer src="js/demo-frame.js?v=messages-inner-controls"></script>
 </head>
 <body>
   <template id="demo-panel-options-template">
@@ -53,6 +53,11 @@
           <input type="radio" name="demo-location" value="messages">
           <span class="df-radio__box" aria-hidden="true"></span>
           <span class="df-radio__text">С голосовыми сообщениями (Кон-ты)</span>
+        </label>
+        <label class="demo-panel-option demo-panel-option--nested">
+          <input type="radio" name="demo-location" value="messages-long">
+          <span class="df-radio__box" aria-hidden="true"></span>
+          <span class="df-radio__text">Длинная переписка</span>
         </label>
       </div>
       <div class="df-options" role="group" aria-labelledby="demo-search-title">
@@ -129,6 +134,7 @@
             <span class="scene-background__logo"><img src="assets/scene/logo.svg" alt=""></span>
             <img src="assets/scene/wordmark.svg" alt="">
             <img class="scene-background__navigation-arrow" src="assets/scene/navigation-arrow.svg" alt="">
+          <img class="scene-background__navigation-arrow scene-background__navigation-arrow--messages-long" src="assets/scene/messages-long-navigation-arrow.svg" alt="">
           </div>
           <div class="scene-background__menu">
             <img src="assets/scene/menu.svg" alt="">
@@ -156,6 +162,20 @@
           <div class="scene-background__messages-body" hidden>
             <img src="assets/scene/messages-panel.png" width="881" height="949" alt="">
           </div>
+          <div class="scene-background__messages-long-body" hidden>
+            <img src="assets/scene/messages-long-panel.png" alt="">
+            <div class="scene-background__messages-long-history">
+              <img src="assets/scene/messages-long-panel.png" alt="">
+            </div>
+            <div class="scene-background__messages-long-footer">
+              <div class="scene-background__messages-long-controls">
+                <img src="assets/scene/messages-long-panel.png" alt="">
+              </div>
+              <div class="scene-background__messages-long-controls scene-background__messages-long-send">
+                <img src="assets/scene/messages-long-panel.png" alt="">
+              </div>
+            </div>
+          </div>
           <div class="scene-background__input-field-body" hidden>
             <img src="assets/scene/input-field-task.png" alt="">
             <div class="scene-background__input-field-details">
@@ -164,7 +184,10 @@
           </div>
           <div class="scene-background__toolbar">
             <div class="scene-background__tools">
-              <span class="scene-background__circle"><img src="assets/scene/close.svg" alt=""></span>
+              <span class="scene-background__circle">
+                <img class="scene-background__close-default" src="assets/scene/close.svg" alt="">
+                <img class="scene-background__close-messages-long" src="assets/scene/messages-long-close.svg" alt="">
+              </span>
               <div class="scene-background__actions">
                 <span><img src="assets/scene/settings.svg" alt=""></span>
                 <span><img src="assets/scene/list.svg" alt=""></span>

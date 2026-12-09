@@ -623,6 +623,74 @@
   left: -10px;
 }
 
+.scene-background__messages-long-body {
+  --messages-long-panel-height: 900px;
+  --messages-long-header-height: 60px;
+  --messages-long-controls-height: 42px;
+  position: relative;
+  isolation: isolate;
+  width: 719px;
+  height: var(--messages-long-panel-height);
+  overflow: hidden;
+}
+
+.scene-background__messages-long-body img {
+  position: absolute;
+  top: 0;
+  left: -115.02%;
+  width: 222.53%;
+  height: var(--messages-long-panel-height);
+}
+
+.scene-background__messages-long-history {
+  position: absolute;
+  inset: var(--messages-long-header-height) 0 calc(var(--messages-long-controls-height) + var(--messages-long-composer-growth));
+  overflow: hidden;
+}
+
+.scene-background__messages-long-history img {
+  top: calc(-1 * (var(--messages-long-header-height) + var(--messages-long-composer-growth)));
+}
+
+.scene-background__messages-long-history::after {
+  position: absolute;
+  top: calc(72px - var(--messages-long-header-height) - var(--messages-long-composer-growth));
+  left: 71px;
+  width: 1px;
+  height: 18px;
+  background: var(--background-background-color);
+  content: "";
+}
+
+.scene-background__messages-long-footer {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--messages-long-controls-height) + var(--messages-long-composer-growth));
+  background: var(--background-unaccented_background-color);
+}
+
+.scene-background__messages-long-controls {
+  position: relative;
+  height: var(--messages-long-controls-height);
+  overflow: hidden;
+  clip-path: inset(0 var(--messages-long-send-slot-width) 0 0);
+}
+
+.scene-background__messages-long-controls img {
+  top: calc(var(--messages-long-controls-height) - var(--messages-long-panel-height));
+}
+
+.scene-background__messages-long-controls.scene-background__messages-long-send {
+  position: absolute;
+  inset: auto 0 0;
+  clip-path: inset(0 0 0 calc(100% - var(--messages-long-send-slot-width)));
+}
+
+.demo-stage[data-location="messages-long"] .scene-background__task {
+  box-shadow: none;
+  filter: drop-shadow(-6px 0 11px rgb(0 0 0 / 11%)) drop-shadow(-2px 0 4px rgb(0 0 0 / 2%));
+}
+
 .scene-background__messages-body::before,
 .scene-background__messages-body::after,
 .messages-sent-composer-background::after {
@@ -833,8 +901,10 @@
 }
 
 .demo-stage[data-location]:not([data-location="tasks"]) > [data-task-editor],
-.demo-stage[data-location="messages"] .scene-background__help-task,
-.demo-stage:not([data-location="messages"]) .scene-background__help-messages {
+.demo-stage:is([data-location="messages"], [data-location="messages-long"]) .scene-background__help-task,
+.demo-stage:not(:is([data-location="messages"], [data-location="messages-long"])) .scene-background__help-messages,
+.demo-stage[data-location="messages-long"] :is(.scene-background__close-default, .scene-background__navigation-arrow:not(.scene-background__navigation-arrow--messages-long)),
+.demo-stage:not([data-location="messages-long"]) :is(.scene-background__close-messages-long, .scene-background__navigation-arrow--messages-long) {
   display: none;
 }
 
@@ -972,12 +1042,71 @@
 
 .demo-stage[data-location="messages"] {
   --messages-composer-right: 102px;
-  --messages-text-right-inset: 7px;
 }
 
 .voice-window--messages {
+  --messages-text-right-inset: 7px;
   right: calc(var(--messages-composer-right) + var(--messages-text-right-inset) - var(--transcript-inset));
   width: auto;
+}
+
+.demo-stage[data-location="messages-long"] {
+  /* Bounds of the white input area in the cropped conversation image. */
+  --messages-long-composer-left: 896px;
+  --messages-composer-right: 100px;
+  --messages-long-composer-bottom: 8px;
+  --messages-long-composer-growth: 0px;
+  --messages-long-microphone-right: 172px;
+  --messages-long-send-slot-width: 48px;
+  --messages-long-send-right: 64px;
+  --messages-long-send-bottom: 8px;
+}
+
+.demo-stage[data-location="messages-long"] .voice-window--messages {
+  top: auto;
+  translate: none;
+}
+
+.demo-stage[data-location="messages-long"] .messages-composer {
+  top: auto;
+  bottom: var(--messages-long-composer-bottom);
+  left: var(--messages-long-composer-left);
+  width: auto;
+  padding-block: 0;
+  background: linear-gradient(transparent 26px, var(--background-background-color) 26px);
+}
+
+.demo-stage[data-location="messages-long"] .messages-composer[inert] {
+  background: var(--background-background-color);
+}
+
+.demo-stage[data-location="messages-long"] .messages-editor {
+  min-height: 26px;
+  padding-block: 3px;
+  border-radius: 6px 0 0 6px;
+}
+
+.demo-stage[data-location="messages-long"]:has(.messages-voice-draft:not([hidden])) .scene-background__messages-long-controls {
+  clip-path: inset(0 calc(100% - 67px) 0 0);
+}
+
+.demo-stage[data-location="messages-long"]:has(.messages-voice-draft:not([hidden])) .scene-background__messages-long-send {
+  visibility: hidden;
+}
+
+.demo-stage[data-location="messages-long"] .messages-microphone {
+  top: auto;
+  right: var(--messages-long-microphone-right);
+  bottom: calc(var(--messages-long-composer-bottom) + var(--messages-long-composer-growth) - 1px);
+}
+
+.demo-stage[data-location="messages-long"] .messages-composer::after {
+  top: 0;
+  height: 26px;
+}
+
+.demo-stage[data-location="messages-long"] .messages-composer:has(.messages-editor:not(:placeholder-shown)) + .messages-microphone {
+  right: calc(var(--messages-long-microphone-right) - 33px);
 }
 
 .messages-composer {
@@ -1006,7 +1135,8 @@
 }
 
 /* Cover the microphone and camera in the panel image when the microphone moves. */
-.messages-composer:not([inert]):has(.messages-editor:not(:placeholder-shown))::after {
+.messages-composer:not([inert]):has(.messages-editor:not(:placeholder-shown))::after,
+.demo-stage[data-location="messages-long"] .messages-composer:has(.messages-editor:not(:placeholder-shown))::after {
   position: absolute;
   top: 0;
   right: 38px;
@@ -1027,6 +1157,8 @@
   border: 0;
   resize: none;
   background: var(--background-background-color);
+  /* Cover the caret in the panel image across the scaled left edge. */
+  box-shadow: -2px 0 var(--background-background-color);
   color: var(--text-text-color);
   font: inherit;
   font-size: var(--font-font-size-font-size_m);
@@ -1067,6 +1199,20 @@
   right: 66px;
   width: 738px;
   gap: 20px;
+}
+
+.demo-stage[data-location="messages-long"] .messages-voice-draft {
+  top: auto;
+  right: var(--messages-composer-right);
+  bottom: var(--messages-long-send-bottom);
+  left: var(--messages-long-composer-left);
+  width: auto;
+}
+
+.demo-stage[data-location="messages-long"] .messages-voice-draft__send {
+  position: absolute;
+  right: calc(var(--messages-long-send-right) - var(--messages-composer-right));
+  bottom: 0;
 }
 
 .messages-voice-draft:focus {

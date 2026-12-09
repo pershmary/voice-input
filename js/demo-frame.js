@@ -9,6 +9,7 @@ const messagesWindow = stage.querySelector('.voice-window--messages');
 const messagesComposer = stage.querySelector('.messages-composer');
 const messagesEditor = messagesComposer.querySelector('.messages-editor');
 const messagesDismiss = messagesWindow.querySelector('.voice-window__dismiss');
+const messagesToolbar = messagesWindow.querySelector('.voice-window__toolbar');
 const taskInsertOptions = [...voiceWindow.querySelectorAll('[data-unified-variant]')];
 const messagesInsertOptions = taskInsertOptions.map(options => {
   const copy = options.cloneNode(true);
@@ -17,7 +18,7 @@ const messagesInsertOptions = taskInsertOptions.map(options => {
   }
   return copy;
 });
-messagesWindow.querySelector('.voice-window__toolbar').append(...messagesInsertOptions);
+messagesToolbar.append(...messagesInsertOptions);
 const insertOptions = [...taskInsertOptions, ...messagesInsertOptions];
 const previewInputs = voiceWindow.querySelectorAll('.voice-window__preview-input');
 const editorAudio = document.getElementById('editor-audio');
@@ -81,7 +82,7 @@ function bindVoiceRecording(panel, field, { text = rawText, duration = recording
   }
 
   function start() {
-    stop();
+    close();
     placeholder?.show();
     setPaused(false);
     const renderTranscript = createRecordingTranscriptRenderer(transcript, text, duration);
@@ -119,6 +120,8 @@ function bindVoiceRecording(panel, field, { text = rawText, duration = recording
       return elapsed;
     }
 
+    render(0);
+
     togglePause = () => {
       const paused = !panel.hasAttribute('data-recording-paused');
       if (paused) {
@@ -131,7 +134,6 @@ function bindVoiceRecording(panel, field, { text = rawText, duration = recording
       setPaused(paused);
     };
 
-    render(0);
     interval = setInterval(update, recordingSampleInterval);
   }
 
@@ -295,7 +297,15 @@ const team = [
   { label: 'Разработка', name: 'Киямов Тимур', icon: 'development' }
 ];
 
+const frameDimensions = {
+  width: stage.offsetWidth,
+  gap: 10,
+  panelWidth: 280
+};
+canvas.style.width = `${frameDimensions.width + frameDimensions.gap + frameDimensions.panelWidth}px`;
+
 const frame = DemoFrame.mount({
+  ...frameDimensions,
   stage,
   viewport: canvas,
   headHeight: 100 + 16,
@@ -339,7 +349,7 @@ hintsSwitch.addEventListener('pointerdown', event => {
   }
 });
 const editorTextSwitch = panelOptions.querySelector('#demo-editor-text');
-const appliedEditorText = { tasks: false, sabydoc: false, messages: false };
+const appliedEditorText = { tasks: false, sabydoc: false, messages: false, 'messages-long': false };
 scenarioCard.append(panelOptions);
 frame.panel.querySelector('.df-panel__top').append(scenarioCard);
 
@@ -386,7 +396,7 @@ function applyEditorText(location, focus = false) {
     return;
   }
 
-  const inMessages = location === 'messages';
+  const inMessages = location === 'messages' || location === 'messages-long';
   if (inMessages) {
     hasMessagesAudio = false;
     closeMessagesWindow();
@@ -399,7 +409,7 @@ function applyEditorText(location, focus = false) {
   field.value = withText ? sampleText : '';
   const caret = withText ? sampleOpening.length : 0;
   field.setSelectionRange(caret, caret);
-  if (inMessages) resizeTextArea(field);
+  if (inMessages) resizeMessagesEditor();
   else resizeDescription();
   if (focus) field.focus({ preventScroll: true });
 }
@@ -451,6 +461,13 @@ function resizeTextArea(field) {
   const borderHeight = field.offsetHeight - field.clientHeight;
   field.style.height = `${field.scrollHeight + borderHeight}px`;
   return field.offsetHeight;
+}
+
+function resizeMessagesEditor() {
+  const height = resizeTextArea(messagesEditor);
+  if (stage.dataset.location !== 'messages-long') return;
+  const minHeight = parseFloat(getComputedStyle(messagesEditor).minHeight);
+  stage.style.setProperty('--messages-long-composer-growth', `${Math.max(0, height - minHeight)}px`);
 }
 
 function getTextAreaLineBottom(field, clampToField = true) {
@@ -834,6 +851,7 @@ directorySearch.querySelector('.scene-search__clear').addEventListener('click', 
 const inputFieldOptions = scenarioCard.querySelector('#demo-input-field-options');
 const taskBody = stage.querySelector('.scene-background__task-body');
 const messagesBody = stage.querySelector('.scene-background__messages-body');
+const longMessagesBody = stage.querySelector('.scene-background__messages-long-body');
 const messagesRestart = messagesComposer.querySelector('.messages-restart-tip');
 const messagesMicrophone = stage.querySelector('.messages-microphone');
 const messagesVoiceDraft = stage.querySelector('.messages-voice-draft');
@@ -843,6 +861,7 @@ const processingSpinner = processingControls.querySelector('.voice-processing-sp
 const sentTranscriptTimeouts = new Set();
 let messagesHistoryDay;
 let hasMessagesAudio = false;
+const messagesDrafts = new Map();
 let messagesProcessingTimeout;
 const inputFieldBody = stage.querySelector('.scene-background__input-field-body');
 const inputFieldEditor = stage.querySelector('.scene-input-editor');
@@ -918,14 +937,16 @@ document.addEventListener('keydown', event => {
 });
 
 function setMessagesWindowOpen(open) {
+  const hideScene = messagesBody.hidden && longMessagesBody.hidden;
   messagesWindow.hidden = !open;
   messagesHistory.hidden = messagesBody.hidden || !messagesHistory.childElementCount;
   messagesRestart.hidden = open || messagesHistory.hidden;
-  messagesVoiceDraft.hidden = messagesBody.hidden || !hasMessagesAudio;
-  const hideComposer = messagesBody.hidden || hasMessagesAudio;
+  messagesVoiceDraft.hidden = hideScene || !hasMessagesAudio;
+  const hideComposer = hideScene || hasMessagesAudio;
   messagesComposer.hidden = hideComposer;
+  if (hideComposer) stage.style.removeProperty('--messages-long-composer-growth');
   messagesComposer.inert = open;
-  messagesMicrophone.hidden = open || hideComposer;
+  messagesMicrophone.hidden = hideComposer || open;
   messagesMicrophone.setAttribute('aria-expanded', String(open));
 }
 
@@ -940,7 +961,7 @@ function finishMessagesProcessing(text) {
   const restoreFocus = messagesWindow.contains(document.activeElement);
   closeMessagesWindow();
   writeInsertion(messagesEditor, text);
-  resizeTextArea(messagesEditor);
+  resizeMessagesEditor();
   if (restoreFocus) messagesEditor.focus({ preventScroll: true });
 }
 
@@ -958,11 +979,12 @@ function insertMessagesAudio() {
 function closeMessagesVoiceDraft() {
   hasMessagesAudio = false;
   closeMessagesWindow();
+  resizeMessagesEditor();
   messagesEditor.focus({ preventScroll: true });
 }
 
 function sendMessagesVoiceDraft() {
-  if (!hasMessagesAudio) return;
+  if (!longMessagesBody.hidden || !hasMessagesAudio) return;
 
   const now = new Date();
   const day = now.toDateString();
@@ -1009,17 +1031,34 @@ messagesRestart.addEventListener('click', () => {
   closeMessagesVoiceDraft();
   applyEditorText('messages');
 });
-messagesEditor.addEventListener('input', () => resizeTextArea(messagesEditor));
-messagesDismiss.addEventListener('click', () => {
+messagesEditor.addEventListener('input', resizeMessagesEditor);
+function dismissMessagesWindow() {
   closeMessagesWindow();
   messagesMicrophone.focus({ preventScroll: true });
+}
+
+messagesDismiss.addEventListener('click', dismissMessagesWindow);
+messagesWindow.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  event.preventDefault();
+  dismissMessagesWindow();
 });
 messagesMicrophone.addEventListener('click', () => {
-  const { paddingLeft } = getComputedStyle(messagesEditor);
+  const isLongConversation = !longMessagesBody.hidden;
+  const { paddingLeft, lineHeight } = getComputedStyle(messagesEditor);
   const textLeft = messagesComposer.offsetLeft + messagesEditor.offsetLeft + messagesEditor.clientLeft + parseFloat(paddingLeft);
-  const lineBottom = messagesComposer.offsetTop + messagesEditor.offsetTop + getTextAreaLineBottom(messagesEditor);
   messagesWindow.style.setProperty('--voice-target-left', `${textLeft}px`);
-  messagesWindow.style.top = `${lineBottom}px`;
+  const editorTop = messagesComposer.offsetTop + messagesEditor.offsetTop;
+  const lineBottom = editorTop + getTextAreaLineBottom(messagesEditor);
+
+  if (isLongConversation) {
+    messagesWindow.style.removeProperty('top');
+    const lineTop = Math.max(editorTop, lineBottom - parseFloat(lineHeight));
+    messagesWindow.style.bottom = `${stage.clientHeight - lineTop + 4}px`;
+  } else {
+    messagesWindow.style.removeProperty('bottom');
+    messagesWindow.style.top = `${lineBottom}px`;
+  }
   messagesWindow.toggleAttribute('data-text-only', messagesEditor.value.length > 0);
   selectMessagesOutput('text');
   selectUnifiedVariant();
@@ -1027,16 +1066,18 @@ messagesMicrophone.addEventListener('click', () => {
   setMessagesWindowOpen(true);
   messagesDismiss.focus({ preventScroll: true });
 });
-messagesWindow.querySelector('.voice-window__toolbar').prepend(processingControls.cloneNode(true));
+messagesToolbar.prepend(processingControls.cloneNode(true));
 messagesWindow.querySelector('.voice-window__skip').addEventListener('click', () => finishMessagesProcessing(rawText));
 messagesWindow.querySelector('.voice-window__input-confirm').addEventListener('click', insertMessagesText);
 
 function selectLocation() {
   const location = locationGroup.querySelector('input[name="demo-location"]:checked').value;
+  const previousLocation = stage.dataset.location;
   const showTasks = location === 'tasks';
   const showSabydoc = location === 'sabydoc';
   if (!showSabydoc) closeSabydocVoice();
   const showMessages = location === 'messages';
+  const showLongMessages = location === 'messages-long';
   const showInputField = location === 'input-field';
   const showSearchStandard = location === 'search-standard';
   if (!showSearchStandard) standardVoice.close();
@@ -1044,9 +1085,14 @@ function selectLocation() {
   const showSearchDirectory = location === 'search-directory';
   if (!showSearchAutocomplete) setSearchOpen(false);
   if (!showSearchDirectory) setDirectorySearchOpen(false);
-  const showEditorOptions = showTasks || showSabydoc || showMessages;
+  const showMessagesComposer = showMessages || showLongMessages;
+  const showEditorOptions = showTasks || showSabydoc || showMessagesComposer;
   const showPlaceholder = !showEditorOptions && !showInputField &&
     !showSearchStandard && !showSearchAutocomplete && !showSearchDirectory;
+  if (previousLocation !== location && (previousLocation === 'messages' || previousLocation === 'messages-long')) {
+    const { value, selectionStart, selectionEnd, selectionDirection, scrollTop } = messagesEditor;
+    messagesDrafts.set(previousLocation, { value, selectionStart, selectionEnd, selectionDirection, scrollTop, hasAudio: hasMessagesAudio });
+  }
   stage.dataset.location = location;
   stage.toggleAttribute('data-placeholder', showPlaceholder);
   stagePlaceholder.textContent = showPlaceholder ? 'Макет готовится' : '';
@@ -1054,17 +1100,31 @@ function selectLocation() {
   if (showSabydoc && !sabydocFrame.hasAttribute('src')) sabydocFrame.src = sabydocFrame.dataset.src;
   taskBody.hidden = !showTasks;
   messagesBody.hidden = !showMessages;
+  longMessagesBody.hidden = !showLongMessages;
+  messagesVoiceDraft.querySelector('.messages-voice-draft__send').disabled = showLongMessages;
+  const draft = messagesDrafts.get(location);
+  if (showMessagesComposer && previousLocation !== location) {
+    messagesEditor.value = draft?.value ?? '';
+    hasMessagesAudio = draft?.hasAudio ?? false;
+  }
   inputFieldBody.hidden = !showInputField;
   inputFieldEditor.hidden = !showInputField;
   closeInputFieldWindow();
   resizeInputField();
   closeMessagesWindow();
+  if (showMessagesComposer && previousLocation !== location) {
+    if (!messagesComposer.hidden) resizeMessagesEditor();
+    if (draft) {
+      messagesEditor.setSelectionRange(draft.selectionStart, draft.selectionEnd, draft.selectionDirection);
+      messagesEditor.scrollTop = draft.scrollTop;
+    }
+  }
   inputFieldOptions.hidden = !showInputField;
   editorTextSwitch.closest('label').hidden = !showEditorOptions;
   if (showEditorOptions && appliedEditorText[location] !== editorTextSwitch.checked) {
     applyEditorText(location);
   }
-  unifiedVariants.hidden = !showTasks && !showMessages;
+  unifiedVariants.hidden = !showTasks && !showMessagesComposer;
 
   if (!showTasks) {
     closeUnifiedWindow();
@@ -1075,7 +1135,11 @@ function selectLocation() {
 }
 
 locationGroup.addEventListener('change', event => {
-  if (event.target.name === 'demo-location') selectLocation();
+  if (event.target.name !== 'demo-location') return;
+  selectLocation();
+  if (event.target.value === 'messages-long') {
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+  }
 });
 selectLocation();
 if (stage.dataset.location === 'tasks') dictationTranscript.focus({ preventScroll: true });

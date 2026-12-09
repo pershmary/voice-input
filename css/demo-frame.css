@@ -4,10 +4,9 @@ body {
   font-family: Inter, sans-serif;
 }
 
-/* Размеры каркаса: сцена 1600×900, шапка 100, отступ 16, панель 300. */
+/* Размеры каркаса: сцена 1600×900, шапка с отступом 116, панель 280. */
 .demo-canvas {
   position: relative;
-  width: 1920px;
   height: 1016px;
 }
 
@@ -149,6 +148,16 @@ body {
 .df-panel .df-options {
   gap: 0;
   padding: 6px;
+}
+
+.df-panel .df-radio__box + .df-radio__text {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.demo-panel-option--nested {
+  margin-left: 20px;
 }
 
 .df-panel .demo-location-group .df-group {
