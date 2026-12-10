@@ -300,8 +300,7 @@
 }
 
 .dictation-transcript[aria-busy="true"] + .dictation-preview .dictation-preview__draft,
-.voice-window[data-processing] .voice-window__text,
-.editor-audio[data-processing] .editor-audio__transcript {
+.voice-window[data-processing] .voice-window__text {
   opacity: 1;
   color: transparent;
   background-image: linear-gradient(90deg, rgb(0 0 0 / 30%), var(--text-info_text-color) 50%, rgb(0 0 0 / 30%));
@@ -322,8 +321,7 @@
   }
 
   .dictation-transcript[aria-busy="true"] + .dictation-preview .dictation-preview__draft,
-  .voice-window[data-processing] .voice-window__text,
-  .editor-audio[data-processing] .editor-audio__transcript {
+  .voice-window[data-processing] .voice-window__text {
     animation: none;
     background-position: center;
   }
@@ -336,8 +334,7 @@
   }
 
   .dictation-transcript[aria-busy="true"] + .dictation-preview .dictation-preview__draft,
-  .voice-window[data-processing] .voice-window__text,
-  .editor-audio[data-processing] .editor-audio__transcript {
+  .voice-window[data-processing] .voice-window__text {
     animation: none;
     background-image: none;
     color: CanvasText;

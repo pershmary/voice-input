@@ -1,0 +1,51 @@
+.double-button {
+  --double-button-height: var(--inline_height-inline_height_mt);
+
+  display: inline-flex;
+  align-items: center;
+  isolation: isolate;
+  padding: 2px;
+  border-radius: var(--components-button-border-radius_button);
+  background: var(--background-same-info_same_background-color);
+}
+
+.double-button__secondary {
+  height: var(--double-button-height);
+  margin: 0 -12px 0 0;
+  padding: 0 20px 1px 12px;
+  border: 0;
+  border-radius: var(--components-button-border-radius_button) 0 0 var(--components-button-border-radius_button);
+  background: var(--background-same-info_same_background-color);
+  color: var(--text-info_text-color);
+  font: var(--font-font-weight-regular) var(--font-font-size-font-size_m) var(--font-font-family-default), sans-serif;
+  letter-spacing: -.0141em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.double-button__secondary:hover:enabled {
+  background: var(--background-same-info_hover_same_background-color);
+}
+
+.double-button__secondary:active:enabled {
+  background: var(--background-same-info_active_same_background-color);
+}
+
+.double-button__secondary:disabled {
+  color: var(--text-readonly_text-color);
+  cursor: default;
+}
+
+.double-button__primary.btn {
+  --btn-h: var(--double-button-height);
+  --btn-sh-d: 0 0 calc(var(--blur-shadow-blur_d) / 2) var(--color-shadow-color_d);
+}
+
+.double-button__primary > :is(.btn__caption, .btn__icon) {
+  box-sizing: content-box;
+  padding-bottom: 1px;
+}
+
+.double-button__primary.btn:not(:disabled) {
+  --btn-ic-r: var(--icon-success_icon-color);
+}

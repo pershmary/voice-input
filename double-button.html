@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Двойная кнопка</title>
+  <link rel="stylesheet" href="vendor/ui-kit/tokens.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="vendor/ui-kit/components/button/button.css">
+  <link rel="stylesheet" href="css/double-button.css">
+  <style>
+    @font-face {
+      font-family: "cbuc-icons";
+      src: url("vendor/ui-kit/fonts/cbuc-icons.ttf") format("truetype");
+      font-display: block;
+    }
+
+    body {
+      margin: 32px;
+      font-family: var(--font-font-family-default), sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div class="double-button" role="group" aria-label="Способ ввода">
+    <button class="double-button__secondary" type="button">Голос</button>
+    <button class="double-button__primary btn btn--filled btn--style-default btn--size-m" type="button">
+      <span class="btn__caption">Текст</span>
+      <span class="btn__icon" aria-hidden="true">&#xe75e;</span>
+    </button>
+  </div>
+  <p role="status"></p>
+  <script>
+    const status = document.querySelector('[role="status"]');
+
+    document.querySelector('.double-button__secondary').addEventListener('click', () => {
+      status.textContent = 'Дополнительное действие «Голос»';
+    });
+
+    document.querySelector('.double-button__primary').addEventListener('click', () => {
+      status.textContent = 'Основное действие «Текст»';
+    });
+  </script>
+</body>
+</html>

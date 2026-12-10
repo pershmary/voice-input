@@ -626,7 +626,6 @@
 .scene-background__messages-long-body {
   --messages-long-panel-height: 900px;
   --messages-long-header-height: 60px;
-  --messages-long-controls-height: 42px;
   position: relative;
   isolation: isolate;
   width: 719px;
@@ -634,7 +633,7 @@
   overflow: hidden;
 }
 
-.scene-background__messages-long-body img {
+:is(.scene-background__messages-long-body, .scene-background__messages-long-history, .scene-background__messages-long-controls) > img {
   position: absolute;
   top: 0;
   left: -115.02%;
@@ -648,13 +647,13 @@
   overflow: hidden;
 }
 
-.scene-background__messages-long-history img {
-  top: calc(-1 * (var(--messages-long-header-height) + var(--messages-long-composer-growth)));
+.scene-background__messages-long-history > img {
+  top: calc(-1 * (var(--messages-long-header-height) + var(--messages-long-composer-growth) + var(--messages-long-sent-height, 0px)));
 }
 
 .scene-background__messages-long-history::after {
   position: absolute;
-  top: calc(72px - var(--messages-long-header-height) - var(--messages-long-composer-growth));
+  top: calc(72px - var(--messages-long-header-height) - var(--messages-long-composer-growth) - var(--messages-long-sent-height, 0px));
   left: 71px;
   width: 1px;
   height: 18px;
@@ -680,12 +679,6 @@
   top: calc(var(--messages-long-controls-height) - var(--messages-long-panel-height));
 }
 
-.scene-background__messages-long-controls.scene-background__messages-long-send {
-  position: absolute;
-  inset: auto 0 0;
-  clip-path: inset(0 0 0 calc(100% - var(--messages-long-send-slot-width)));
-}
-
 .demo-stage[data-location="messages-long"] .scene-background__task {
   box-shadow: none;
   filter: drop-shadow(-6px 0 11px rgb(0 0 0 / 11%)) drop-shadow(-2px 0 4px rgb(0 0 0 / 2%));
@@ -702,10 +695,19 @@
 /* Закрываем поле и кнопки на фоновом изображении, пока виден черновик аудио. */
 .demo-stage:has(.messages-voice-draft:not([hidden])) .scene-background__messages-body::before,
 .demo-stage:has(.messages-voice-draft:not([hidden])) .messages-sent-composer-background::after {
-  top: 61px;
+  top: 58px;
   left: 59px;
   width: 753px;
   height: 63px;
+  background: var(--background-unaccented_background-color);
+}
+
+.demo-stage:has(.messages-composer:not([hidden])) .scene-background__messages-body::before,
+.demo-stage:has(.messages-composer:not([hidden])) .messages-sent-composer-background::after {
+  top: 60px;
+  right: 10px;
+  width: 38px;
+  height: 45px;
   background: var(--background-unaccented_background-color);
 }
 
@@ -924,6 +926,13 @@
   letter-spacing: -.0141em;
 }
 
+.messages-history--long {
+  inset: auto 0 0;
+  width: auto;
+  padding: 4px 12px 8px 85px;
+  border-radius: 0;
+}
+
 .messages-history__date {
   display: block;
   margin: 0 12px 4px 0;
@@ -943,6 +952,22 @@
   padding: 6px 12px 0;
   border-radius: 20px;
   background: var(--background-same-secondary_same_background-color);
+}
+
+.messages-sent--text {
+  height: auto;
+  padding: 8px 12px;
+}
+
+.messages-sent__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.messages-sent--text .messages-sent__time {
+  position: static;
+  display: block;
+  text-align: right;
 }
 
 .messages-sent__audio,
@@ -1056,10 +1081,12 @@
   --messages-composer-right: 100px;
   --messages-long-composer-bottom: 8px;
   --messages-long-composer-growth: 0px;
+  --messages-long-controls-height: 42px;
+  --messages-long-audio-inset: 2px;
   --messages-long-microphone-right: 172px;
   --messages-long-send-slot-width: 48px;
   --messages-long-send-right: 64px;
-  --messages-long-send-bottom: 8px;
+  --messages-long-send-top: 6px;
 }
 
 .demo-stage[data-location="messages-long"] .voice-window--messages {
@@ -1088,10 +1115,6 @@
 
 .demo-stage[data-location="messages-long"]:has(.messages-voice-draft:not([hidden])) .scene-background__messages-long-controls {
   clip-path: inset(0 calc(100% - 67px) 0 0);
-}
-
-.demo-stage[data-location="messages-long"]:has(.messages-voice-draft:not([hidden])) .scene-background__messages-long-send {
-  visibility: hidden;
 }
 
 .demo-stage[data-location="messages-long"] .messages-microphone {
@@ -1195,60 +1218,61 @@
 
 .messages-voice-draft {
   position: absolute;
-  top: calc(66px + var(--messages-composer-offset, 0px));
+  top: calc(62px + var(--messages-composer-offset, 0px));
   right: 66px;
   width: 738px;
-  gap: 20px;
+  box-sizing: border-box;
+  padding-right: calc(var(--inline_height-inline_height_l) + 8px);
 }
 
 .demo-stage[data-location="messages-long"] .messages-voice-draft {
   top: auto;
-  right: var(--messages-composer-right);
-  bottom: var(--messages-long-send-bottom);
+  right: var(--messages-long-send-right);
+  bottom: var(--messages-long-audio-inset);
   left: var(--messages-long-composer-left);
   width: auto;
 }
 
-.demo-stage[data-location="messages-long"] .messages-voice-draft__send {
+.messages-send {
   position: absolute;
-  right: calc(var(--messages-long-send-right) - var(--messages-composer-right));
-  bottom: 0;
+  top: calc(68px + var(--messages-composer-offset, 0px));
+  right: 66px;
 }
 
-.messages-voice-draft:focus {
-  outline: none;
+.messages-send[hidden] {
+  display: none;
 }
 
-.messages-voice-draft:not([hidden]),
-.messages-voice-draft__content,
-.messages-voice-draft__audio,
-.messages-voice-draft__reactions {
+.demo-stage[data-location="messages-long"] .messages-send {
+  top: auto;
+  right: var(--messages-long-send-right);
+  bottom: calc(var(--messages-long-controls-height) + var(--messages-long-composer-growth) - var(--messages-long-send-top) - var(--inline_height-inline_height_l));
+}
+
+.messages-voice-draft:not([hidden]) {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
 }
 
-.messages-voice-draft__content,
-.messages-voice-draft__audio {
+.messages-voice-draft__widget {
   flex: 1;
   min-width: 0;
 }
 
-.messages-voice-draft__content,
-.messages-voice-draft__reactions {
-  gap: 6px;
+.messages-voice-draft__widget .editor-audio {
+  width: 100%;
 }
 
-.messages-voice-draft__audio {
-  height: 32px;
-  gap: 12px;
-  padding-left: 8px;
-  overflow: clip;
-  border-radius: 26px;
-  background: var(--background-background-color);
-  box-shadow: 0 0 var(--blur-shadow-blur_c) var(--color-shadow-color_c);
+.messages-voice-draft__widget .editor-audio[data-audio-selected] {
+  outline: none;
 }
 
-.messages-voice-draft__time,
+.messages-voice-draft__clear {
+  --btn-h: var(--icon-icon_size-icon-size_s);
+  flex: none;
+  margin-right: 12px;
+}
+
 .messages-sent__duration {
   min-width: 31px;
   color: var(--text-label_text-color);
@@ -1258,62 +1282,7 @@
   text-align: center;
 }
 
-.messages-voice-draft .voice-window__waveform {
-  flex: 1;
-  opacity: 1;
-}
-
-.messages-voice-draft button {
-  flex: none;
-}
-
-/* Сохраняем цвета макета у неактивных кнопок черновика. */
-.messages-voice-draft .btn:disabled {
-  --btn-bg: var(--btn-bg-r, transparent);
-  --btn-bd: transparent;
-  --btn-fg: var(--btn-fg-r);
-  --btn-ic: var(--btn-ic-r);
-}
-
-.messages-voice-draft .btn--filled:disabled {
-  --btn-sh: 0 0 calc(var(--blur-shadow-blur_d) / 2) var(--color-shadow-color_d);
-}
-
-.messages-voice-draft .btn__icon,
-.messages-voice-draft__speed .btn__caption {
-  padding-bottom: 1px;
-}
-
-.messages-voice-draft__clear {
-  --btn-h: 16px;
-}
-
-.messages-voice-draft__speaker,
-.messages-voice-draft__reactions button {
-  display: flex;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-.messages-voice-draft__speaker {
-  width: 24px;
-  height: 24px;
-}
-
-.messages-voice-draft__speed {
-  margin-left: 8px;
-  padding: 0;
-}
-
-.messages-voice-draft__play {
-  --btn-h: 32px;
-  margin-left: 24px;
-}
-
-.demo-stage:has(.editor-audio:not([hidden])) .scene-background__editor-divider-cover {
+.demo-stage:has(#editor-audio:not([hidden])) .scene-background__editor-divider-cover {
   display: none;
 }
 
@@ -1397,7 +1366,7 @@
 
 /* Skip the editor divider on image row 217 and resume below the live editor. */
 .demo-stage:has(:where(.dictation-transcript:not([hidden]))) .scene-background__task-body img,
-.demo-stage:has(.editor-audio:not([hidden])) .scene-background__task-body img {
+.demo-stage:has(#editor-audio:not([hidden])) .scene-background__task-body img {
   clip-path: inset(0 0 calc(100% - 217px) 0);
 }
 
@@ -1414,7 +1383,7 @@
   background: url("../assets/scene/task-panel.png") no-repeat -8px -218px;
 }
 
-.demo-stage:not(.demo-stage--inline-audio):has(.editor-audio:not([hidden])) .scene-background__task-body::after {
+.demo-stage:not(.demo-stage--inline-audio):has(#editor-audio:not([hidden])) .scene-background__task-body::after {
   inset: 308px 0 0;
   width: auto;
   height: auto;
@@ -1432,17 +1401,15 @@
   background: var(--background-background-color);
 }
 
-.demo-stage:has(.editor-audio:not([hidden])) .voice-toolbar {
+.demo-stage:has(#editor-audio:not([hidden])) .voice-toolbar {
   display: none;
 }
 
 .editor-audio {
-  position: absolute;
-  top: 4px;
-  left: 0;
+  position: relative;
   box-sizing: border-box;
   width: 704px;
-  padding: 6px 6px 12px 12px;
+  padding: 4px 4px 12px 12px;
   border: 0;
   border-radius: 20px;
   box-shadow: 0 0 var(--blur-shadow-blur_c) var(--color-shadow-color_c);
@@ -1453,6 +1420,10 @@
   letter-spacing: -0.0141em;
   text-align: left;
   cursor: pointer;
+}
+
+.editor-audio-panel > .editor-audio {
+  margin-top: 4px;
 }
 
 .editor-audio__controls {
@@ -1483,9 +1454,9 @@
 }
 
 .editor-audio__speed {
-  flex: 0 0 42px;
-  box-sizing: border-box;
-  padding: 0 0 1px 4px;
+  flex: 0 0 14px;
+  margin-inline: 28px 12px;
+  padding-bottom: 1px;
   color: var(--text-info_text-color);
   text-align: center;
 }
@@ -1502,27 +1473,47 @@
   font: 16px/1 "cbuc-icons";
 }
 
-.editor-audio__transcript {
+.editor-audio__transcript,
+.editor-audio__processing {
   position: relative;
-  display: block;
-  height: 32px;
+  height: 20px;
   margin-top: 4px;
-  padding-right: 6px;
   overflow: hidden;
   line-height: 20px;
 }
 
-.editor-audio__transcript::after {
-  position: absolute;
-  inset: 16px 15px 0 0;
-  background: linear-gradient(transparent, color-mix(in srgb, var(--background-background-color) 90%, transparent));
-  content: "";
+.editor-audio__processing,
+.editor-audio[data-processing] :is(.editor-audio__transcript, .editor-audio__more) {
+  display: none;
+}
+
+.editor-audio[data-processing] .editor-audio__processing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-unaccented_text-color);
+}
+
+.editor-audio__processing .voice-processing-spinner {
+  display: block;
+}
+
+.editor-audio[data-transcript-expanded] .editor-audio__transcript {
+  height: auto;
+  overflow: visible;
 }
 
 .editor-audio__more {
   display: block;
   margin-top: 4px;
-  padding-top: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.editor-audio__more:disabled {
+  cursor: default;
 }
 
 .editor-audio__more img {
@@ -1544,5 +1535,6 @@
 
 .demo-stage--compare-audio .editor-audio {
   position: static;
+  margin-top: 0;
   cursor: default;
 }
