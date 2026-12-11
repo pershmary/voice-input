@@ -718,6 +718,7 @@ body {
 
 .voice-window__playback {
   display: flex;
+  align-items: center;
   gap: 4px;
   padding-left: 4px;
 }
@@ -727,7 +728,7 @@ body {
   height: 32px;
 }
 
-.voice-window--variants .voice-window__playback > .btn:not([data-unified-pause], [data-unified-restart]) > .btn__icon {
+.voice-window--variants .voice-window__playback > .btn:not([data-unified-pause], [data-unified-restart], .voice-window__input-confirm) > .btn__icon {
   box-sizing: content-box;
   padding-bottom: 2px;
 }

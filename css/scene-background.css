@@ -877,7 +877,6 @@
 }
 
 .voice-window > .voice-window__input-dismiss {
-  top: 6px;
   right: auto;
   left: 100%;
   display: grid;
@@ -896,10 +895,6 @@
   height: 28px;
   margin-left: 4px;
   box-shadow: 0 0 calc(var(--blur-shadow-blur_d) / 2) var(--color-shadow-color_d);
-}
-
-.voice-window--variants .voice-window__input-confirm .btn__icon {
-  padding-bottom: 0;
 }
 
 .demo-stage[data-location]:not([data-location="tasks"]) > [data-task-editor],
