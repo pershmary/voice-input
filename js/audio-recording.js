@@ -1,15 +1,20 @@
 function bindAudioWidgetSelection(widget, remove, isSelectable) {
   const clearSelection = () => widget.removeAttribute('data-audio-selected');
 
+  function select() {
+    if (!isSelectable()) return;
+    widget.setAttribute('data-audio-selected', '');
+    widget.focus({ preventScroll: true });
+  }
+
   widget.addEventListener('pointerdown', event => {
     if (event.button === 0 && event.target.closest('.editor-audio__volume')) event.preventDefault();
   });
 
   widget.addEventListener('click', event => {
     const control = event.target.closest('button, .editor-audio__volume');
-    if (!isSelectable() || (control && control !== widget)) return;
-    widget.setAttribute('data-audio-selected', '');
-    widget.focus({ preventScroll: true });
+    if (control && control !== widget) return;
+    select();
   });
 
   widget.addEventListener('keydown', event => {
@@ -24,7 +29,7 @@ function bindAudioWidgetSelection(widget, remove, isSelectable) {
     if (!widget.contains(event.target)) clearSelection();
   });
 
-  return clearSelection;
+  return { select, clearSelection };
 }
 
 function mountAudioRecording(root, onPermissionUnavailable) {
@@ -40,7 +45,7 @@ function mountAudioRecording(root, onPermissionUnavailable) {
   const widgetTime = widget.querySelector('time');
   const speeds = [1, 1.25, 1.5, 2];
   const isSelectable = () => ['ready', 'unavailable'].includes(root.dataset.state);
-  const clearSelection = bindAudioWidgetSelection(widget, dismissRecording, isSelectable);
+  const { clearSelection } = bindAudioWidgetSelection(widget, dismissRecording, isSelectable);
 
   let session;
   let trigger;

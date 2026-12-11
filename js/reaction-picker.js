@@ -161,10 +161,10 @@ function initReactionPicker(picker, emojiPanel, { onSelect, onEscape } = {}) {
     }
   });
 
-  function openAt(icon) {
+  function openAt(referenceRect) {
     picker.toggleAttribute('data-expanded', reactionOrder.findIndex(([emoji]) => emoji === selected) >= compactReactionCount);
     picker.hidden = false;
-    placeReactionPopup(picker, icon, choices.firstElementChild);
+    placeReactionPopup(picker, referenceRect, choices.firstElementChild);
     const active = picker.querySelector('[aria-pressed="true"]');
     (active ?? choices.firstElementChild).focus({ preventScroll: true });
   }
@@ -179,10 +179,9 @@ function initReactionPicker(picker, emojiPanel, { onSelect, onEscape } = {}) {
 
 const emojiPanel = createEmojiPanel();
 document.querySelectorAll('.reaction-picker').forEach(picker => initReactionPicker(picker, emojiPanel));
-function placeReactionPopup(popup, reference, firstEmoji) {
+function placeReactionPopup(popup, target, firstEmoji) {
   popup.style.left = '0px';
   popup.style.top = '0px';
-  const target = reference.getBoundingClientRect();
   const first = firstEmoji.getBoundingClientRect();
   popup.style.left = `${target.left + (target.width - first.width) / 2 - first.left}px`;
   popup.style.top = `${target.top + (target.height - first.height) / 2 - first.top}px`;
@@ -218,12 +217,16 @@ function bindReactionControl(trigger, icon, showSelection, focusTarget = () => t
     showSelection(emoji);
   }
 
+  function open(referenceRect = icon.getBoundingClientRect()) {
+    trigger.setAttribute('aria-expanded', 'true');
+    reactionPicker.openAt(referenceRect);
+  }
+
   trigger.addEventListener('click', () => {
     if (!picker.hidden) {
       close(true);
     } else {
-      trigger.setAttribute('aria-expanded', 'true');
-      reactionPicker.openAt(icon);
+      open();
     }
   });
 
@@ -232,6 +235,7 @@ function bindReactionControl(trigger, icon, showSelection, focusTarget = () => t
   });
 
   return {
+    open,
     close,
     getSelection: reactionPicker.getSelection,
     setSelection,

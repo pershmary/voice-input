@@ -13,18 +13,18 @@
   <link rel="stylesheet" href="vendor/ui-kit/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/demo-frame.css?v=voice-confirm-alignment">
-  <link rel="stylesheet" href="css/scene-background.css?v=voice-confirm-alignment">
+  <link rel="stylesheet" href="css/scene-background.css?v=audio-widget-menu">
   <link rel="stylesheet" href="css/voice-toolbar.css?v=task-voice-text-alignment">
-  <link rel="stylesheet" href="css/audio-recording.css?v=audio-reaction-outline">
+  <link rel="stylesheet" href="css/audio-recording.css?v=audio-widget-menu">
   <link rel="stylesheet" href="css/double-button.css">
   <link rel="stylesheet" href="css/reaction-picker.css?v=session-reactions">
   <link rel="stylesheet" href="css/emoji-panel.css">
   <script defer src="vendor/ui-kit/components/demo-frame/demo-frame.js"></script>
-  <script defer src="js/audio-recording.js?v=message-reactions"></script>
+  <script defer src="js/audio-recording.js?v=task-audio-menu"></script>
   <script defer src="js/recording-placeholder.js"></script>
-  <script defer src="js/emoji-panel.js?v=panel-first-emoji"></script>
-  <script defer src="js/reaction-picker.js?v=message-reactions"></script>
-  <script defer src="js/demo-frame.js?v=message-reactions"></script>
+  <script defer src="js/emoji-panel.js?v=audio-widget-menu"></script>
+  <script defer src="js/reaction-picker.js?v=audio-widget-menu"></script>
+  <script defer src="js/demo-frame.js?v=task-audio-menu"></script>
 </head>
 <body>
   <template id="demo-panel-options-template">
@@ -307,10 +307,43 @@
       <textarea class="dictation-transcript" id="dictation-transcript" rows="1" aria-label="Описание" placeholder="Описание" data-task-editor></textarea>
       <textarea class="dictation-transcript dictation-transcript--after-audio" id="description-after-audio" rows="1" aria-label="Описание после аудио" data-task-editor hidden></textarea>
       <div class="editor-audio-panel" data-task-editor></div>
+      <template id="audio-widget-menu-template">
+        <div class="audio-widget-menu" role="menu" aria-label="Команды аудио" hidden>
+          <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="emoji" tabindex="-1">
+            <img class="audio-widget-menu__icon" src="assets/voice-toolbar/audio-menu-emoji.svg" width="24" height="24" alt="">
+            Эмодзи
+          </button>
+          <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="insert-widget" tabindex="-1">
+            <span class="audio-widget-menu__icon" aria-hidden="true">&#xE6D3;</span>
+            Добавить виджет
+            <span class="audio-widget-menu__arrow" aria-hidden="true">&#xE9AB;</span>
+          </button>
+          <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="cut" tabindex="-1">
+            <span class="audio-widget-menu__icon" aria-hidden="true">&#xE969;</span>
+            Вырезать
+          </button>
+          <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="copy" tabindex="-1">
+            <span class="audio-widget-menu__icon" aria-hidden="true">&#xE6FD;</span>
+            Скопировать
+          </button>
+          <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="paste" tabindex="-1">
+            <span class="audio-widget-menu__icon" aria-hidden="true">&#xE9A1;</span>
+            Вставить
+          </button>
+          <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="duplicate" tabindex="-1">
+            <img class="audio-widget-menu__icon" src="assets/voice-toolbar/audio-menu-duplicate.svg" width="24" height="24" alt="">
+            Дублировать
+          </button>
+          <button type="button" class="audio-widget-menu__item audio-widget-menu__item--delete" role="menuitem" data-audio-command="delete" tabindex="-1">
+            <span class="audio-widget-menu__icon" aria-hidden="true">&#xEB72;</span>
+            Удалить
+          </button>
+        </div>
+      </template>
       <template id="editor-audio-template">
         <div class="editor-audio" role="group" tabindex="0" aria-label="Аудио, 12 секунд" aria-keyshortcuts="Backspace Delete" hidden>
-          <div class="editor-audio__reaction-anchor reaction-picker-anchor" hidden>
-            <button type="button" class="editor-audio__reaction-button reaction-picker__emoji" aria-label="Изменить эмодзи" aria-expanded="false">
+          <div class="editor-audio__reaction-anchor reaction-picker-anchor">
+            <button type="button" class="editor-audio__reaction-button reaction-picker__emoji" aria-label="Изменить эмодзи" aria-expanded="false" hidden>
               <span class="reaction-picker__glyph" aria-hidden="true"></span>
             </button>
           </div>

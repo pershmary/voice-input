@@ -1460,6 +1460,11 @@
   height: var(--editor-audio-reaction-size);
 }
 
+.editor-audio__reaction-button[hidden],
+.editor-audio > .editor-audio__reaction-anchor:not(:has(> .editor-audio__reaction-button:not([hidden]), > .reaction-picker--popup:not([hidden]))) {
+  display: none;
+}
+
 .editor-audio__reaction-button .reaction-picker__glyph {
   grid-template-rows: minmax(0, 1fr);
   /* Compensate for the vertical offset of the emoji within its line box. */

@@ -154,7 +154,69 @@ function startVoiceProcessing(panel, finish, text = processedText) {
   return setTimeout(() => finish(text), processingDuration);
 }
 
-function mountDemoAudio(host, id, remove) {
+function createAudioWidgetMenu() {
+  const template = document.getElementById('audio-widget-menu-template');
+  const menu = template.content.firstElementChild.cloneNode(true);
+  const emojiCommand = menu.querySelector('[data-audio-command="emoji"]');
+  const emojiIcon = emojiCommand.querySelector('img');
+  for (const command of menu.querySelectorAll('[data-audio-command]:not([data-audio-command="emoji"])')) {
+    command.setAttribute('aria-disabled', 'true');
+  }
+  document.body.append(menu);
+
+  let context;
+
+  function close(restoreFocus = false) {
+    const widget = context?.widget;
+    context = undefined;
+    menu.hidden = true;
+    if (restoreFocus) widget?.focus({ preventScroll: true });
+  }
+
+  emojiCommand.addEventListener('click', () => {
+    const current = context;
+    if (!current) return;
+    const referenceRect = emojiIcon.getBoundingClientRect();
+    close();
+    current.reaction.open(referenceRect);
+  });
+
+  menu.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
+    }
+  });
+
+  document.addEventListener('pointerdown', event => {
+    if (context && !menu.contains(event.target)) close();
+  });
+  window.addEventListener('resize', () => close());
+  window.addEventListener('scroll', () => close());
+
+  function open(event, widget, reaction) {
+    context = { widget, reaction };
+    menu.hidden = false;
+    const edge = 8;
+    const left = Math.max(edge, Math.min(event.clientX, window.innerWidth - menu.offsetWidth - edge));
+    const top = Math.max(edge, Math.min(event.clientY, window.innerHeight - menu.offsetHeight - edge));
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+    emojiCommand.focus({ preventScroll: true });
+  }
+
+  return {
+    open,
+    closeFor(widget) {
+      if (context?.widget === widget) close();
+    }
+  };
+}
+
+const audioWidgetMenu = createAudioWidgetMenu();
+
+function mountDemoAudio(host, id, remove, { withContextMenu = false } = {}) {
   const widget = editorAudioTemplate.content.firstElementChild.cloneNode(true);
   const reactionAnchor = widget.querySelector('.editor-audio__reaction-anchor');
   const reactionButton = reactionAnchor.querySelector('.editor-audio__reaction-button');
@@ -169,12 +231,22 @@ function mountDemoAudio(host, id, remove) {
 
   const reaction = bindReactionControl(reactionButton, reactionGlyph, emoji => {
     widget.toggleAttribute('data-has-reaction', Boolean(emoji));
-    reactionAnchor.hidden = !emoji;
+    reactionButton.hidden = !emoji;
     reactionGlyph.textContent = emoji ?? '';
     reactionButton.setAttribute('aria-label', emoji ? `Изменить эмодзи ${emoji}` : 'Изменить эмодзи');
-  }, () => reactionAnchor.hidden ? widget : reactionButton);
-  const clearSelection = bindAudioWidgetSelection(widget, remove, () => !widget.closest('[hidden]'));
+  }, () => reactionButton.hidden ? widget : reactionButton);
+  const { select, clearSelection } = bindAudioWidgetSelection(widget, remove, () => !widget.closest('[hidden]'));
   let processingTimeout;
+
+  if (withContextMenu) {
+    widget.addEventListener('contextmenu', event => {
+      if (event.target.closest('.reaction-picker, .emoji-panel')) return;
+      event.preventDefault();
+      reaction.close();
+      select();
+      audioWidgetMenu.open(event, widget, reaction);
+    });
+  }
 
   function setExpanded(expanded) {
     widget.toggleAttribute('data-transcript-expanded', expanded);
@@ -191,6 +263,7 @@ function mountDemoAudio(host, id, remove) {
 
   function clear() {
     clearTimeout(processingTimeout);
+    audioWidgetMenu.closeFor(widget);
     reaction.reset();
     widget.hidden = true;
     widget.removeAttribute('data-processing');
@@ -214,7 +287,7 @@ function mountDemoAudio(host, id, remove) {
   return { widget, host, show, clear, getReaction: reaction.getSelection };
 }
 
-const taskAudio = mountDemoAudio(editorAudioPanel, 'editor-audio', removeUnifiedAudio);
+const taskAudio = mountDemoAudio(editorAudioPanel, 'editor-audio', removeUnifiedAudio, { withContextMenu: true });
 const messagesAudioClearTemplate = document.getElementById('messages-voice-draft-clear');
 const messagesAudio = new Map(
   Array.from(stage.querySelectorAll('[data-message-audio]'), host => {

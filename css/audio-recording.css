@@ -27,6 +27,69 @@
   background: var(--background-background-color);
 }
 
+.audio-widget-menu:not([hidden]) {
+  position: fixed;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+  width: 226px;
+  max-height: calc(100vh - 16px);
+  overflow: hidden auto;
+  gap: var(--offset-offset_xs);
+  padding: var(--offset-offset_m) var(--offset-offset_s);
+  border-radius: var(--border-radius-border-radius_s);
+  background: var(--background-background-color);
+  box-shadow: 0 0 9px var(--color-shadow-color_a);
+}
+
+.audio-widget-menu__item {
+  display: flex;
+  align-items: center;
+  min-height: var(--components-popup-menu-item_height_menu);
+  gap: var(--offset-offset_s);
+  padding: 0 var(--offset-offset_s) 0 var(--offset-offset_m);
+  border: 0;
+  border-radius: var(--components-popup-menu-item_border-radius);
+  background: transparent;
+  color: var(--text-text-color);
+  font: var(--font-font-weight-regular) var(--font-font-size-font-size_xl) var(--font-font-family-default), sans-serif;
+  letter-spacing: -.0141em;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.audio-widget-menu__item:not([aria-disabled="true"]):is(:hover, :focus-visible) {
+  background: var(--background-hover_background-color);
+}
+
+.audio-widget-menu__item:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+.audio-widget-menu__icon,
+.audio-widget-menu__arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--icon-secondary_icon-color);
+}
+
+.audio-widget-menu__icon {
+  width: var(--icon-icon_size-icon-size_m);
+  height: var(--icon-icon_size-icon-size_m);
+  font: var(--icon-icon_size-icon-size_m)/1 var(--icon-font-family-m_icon_font-family);
+}
+
+.audio-widget-menu__arrow {
+  margin-inline-start: auto;
+  font: var(--icon-icon_size-icon-size_s)/1 var(--icon-font-family-s_icon_font-family);
+}
+
+.audio-widget-menu__item--delete .audio-widget-menu__icon {
+  color: var(--icon-danger_icon-color);
+}
+
 .demo-stage:not(.demo-stage--inline-audio):has(.audio-recording__widget:not([hidden])) .dictation-transcript {
   visibility: hidden;
 }

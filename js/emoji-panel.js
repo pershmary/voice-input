@@ -189,7 +189,7 @@ function createEmojiPanel() {
     panel.hidden = false;
     list.scrollTop = 0;
 
-    placeReactionPopup(panel, referenceEmoji, groups[0].rows[0].button);
+    placeReactionPopup(panel, referenceEmoji.getBoundingClientRect(), groups[0].rows[0].button);
     search.focus({ preventScroll: true });
   }
 
