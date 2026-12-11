@@ -39,6 +39,7 @@
 :is(.audio-recording__widget, .editor-audio:where(#editor-audio))[data-audio-selected]::after {
   position: absolute;
   inset: 0;
+  inset-inline-start: var(--audio-selection-inline-start, 0px);
   border: 1px solid var(--audio-selection-border, color-mix(in srgb, var(--border-info_border-color) 60%, transparent));
   border-radius: 2px;
   pointer-events: none;

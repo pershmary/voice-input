@@ -13,7 +13,8 @@ function bindAudioWidgetSelection(widget, remove, isSelectable) {
   });
 
   widget.addEventListener('keydown', event => {
-    if (!isSelectable() || !['Backspace', 'Delete'].includes(event.key)) return;
+    if (!isSelectable() || event.target.closest('.reaction-picker-anchor') ||
+        !['Backspace', 'Delete'].includes(event.key)) return;
     event.preventDefault();
     clearSelection();
     remove();

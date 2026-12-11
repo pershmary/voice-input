@@ -485,7 +485,7 @@ body {
 }
 
 .voice-window:is(:not([data-recording-paused]), [data-text-only]) .voice-window__paused-play,
-.voice-window[data-text-only] .voice-window__reaction,
+.voice-window[data-text-only] .voice-window__reaction-anchor,
 .voice-window:not([data-text-only]) .voice-window__input-confirm {
   display: none;
 }
@@ -722,21 +722,30 @@ body {
   padding-left: 4px;
 }
 
-.voice-window__playback .btn {
+.voice-window__playback > .btn {
   width: 32px;
   height: 32px;
 }
 
-.voice-window--variants .voice-window__playback .btn__icon {
+.voice-window--variants .voice-window__playback > .btn:not([data-unified-pause], [data-unified-restart]) > .btn__icon {
   box-sizing: content-box;
   padding-bottom: 2px;
 }
 
-.voice-window__reaction {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
+.voice-window--variants .voice-window__playback > :is([data-unified-pause], [data-unified-restart]) > .btn__icon {
+  translate: -0.5px 0;
+}
+
+.voice-window__reaction-icon > [hidden] {
+  display: none;
+}
+
+.voice-window__reaction-emoji {
+  font: var(--font-font-size-font-size_4xl)/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+
+.voice-window:has(.voice-window__reaction[aria-expanded="true"]) {
+  z-index: 1;
 }
 
 .voice-window--radio-buttons .voice-window__actions > .btn--size-xl {

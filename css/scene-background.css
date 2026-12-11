@@ -976,6 +976,18 @@
   align-items: center;
 }
 
+.messages-sent__emoji:not([hidden]) {
+  display: grid;
+  flex: 0 0 26px;
+  min-width: 0;
+  height: 26px;
+  place-items: center;
+  margin-inline-end: 6px;
+  translate: 0 -3px;
+  font: 22px var(--font-font-family-default), "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  letter-spacing: -.0141em;
+}
+
 .messages-sent__play {
   --btn-is: var(--icon-icon_size-icon-size_2xs);
 }
@@ -1225,6 +1237,10 @@
   padding-right: calc(var(--inline_height-inline_height_l) + 8px);
 }
 
+.demo-stage[data-location="messages"] .messages-voice-draft:has(> [data-message-audio="messages"] .editor-audio[data-has-reaction]) {
+  width: 740px;
+}
+
 .demo-stage[data-location="messages-long"] .messages-voice-draft {
   top: auto;
   right: var(--messages-long-send-right);
@@ -1260,7 +1276,7 @@
 }
 
 .messages-voice-draft__widget .editor-audio {
-  width: 100%;
+  --editor-audio-width: 100%;
 }
 
 .messages-voice-draft__widget .editor-audio[data-audio-selected] {
@@ -1406,9 +1422,14 @@
 }
 
 .editor-audio {
+  --editor-audio-width: 704px;
+  --editor-audio-reaction-gap: 6px;
+  --editor-audio-reaction-size: 36px;
+  --editor-audio-reaction-offset: calc(var(--editor-audio-reaction-size) + var(--editor-audio-reaction-gap));
+
   position: relative;
   box-sizing: border-box;
-  width: 704px;
+  width: var(--editor-audio-width);
   padding: 4px 4px 12px 12px;
   border: 0;
   border-radius: 20px;
@@ -1420,6 +1441,35 @@
   letter-spacing: -0.0141em;
   text-align: left;
   cursor: pointer;
+}
+
+.editor-audio[data-has-reaction] {
+  --audio-selection-inline-start: calc(-1 * var(--editor-audio-reaction-offset));
+
+  width: calc(var(--editor-audio-width) - var(--editor-audio-reaction-offset));
+  margin-inline-start: var(--editor-audio-reaction-offset);
+  box-shadow: 0 0 calc(var(--blur-shadow-blur_c) / 2) var(--color-shadow-color_c);
+}
+
+.editor-audio > .editor-audio__reaction-anchor {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  inset-inline-end: 100%;
+  padding-block-start: 2px;
+  padding-inline-end: var(--editor-audio-reaction-gap);
+}
+
+.editor-audio__reaction-button {
+  width: var(--editor-audio-reaction-size);
+  height: var(--editor-audio-reaction-size);
+}
+
+.editor-audio__reaction-button .reaction-picker__glyph {
+  grid-template-rows: minmax(0, 1fr);
+  /* Compensate for the vertical offset of the emoji within its line box. */
+  padding-block-end: 3px;
+  font-size: 24px;
 }
 
 .editor-audio-panel > .editor-audio {
@@ -1501,6 +1551,21 @@
 .editor-audio[data-transcript-expanded] .editor-audio__transcript {
   height: auto;
   overflow: visible;
+}
+
+.editor-audio[data-has-reaction]:not([data-transcript-expanded]) .editor-audio__transcript {
+  height: auto;
+  max-height: 40px;
+}
+
+.editor-audio[data-has-reaction]:not([data-transcript-expanded]) .editor-audio__transcript::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 16px;
+  background: linear-gradient(transparent, var(--background-background-color));
+  opacity: .9;
+  pointer-events: none;
 }
 
 .editor-audio__more {

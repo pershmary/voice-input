@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Компонент выбора реакции</title>
+  <link rel="stylesheet" href="vendor/ui-kit/tokens.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="vendor/ui-kit/components/button/button.css">
+  <link rel="stylesheet" href="css/reaction-picker.css?v=session-reactions">
+  <link rel="stylesheet" href="css/emoji-panel.css">
+  <script defer src="js/emoji-panel.js?v=panel-first-emoji"></script>
+  <script defer src="js/reaction-picker.js?v=panel-first-emoji"></script>
+  <style>
+    @font-face {
+      font-family: "cbuc-icons";
+      src: url("vendor/ui-kit/fonts/cbuc-icons.ttf") format("truetype");
+      font-display: block;
+    }
+
+    @font-face {
+      font-family: "cbuc-icons24";
+      src: url("vendor/ui-kit/fonts/cbuc-icons24.ttf") format("truetype");
+      font-display: block;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font: 400 14px var(--font-font-family-default), sans-serif;
+      color: var(--text-text-color);
+      background: var(--background-background-color);
+    }
+
+    main {
+      display: grid;
+      justify-items: start;
+      gap: 48px;
+    }
+
+    h1 { margin: 0; font-size: 20px; }
+    h2 { margin: 0 0 16px; font-size: 14px; font-weight: 500; }
+    main > section { margin-inline-start: 36px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Компонент выбора реакции</h1>
+    <section>
+      <h2 id="compact-title">Свернутый вид</h2>
+      <div class="reaction-picker-anchor">
+        <div class="reaction-picker" role="group" aria-labelledby="compact-title"></div>
+      </div>
+    </section>
+    <section>
+      <h2 id="expanded-title">Развернутый вид</h2>
+      <div class="reaction-picker-anchor">
+        <div class="reaction-picker" data-expanded role="group" aria-labelledby="expanded-title"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -145,6 +145,8 @@ function bindVoiceRecording(panel, field, { text = rawText, duration = recording
 
 const taskRecording = bindVoiceRecording(voiceWindow, dictationTranscript);
 const messagesRecording = bindVoiceRecording(messagesWindow, messagesEditor);
+const taskReaction = bindVoiceReaction(voiceWindow);
+const messagesReaction = bindVoiceReaction(messagesWindow);
 
 function startVoiceProcessing(panel, finish, text = processedText) {
   panel.setAttribute('data-processing', '');
@@ -154,6 +156,9 @@ function startVoiceProcessing(panel, finish, text = processedText) {
 
 function mountDemoAudio(host, id, remove) {
   const widget = editorAudioTemplate.content.firstElementChild.cloneNode(true);
+  const reactionAnchor = widget.querySelector('.editor-audio__reaction-anchor');
+  const reactionButton = reactionAnchor.querySelector('.editor-audio__reaction-button');
+  const reactionGlyph = reactionButton.querySelector('.reaction-picker__glyph');
   const transcript = widget.querySelector('.editor-audio__transcript');
   const more = widget.querySelector('.editor-audio__more');
   widget.querySelector('.editor-audio__processing').append(processingSpinner.cloneNode(true));
@@ -162,6 +167,12 @@ function mountDemoAudio(host, id, remove) {
   more.setAttribute('aria-controls', transcript.id);
   host.append(widget);
 
+  const reaction = bindReactionControl(reactionButton, reactionGlyph, emoji => {
+    widget.toggleAttribute('data-has-reaction', Boolean(emoji));
+    reactionAnchor.hidden = !emoji;
+    reactionGlyph.textContent = emoji ?? '';
+    reactionButton.setAttribute('aria-label', emoji ? `Изменить эмодзи ${emoji}` : 'Изменить эмодзи');
+  }, () => reactionAnchor.hidden ? widget : reactionButton);
   const clearSelection = bindAudioWidgetSelection(widget, remove, () => !widget.closest('[hidden]'));
   let processingTimeout;
 
@@ -180,14 +191,16 @@ function mountDemoAudio(host, id, remove) {
 
   function clear() {
     clearTimeout(processingTimeout);
+    reaction.reset();
     widget.hidden = true;
     widget.removeAttribute('data-processing');
     clearSelection();
     setExpanded(false);
   }
 
-  function show() {
+  function show(emoji = null) {
     clear();
+    reaction.setSelection(emoji);
     more.disabled = true;
     transcript.textContent = '';
     processingTimeout = startVoiceProcessing(widget, text => {
@@ -198,7 +211,7 @@ function mountDemoAudio(host, id, remove) {
     widget.hidden = false;
   }
 
-  return { widget, host, show, clear };
+  return { widget, host, show, clear, getReaction: reaction.getSelection };
 }
 
 const taskAudio = mountDemoAudio(editorAudioPanel, 'editor-audio', removeUnifiedAudio);
@@ -224,6 +237,7 @@ function setUnifiedWindowOpen(open) {
 function closeUnifiedWindow() {
   clearTimeout(unifiedProcessingTimeout);
   taskRecording.close();
+  taskReaction.reset();
   setUnifiedWindowOpen(false);
   voiceWindow.removeAttribute('data-processing');
   for (const input of previewInputs) input.disabled = false;
@@ -265,16 +279,18 @@ function finishUnifiedProcessing(text) {
 }
 
 function insertUnifiedText() {
+  taskReaction.close();
   taskRecording.stop();
   for (const input of previewInputs) input.disabled = true;
   unifiedProcessingTimeout = startVoiceProcessing(voiceWindow, finishUnifiedProcessing);
 }
 
 function insertUnifiedAudio() {
+  const emoji = taskReaction.getSelection();
   closeUnifiedWindow();
   if (dictationTranscript.value) splitDescription();
   else dictationTranscript.hidden = true;
-  taskAudio.show();
+  taskAudio.show(emoji);
   resizeDescription();
   taskAudio.widget.focus({ preventScroll: true });
 }
@@ -1019,6 +1035,7 @@ function setMessagesWindowOpen(open) {
 function closeMessagesWindow() {
   clearTimeout(messagesProcessingTimeout);
   messagesRecording.close();
+  messagesReaction.reset();
   messagesWindow.removeAttribute('data-processing');
   setMessagesWindowOpen(false);
 }
@@ -1032,13 +1049,14 @@ function finishMessagesProcessing(text) {
 }
 
 function insertMessagesText() {
+  messagesReaction.close();
   messagesRecording.stop();
   messagesProcessingTimeout = startVoiceProcessing(messagesWindow, finishMessagesProcessing);
 }
 
 function insertMessagesAudio() {
   const audio = messagesAudio.get(stage.dataset.location);
-  audio.show();
+  audio.show(messagesReaction.getSelection());
   closeMessagesWindow();
   audio.widget.focus({ preventScroll: true });
 }
@@ -1092,6 +1110,12 @@ function sendMessagesDraft() {
 
 function sendMessagesVoiceDraft(history) {
   const message = sentVoiceTemplate.firstElementChild.cloneNode(true);
+  const emoji = messagesAudio.get(stage.dataset.location).getReaction();
+  if (emoji) {
+    const sentEmoji = message.querySelector('.messages-sent__emoji');
+    sentEmoji.textContent = emoji;
+    sentEmoji.hidden = false;
+  }
   const transcript = message.querySelector('.messages-sent__transcript');
   transcript.append(processingSpinner.cloneNode(true));
   appendSentMessage(history, message);

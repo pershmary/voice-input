@@ -1,0 +1,85 @@
+.reaction-picker-anchor {
+  position: relative;
+}
+
+.reaction-picker {
+  --reaction-picker-cell-size: 36px;
+
+  display: grid;
+  grid-template-columns: repeat(5, var(--reaction-picker-cell-size));
+  grid-auto-rows: var(--reaction-picker-cell-size);
+  width: max-content;
+  border-radius: 32px;
+  background: var(--background-background-color);
+  box-shadow: 0 0 var(--blur-shadow-blur_a2) var(--color-shadow-color_a),
+              0 0 var(--blur-shadow-blur_a) var(--color-shadow-color_a);
+}
+
+.reaction-picker[data-panel-open] {
+  visibility: hidden;
+}
+
+.reaction-picker--popup {
+  position: absolute;
+  z-index: 1;
+}
+
+.reaction-picker[hidden] {
+  display: none;
+}
+
+.reaction-picker[data-expanded] {
+  grid-template-columns: repeat(8, var(--reaction-picker-cell-size));
+  border-radius: var(--border-radius-border-radius_l);
+}
+
+.reaction-picker__choices {
+  display: contents;
+}
+
+.reaction-picker[data-expanded] .reaction-picker__more,
+.reaction-picker:not([data-expanded]) .reaction-picker__extra {
+  display: none;
+}
+
+.reaction-picker__emoji {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: var(--offset-offset_3xs);
+  margin: 0;
+  border: 0;
+  border-radius: 32px;
+  background: transparent;
+  color: var(--text-text-color);
+  font: var(--font-font-weight-regular) var(--font-font-size-font-size_4xl) var(--font-font-family-default),
+        "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  letter-spacing: -0.0141em;
+  cursor: pointer;
+}
+
+.reaction-picker__glyph {
+  display: grid;
+  place-items: center;
+  border-radius: var(--border-radius-border-radius_3xl);
+}
+
+.reaction-picker__emoji:hover .reaction-picker__glyph {
+  background: var(--background-unaccented_hover_background-color);
+}
+
+.reaction-picker__emoji[aria-pressed="true"] .reaction-picker__glyph {
+  background: var(--background-same-secondary_active_same_background-color);
+}
+
+.reaction-picker__action {
+  display: grid;
+  place-items: center;
+}
+
+.reaction-picker__more .btn {
+  --btn-ic-r: var(--icon-label_icon-color);
+}
+
+.reaction-picker__action .btn__icon {
+  transform: translateY(-0.5px);
+}

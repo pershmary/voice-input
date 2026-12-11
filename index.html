@@ -13,14 +13,18 @@
   <link rel="stylesheet" href="vendor/ui-kit/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/demo-frame.css?v=messages-long">
-  <link rel="stylesheet" href="css/scene-background.css?v=messages-fixed-send">
+  <link rel="stylesheet" href="css/scene-background.css?v=audio-emoji-alignment">
   <link rel="stylesheet" href="css/voice-toolbar.css?v=task-voice-text-alignment">
-  <link rel="stylesheet" href="css/audio-recording.css?v=figma-hints">
+  <link rel="stylesheet" href="css/audio-recording.css?v=audio-reaction-outline">
   <link rel="stylesheet" href="css/double-button.css">
+  <link rel="stylesheet" href="css/reaction-picker.css?v=session-reactions">
+  <link rel="stylesheet" href="css/emoji-panel.css">
   <script defer src="vendor/ui-kit/components/demo-frame/demo-frame.js"></script>
-  <script defer src="js/audio-recording.js?v=audio-widget-design"></script>
+  <script defer src="js/audio-recording.js?v=message-reactions"></script>
   <script defer src="js/recording-placeholder.js"></script>
-  <script defer src="js/demo-frame.js?v=messages-inner-controls"></script>
+  <script defer src="js/emoji-panel.js?v=panel-first-emoji"></script>
+  <script defer src="js/reaction-picker.js?v=message-reactions"></script>
+  <script defer src="js/demo-frame.js?v=message-reactions"></script>
 </head>
 <body>
   <template id="demo-panel-options-template">
@@ -305,6 +309,11 @@
       <div class="editor-audio-panel" data-task-editor></div>
       <template id="editor-audio-template">
         <div class="editor-audio" role="group" tabindex="0" aria-label="Аудио, 12 секунд" aria-keyshortcuts="Backspace Delete" hidden>
+          <div class="editor-audio__reaction-anchor reaction-picker-anchor" hidden>
+            <button type="button" class="editor-audio__reaction-button reaction-picker__emoji" aria-label="Изменить эмодзи" aria-expanded="false">
+              <span class="reaction-picker__glyph" aria-hidden="true"></span>
+            </button>
+          </div>
           <span class="editor-audio__controls">
             <span class="editor-audio__volume"><img src="assets/scene/editor-audio-volume.svg" alt=""></span>
             <time datetime="PT12S" aria-hidden="true">0:12</time>
@@ -390,9 +399,14 @@
             <button type="button" class="btn btn--link btn--style-info btn--icon" data-unified-restart aria-label="Сброс">
               <span class="btn__icon" aria-hidden="true">&#xE629;</span>
             </button>
-            <span class="voice-window__reaction" aria-hidden="true">
-              <img src="assets/voice-toolbar/add-reaction.svg" width="18" height="18" alt="">
-            </span>
+            <div class="voice-window__reaction-anchor reaction-picker-anchor">
+              <button type="button" class="btn btn--link btn--style-info btn--size-xl btn--icon voice-window__reaction" aria-label="Выбрать эмодзи" aria-expanded="false">
+                <span class="btn__icon voice-window__reaction-icon" aria-hidden="true">
+                  <img src="assets/voice-toolbar/add-emoji.svg" width="24" height="24" alt="">
+                  <span class="voice-window__reaction-emoji" hidden></span>
+                </span>
+              </button>
+            </div>
           </div>
           <div class="voice-window__insert-options" data-unified-variant="5" hidden>
             <button type="button" class="btn btn--outlined btn--style-info btn--size-m" data-insert-voice="audio" aria-label="Вставить голосовую запись"><span class="btn__caption">Голос</span></button>
@@ -453,6 +467,7 @@
       <template id="messages-sent-voice">
         <article class="messages-sent" aria-label="Голосовое сообщение" data-processing>
           <div class="messages-sent__audio">
+            <span class="messages-sent__emoji" hidden></span>
             <button type="button" class="btn btn--filled btn--style-info btn--size-m btn--icon messages-sent__play" aria-label="Воспроизвести" disabled>
               <span class="btn__icon" aria-hidden="true">&#xEC80;</span>
             </button>
@@ -487,9 +502,14 @@
             <button type="button" class="btn btn--link btn--style-info btn--icon" data-unified-restart aria-label="Сброс">
               <span class="btn__icon" aria-hidden="true">&#xE629;</span>
             </button>
-            <span class="voice-window__reaction" aria-hidden="true">
-              <img src="assets/voice-toolbar/add-reaction.svg" width="18" height="18" alt="">
-            </span>
+            <div class="voice-window__reaction-anchor reaction-picker-anchor">
+              <button type="button" class="btn btn--link btn--style-info btn--size-xl btn--icon voice-window__reaction" aria-label="Выбрать эмодзи" aria-expanded="false">
+                <span class="btn__icon voice-window__reaction-icon" aria-hidden="true">
+                  <img src="assets/voice-toolbar/add-emoji.svg" width="24" height="24" alt="">
+                  <span class="voice-window__reaction-emoji" hidden></span>
+                </span>
+              </button>
+            </div>
             <button type="button" class="btn btn--filled btn--style-success btn--size-l btn--icon voice-window__input-confirm" aria-label="Готово">
               <span class="btn__icon" aria-hidden="true">&#xE75E;</span>
             </button>
