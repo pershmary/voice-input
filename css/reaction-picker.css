@@ -59,6 +59,7 @@
 
 .reaction-picker__glyph {
   display: grid;
+  line-height: 100%;
   place-items: center;
   border-radius: var(--border-radius-border-radius_3xl);
 }

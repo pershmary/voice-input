@@ -742,7 +742,8 @@ body {
 }
 
 .voice-window__reaction-emoji {
-  font: var(--font-font-size-font-size_4xl)/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  translate: 0 -1px;
+  font: var(--font-font-size-font-size_4xl)/100% "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 }
 
 .voice-window:has(.voice-window__reaction[aria-expanded="true"]) {

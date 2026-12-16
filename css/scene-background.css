@@ -978,9 +978,8 @@
   height: 26px;
   place-items: center;
   margin-inline-end: 6px;
-  translate: 0 -3px;
-  font: 22px var(--font-font-family-default), "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-  letter-spacing: -.0141em;
+  font: 22px/100% var(--font-font-family-default), "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  letter-spacing: normal;
 }
 
 .messages-sent__play {
@@ -1250,6 +1249,11 @@
   right: 66px;
 }
 
+.demo-stage[data-location="messages"] .messages-voice-draft,
+.demo-stage[data-location="messages"] .messages-send {
+  translate: 0 -2px;
+}
+
 .messages-send[hidden] {
   display: none;
 }
@@ -1455,6 +1459,10 @@
   padding-inline-end: var(--editor-audio-reaction-gap);
 }
 
+[data-message-audio="messages-long"] .editor-audio > .editor-audio__reaction-anchor {
+  padding-block-start: 0;
+}
+
 .editor-audio__reaction-button {
   width: var(--editor-audio-reaction-size);
   height: var(--editor-audio-reaction-size);
@@ -1466,9 +1474,8 @@
 }
 
 .editor-audio__reaction-button .reaction-picker__glyph {
-  grid-template-rows: minmax(0, 1fr);
-  /* Compensate for the vertical offset of the emoji within its line box. */
-  padding-block-end: 3px;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  letter-spacing: normal;
   font-size: 24px;
 }
 
