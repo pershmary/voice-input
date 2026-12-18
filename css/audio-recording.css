@@ -367,5 +367,9 @@
 
 .demo-stage--inline-audio .editor-audio-panel:has(.editor-audio:not([hidden])) {
   height: auto;
-  min-height: 111px;
+  border-bottom: 0;
+}
+
+.demo-stage--inline-audio .editor-audio-panel.editor-audio-panel--consecutive:has(.editor-audio:not([hidden])) {
+  padding-bottom: 4px;
 }

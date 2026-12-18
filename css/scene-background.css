@@ -982,7 +982,7 @@
   bottom: var(--messages-long-composer-bottom);
   left: var(--messages-long-composer-left);
   width: auto;
-  padding-block: 0;
+  padding-block: 3px 0;
   background: linear-gradient(transparent 26px, var(--background-background-color) 26px);
 }
 
@@ -1120,9 +1120,8 @@
   margin-block: 8px;
 }
 
-/* Keep the top inset clickable without reserving a blank line before audio. */
-.demo-stage .messages-composer:has(> .messages-editor:placeholder-shown:not(:focus) + .messages-voice-draft:not([hidden])) {
-  padding-top: 0;
+.messages-editor:placeholder-shown + .messages-voice-draft .editor-audio:first-child {
+  margin-top: 0;
 }
 
 .messages-composer:has(.messages-voice-draft:not([hidden])) > .messages-editor:first-child:placeholder-shown:not(:focus) {
@@ -1176,10 +1175,6 @@
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -.0141em;
   text-align: center;
-}
-
-.demo-stage:has(#editor-audio:not([hidden])) .scene-background__editor-divider-cover {
-  display: none;
 }
 
 .scene-background__task-body::after {
@@ -1297,10 +1292,6 @@
   background: var(--background-background-color);
 }
 
-.demo-stage:has(#editor-audio:not([hidden])) .voice-toolbar {
-  display: none;
-}
-
 .editor-audio {
   --editor-audio-width: 704px;
   --editor-audio-reaction-gap: 6px;
@@ -1358,6 +1349,10 @@
 
 .editor-audio-panel > .editor-audio {
   margin-top: 4px;
+}
+
+.editor-audio-panel--first > .editor-audio {
+  margin-top: 0;
 }
 
 .editor-audio__controls {

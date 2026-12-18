@@ -149,7 +149,8 @@ function bindVoiceRecording(panel, field, { text = rawText, duration = recording
   return { start, stop, close };
 }
 
-const taskRecording = bindVoiceRecording(voiceWindow, dictationTranscript);
+let taskTarget = dictationTranscript;
+const taskRecording = bindVoiceRecording(voiceWindow, () => taskTarget);
 const messagesRecording = bindVoiceRecording(messagesWindow, () => messageTarget);
 const taskReaction = bindVoiceReaction(voiceWindow);
 const messagesReaction = bindVoiceReaction(messagesWindow);
@@ -296,7 +297,26 @@ function mountDemoAudio(host, id, remove) {
   return { widget, host, show, clear, getReaction: reaction.getSelection };
 }
 
-const taskAudio = mountDemoAudio(editorAudioPanel, 'editor-audio', removeUnifiedAudio);
+const taskClips = [];
+const spareTaskClips = [];
+const descriptionAfterAudio = document.getElementById('description-after-audio');
+let taskClipCount = 0;
+
+function createTaskClip() {
+  const number = ++taskClipCount;
+  const host = number === 1 ? editorAudioPanel : editorAudioPanel.cloneNode(false);
+  const after = number === 1 ? descriptionAfterAudio : descriptionAfterAudio.cloneNode(false);
+  if (number > 1) {
+    after.id = 'description-after-audio-' + number;
+    voiceToolbar.before(host, after);
+  }
+  const audio = mountDemoAudio(host, number === 1 ? 'editor-audio' : 'editor-audio-' + number,
+    () => removeUnifiedAudio(clip));
+  const clip = { audio, host, after };
+  audioLayoutResize.observe(host);
+  return clip;
+}
+
 const messagesAudio = new Map(
   Array.from(stage.querySelectorAll('[data-message-audio]'), host => {
     const location = host.dataset.messageAudio;
@@ -321,38 +341,53 @@ function closeUnifiedWindow() {
   voiceWindow.style.removeProperty('top');
 }
 
-function openUnifiedWindow() {
+function openUnifiedWindow(target = dictationTranscript) {
   if (!voiceWindow.hidden) return;
   selectTaskOutput('text');
+  taskTarget = target;
   taskRecording.start();
-  voiceWindow.style.top = `${dictationTranscript.offsetTop + getTextAreaLineBottom(dictationTranscript)}px`;
+  voiceWindow.style.top = `${taskTarget.offsetTop + getTextAreaLineBottom(taskTarget)}px`;
   setUnifiedWindowOpen(true);
   voiceWindow.focus({ preventScroll: true });
 }
 
 function dismissUnifiedWindow() {
   closeUnifiedWindow();
-  dictationTranscript.focus({ preventScroll: true });
+  taskTarget.focus({ preventScroll: true });
 }
 
 function hideUnifiedAudio() {
-  taskAudio.clear();
-  dictationTranscript.hidden = false;
-  joinDescription();
+  while (taskClips.length) removeUnifiedAudio(taskClips.at(-1), false);
+  taskTarget = dictationTranscript;
 }
 
-function removeUnifiedAudio() {
-  hideUnifiedAudio();
-  resizeDescription();
-  unifiedMicrophone.focus({ preventScroll: true });
+function removeUnifiedAudio(clip, focus = true) {
+  const index = taskClips.indexOf(clip);
+  if (index < 0) return;
+  const before = index ? taskClips[index - 1].after : dictationTranscript;
+  const caret = before.value.length;
+  before.value += clip.after.value;
+  before.setSelectionRange(caret, caret);
+  clip.audio.clear();
+  clip.after.value = '';
+  clip.after.hidden = true;
+  taskClips.splice(index, 1);
+  spareTaskClips.push(clip);
+  stage.classList.toggle('demo-stage--inline-audio', taskClips.length > 0);
+  taskTarget = before === dictationTranscript && !before.value && taskClips.length
+    ? taskClips[0].after : before;
+  if (focus) {
+    resizeDescription();
+    taskTarget.focus({ preventScroll: true });
+  }
 }
 
 function finishUnifiedProcessing(text) {
   const restoreFocus = voiceWindow.contains(document.activeElement);
   closeUnifiedWindow();
-  writeInsertion(dictationTranscript, text);
+  writeInsertion(taskTarget, text);
   resizeDescription();
-  if (restoreFocus) dictationTranscript.focus({ preventScroll: true });
+  if (restoreFocus) taskTarget.focus({ preventScroll: true });
 }
 
 function insertUnifiedText() {
@@ -365,11 +400,18 @@ function insertUnifiedText() {
 function insertUnifiedAudio() {
   const emoji = taskReaction.getSelection();
   closeUnifiedWindow();
-  if (dictationTranscript.value) splitDescription();
-  else dictationTranscript.hidden = true;
-  taskAudio.show(emoji);
+  const clip = spareTaskClips.pop() ?? createTaskClip();
+  const index = taskClips.findIndex(item => item.after === taskTarget) + 1;
+  taskClips.splice(index, 0, clip);
+  const caret = taskTarget.selectionStart;
+  clip.after.value = taskTarget.value.slice(caret);
+  taskTarget.value = taskTarget.value.slice(0, caret);
+  clip.after.hidden = false;
+  stage.classList.add('demo-stage--inline-audio');
+  clip.audio.show(emoji);
   resizeDescription();
-  taskAudio.widget.focus({ preventScroll: true });
+  clip.after.setSelectionRange(0, 0);
+  clip.after.focus({ preventScroll: true });
 }
 
 function bindVoiceInsertion(panel, insertText, insertAudio) {
@@ -586,7 +628,7 @@ function applyEditorText(location, focus = false) {
 editorTextSwitch.addEventListener('change', () => {
   applyEditorText(stage.dataset.location, true);
 });
-unifiedMicrophone.addEventListener('click', openUnifiedWindow);
+unifiedMicrophone.addEventListener('click', () => openUnifiedWindow(taskTarget));
 
 frame.panel.querySelectorAll('.df-team__label').forEach((label, index) => {
   const member = team[index];
@@ -598,31 +640,9 @@ frame.panel.querySelectorAll('.df-team__label').forEach((label, index) => {
 
 canvas.prepend(frame.root);
 
-const descriptionAfterAudio = document.getElementById('description-after-audio');
-let inlineAudio;
-
-function splitDescription() {
-  const splitAt = dictationTranscript.selectionStart;
-  const value = dictationTranscript.value;
-  inlineAudio = editorAudioPanel;
-  stage.classList.add('demo-stage--inline-audio');
-  dictationTranscript.value = value.slice(0, splitAt);
-  descriptionAfterAudio.value = value.slice(splitAt);
-  descriptionAfterAudio.hidden = !descriptionAfterAudio.value;
-  resizeDescription();
-}
-
-function joinDescription() {
-  if (!inlineAudio) return;
-  const splitAt = dictationTranscript.value.length;
-  dictationTranscript.value += descriptionAfterAudio.value;
-  dictationTranscript.setSelectionRange(splitAt, splitAt);
-  descriptionAfterAudio.value = '';
-  descriptionAfterAudio.hidden = true;
-  stage.classList.remove('demo-stage--inline-audio');
-  inlineAudio = undefined;
-  resizeDescription();
-}
+stage.addEventListener('focusin', event => {
+  if (event.target.matches('.dictation-transcript')) taskTarget = event.target;
+});
 
 function resizeTextArea(field) {
   field.style.height = '0';
@@ -647,6 +667,10 @@ function resizeLongMessagesComposer() {
 }
 
 function getTextAreaLineBottom(field, clampToField = true) {
+  return textAreaCaretPosition(field, clampToField).bottom;
+}
+
+function textAreaCaretPosition(field, clampToField = true) {
   const { value, selectionStart, selectionEnd, selectionDirection, clientWidth, clientHeight, scrollTop } = field;
   const caret = selectionDirection === 'backward' ? selectionStart : selectionEnd;
   const { font, lineHeight, letterSpacing, paddingTop, paddingLeft, paddingRight, tabSize } = getComputedStyle(field);
@@ -676,24 +700,33 @@ function getTextAreaLineBottom(field, clampToField = true) {
   mirror.remove();
 
   const lineBottom = parseFloat(paddingTop) + (line + 1) * lineHeightPx - scrollTop;
-  return field.clientTop + (clampToField ? Math.min(clientHeight, Math.max(0, lineBottom)) : lineBottom);
+  return {
+    left: field.clientLeft + parseFloat(paddingLeft) + (rect.left - mirrorRect.left) / scale,
+    bottom: field.clientTop + (clampToField ? Math.min(clientHeight, Math.max(0, lineBottom)) : lineBottom)
+  };
 }
 
 function resizeDescription() {
   if (dictationTranscript.hidden || stage.dataset.location !== 'tasks') return;
   let height = resizeTextArea(dictationTranscript);
-  if (inlineAudio) {
-    height = dictationTranscript.value ? height : 0;
-    stage.style.setProperty('--inline-audio-offset', `${height}px`);
-    height += inlineAudio.offsetHeight;
-    stage.style.setProperty('--after-audio-offset', `${height}px`);
-    if (!descriptionAfterAudio.hidden) height += resizeTextArea(descriptionAfterAudio);
+  if (taskClips.length && !dictationTranscript.value) height = 0;
+  for (const [index, {host, after}] of taskClips.entries()) {
+    const last = index === taskClips.length - 1;
+    after.hidden = !last && !after.value && after !== document.activeElement;
+    host.classList.toggle('editor-audio-panel--consecutive', after.hidden);
+    host.classList.toggle('editor-audio-panel--first', height === 0);
+    host.style.setProperty('--inline-audio-offset', height + 'px');
+    height += host.offsetHeight;
+    after.style.setProperty('--after-audio-offset', height + 'px');
+    after.style.borderBottom = last ? '' : '0';
+    if (!after.hidden) height += resizeTextArea(after);
   }
   stage.style.setProperty('--dictation-editor-height', `${height}px`);
 }
 
-dictationTranscript.addEventListener('input', resizeDescription);
-descriptionAfterAudio.addEventListener('input', resizeDescription);
+stage.addEventListener('input', event => {
+  if (event.target.matches('.dictation-transcript')) resizeDescription();
+});
 
 const locationGroup = scenarioCard.querySelector('[aria-labelledby="demo-location-title"]');
 const stagePlaceholder = stage.querySelector('.demo-stage__placeholder');
@@ -1410,9 +1443,9 @@ const inputFieldResize = new ResizeObserver(() => {
 });
 inputFieldResize.observe(inputField);
 const audioLayoutResize = new ResizeObserver(() => {
-  if (inlineAudio) resizeDescription();
+  if (taskClips.length) resizeDescription();
 });
-audioLayoutResize.observe(editorAudioPanel);
+
 new ResizeObserver(resizeLongMessagesComposer).observe(messagesComposer);
 new ResizeObserver(() => {
   if (!messagesHistory.hidden) stage.style.setProperty('--messages-composer-offset', `${messagesHistory.offsetHeight}px`);
@@ -1425,9 +1458,125 @@ function writeInsertion(field, text) {
   const { value, selectionStart, selectionEnd } = field;
   const before = value.slice(0, selectionStart);
   const after = value.slice(selectionEnd);
-  const prefix = text && /\S$/.test(before) ? ' ' : '';
-  const suffix = text && /^\S/.test(after) ? ' ' : '';
+  const replaceSelection = selectionStart !== selectionEnd && field.matches('.dictation-transcript, .messages-editor');
+  const prefix = text && !replaceSelection && /\S$/.test(before) ? ' ' : '';
+  const suffix = text && !replaceSelection && /^\S/.test(after) ? ' ' : '';
   field.value = text ? before + prefix + text + suffix + after : value;
   const caret = selectionStart + prefix.length + text.length;
   field.setSelectionRange(caret, text ? caret : selectionEnd);
 }
+
+// Keep the editor selection intact while the floating microphone is pressed.
+(() => {
+  const toolbar = document.createElement('div');
+  toolbar.className = 'tb tb--style-info editor-toolbar';
+  toolbar.setAttribute('role', 'toolbar');
+  toolbar.setAttribute('aria-label', 'Редактирование текста');
+  toolbar.hidden = true;
+  stage.append(toolbar);
+
+  function button(label, content, active = false) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'tb__btn';
+    item.disabled = !active;
+    item.setAttribute('aria-label', label);
+    item.innerHTML = content;
+    toolbar.append(item);
+    return item;
+  }
+  function icon(label, glyph, active) {
+    return button(label, '<span class="tb__icon" aria-hidden="true">' + glyph + '</span>', active);
+  }
+  function separator() {
+    const line = document.createElement('span');
+    line.className = 'tb__sep';
+    toolbar.append(line);
+  }
+
+  button('Стиль текста', '<span class="tb__caption">Текст</span><span class="tb__arrow"></span>');
+  separator();
+  icon('Свойства текста', '\ue764');
+  separator();
+  const taskItems = [...toolbar.children];
+  icon('Жирный', '\ue6c3');
+  icon('Курсив', '\ue6c6');
+  icon('Подчёркнутый', '\ue6ce');
+  icon('Зачёркнутый', '\ue6cb');
+  separator();
+  button('Цвет текста', '<img src="assets/voice-toolbar/text-color.svg" alt="">');
+  button('Цвет выделения', '<img src="assets/voice-toolbar/highlight.svg" alt="">');
+  separator();
+  icon('Ссылка', '\ue6a7');
+  const mic = icon('Голосовой ввод', '\ue9b1', true);
+  icon('Ещё', '\ueab4');
+
+  let target;
+  let lineBeforePress;
+  function focusedLine(field) {
+    if (field !== document.activeElement || !field.matches('.dictation-transcript, .messages-editor') ||
+        field.selectionStart !== field.selectionEnd) return null;
+    const caret = field.selectionStart;
+    return caret ? field.value.lastIndexOf('\n', caret - 1) + 1 : 0;
+  }
+  let dragging = false;
+  const hide = () => { toolbar.hidden = true; };
+  function show(field, sameLineClick) {
+    if (!field.matches('.dictation-transcript, .messages-editor') ||
+        field !== document.activeElement || !voiceWindow.hidden || !messagesWindow.hidden ||
+        (field.selectionStart === field.selectionEnd && !sameLineClick)) {
+      hide();
+      return;
+    }
+    target = field;
+    const task = field.matches('.dictation-transcript');
+    for (const item of taskItems) item.hidden = !task;
+    toolbar.hidden = false;
+    const scene = stage.getBoundingClientRect();
+    const box = field.getBoundingClientRect();
+    const caret = textAreaCaretPosition(field);
+    const x = (box.left - scene.left) * stage.offsetWidth / scene.width + caret.left;
+    const bottom = (box.top - scene.top) * stage.offsetHeight / scene.height + caret.bottom;
+    const y = bottom - parseFloat(getComputedStyle(field).lineHeight) - toolbar.offsetHeight - 8;
+    toolbar.style.left = Math.max(8, Math.min(x - toolbar.offsetWidth / 2, stage.offsetWidth - toolbar.offsetWidth - 8)) + 'px';
+    toolbar.style.top = (y >= 8 ? y : bottom + 8) + 'px';
+  }
+
+  toolbar.addEventListener('mousedown', event => event.preventDefault());
+  mic.addEventListener('click', () => {
+    hide();
+    if (target.matches('.messages-editor')) {
+      messageTarget = target;
+      messagesMicrophone.click();
+    } else openUnifiedWindow(target);
+  });
+  document.addEventListener('pointerdown', event => {
+    if (toolbar.contains(event.target)) return;
+    lineBeforePress = toolbar.hidden ? focusedLine(event.target) : null;
+    dragging = true;
+    hide();
+  }, true);
+  document.addEventListener('pointerup', () => {
+    if (dragging) show(document.activeElement, false);
+    dragging = false;
+  });
+  document.addEventListener('pointercancel', () => { dragging = false; });
+  stage.addEventListener('click', event => {
+    const field = event.target;
+    if (!field.matches('.dictation-transcript, .messages-editor')) return;
+    show(field, lineBeforePress != null && lineBeforePress === focusedLine(field));
+    lineBeforePress = null;
+  });
+  stage.addEventListener('select', event => {
+    if (!dragging && event.target.selectionStart !== event.target.selectionEnd) show(event.target, false);
+  });
+  stage.addEventListener('input', hide);
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Tab' && !toolbar.contains(event.target)) hide();
+    if (event.key === 'Escape') hide();
+  });
+  document.addEventListener('focusin', event => {
+    if (event.target !== target && !toolbar.contains(event.target)) hide();
+  });
+  stage.addEventListener('scroll', hide, true);
+})();

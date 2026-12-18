@@ -50,8 +50,8 @@
     before.setStart(blockFor(range.startContainer), 0);
     const endBlock = blockFor(range.endContainer);
     after.setEnd(endBlock, endBlock.childNodes.length);
-    const prefix = /\S$/.test(before.toString()) ? ' ' : '';
-    const suffix = /^\S/.test(after.toString()) ? ' ' : '';
+    const prefix = range.collapsed && /\S$/.test(before.toString()) ? ' ' : '';
+    const suffix = range.collapsed && /^\S/.test(after.toString()) ? ' ' : '';
     DocumentHistory.change(() => document.execCommand('insertText', false, prefix + text + suffix));
     const selection = window.getSelection();
     if (suffix && selection.isCollapsed && selection.anchorOffset > 0) {

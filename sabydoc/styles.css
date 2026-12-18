@@ -1,3 +1,4 @@
+@import url("../vendor/ui-kit/components/toolbar/toolbar.css") layer(ui-kit);
 /* Integration layer: geometry belongs to table-widget, colors and type to ui-kit. */
 :root {
   --page-bg: var(--background-background-color);
@@ -50,13 +51,18 @@ img[src="assets/menu-ai.svg"] {
 
 /* Плавающий тулбар документа — Figma 2243:184539. */
 .doc-toolbar {
+  border: 0;
+  background: var(--background-info_background-color);
+  box-shadow: 0 0 0 1px var(--tb-bd), 0 0 var(--blur-shadow-blur_c) var(--color-shadow-color_c);
   position: fixed;
   z-index: 20;
   max-width: calc(100vw - 16px);
   box-sizing: border-box;
   overflow-x: auto;
 }
-.doc-toolbar .tb-btn { flex: none; }
+.doc-toolbar .tb-btn:first-child { padding-right: var(--offset-offset_3xs); }
+.doc-toolbar .tb-btn:first-child .tb-btn-inner { gap: var(--offset-offset_3xs); }
+.doc-toolbar .tb-arrow { padding-left: 1px; }
 .doc-toolbar .tb-sep { background: var(--extra-separator_color, rgba(0, 0, 0, .04)); }
 /* Expose the full weight range of the variable Inter files from ui-kit. */
 @font-face {

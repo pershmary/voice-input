@@ -6,13 +6,13 @@
   const title = document.querySelector('.doc-title');
   const appBar = document.querySelector('.app-toolbar');
   let savedRange = null, backward = false, dragging = false, frame = 0;
-  let dismissed = false;
+  let dismissed = false, sameLineClick = false, recording = false;
   const documentIcon = label => document.querySelector('.app-toolbar [aria-label="' + label + '"] svg').outerHTML;
 
   function selectionRange() {
     if (title.contains(document.activeElement)) return null;
     const sel = window.getSelection();
-    if (!sel.rangeCount || sel.isCollapsed) return null;
+    if (!sel.rangeCount || (sel.isCollapsed && !sameLineClick)) return null;
     const range = sel.getRangeAt(0);
     if (!editor.contains(range.startContainer) || !editor.contains(range.endContainer)) return null;
     // Редактирование ячеек и их тулбары остаются внутри компонента таблицы.
@@ -77,11 +77,13 @@
     { sep: true },
     { id: 'link', icon: '\uE6A7', title: 'Ссылка', passive: true },
     { id: 'voice', svg: documentIcon('Голосовой ввод'), title: 'Голосовой ввод', passive: true },
-    { id: 'assistant', svg: '<img src="assets/menu-ai.svg" width="24" height="24" alt="">', title: 'SabyAI', passive: true },
     { id: 'more', icon: '\uEAB4', title: 'Ещё', onClick: button => menu.toggle(button) }
   ] });
-  toolbar.el.classList.add('doc-toolbar');
-  toolbar.el.querySelectorAll('button').forEach(button => { button.tabIndex = 0; });
+  toolbar.el.classList.add('doc-toolbar', 'tb--style-info');
+  toolbar.el.querySelectorAll('button').forEach(button => {
+    button.classList.add('tb__btn');
+    button.tabIndex = 0;
+  });
 
   const markerSwatch = toolbar.button('background').querySelector('svg rect');
   const colorSwatch = markerSwatch.cloneNode();
@@ -94,24 +96,30 @@
     const range = selectionRange();
     const inControls = toolbar.el.contains(document.activeElement);
     if (menu.isOpen()) return;
-    if (dragging || dismissed || (!range && !inControls)) {
+    if (recording || dragging || dismissed || (!range && !inControls)) {
       toolbar.hide();
       return;
     }
     if (range) {
       savedRange = range;
       const sel = window.getSelection();
-      backward = sel.anchorNode === range.endContainer && sel.anchorOffset === range.endOffset;
+      backward = !range.collapsed && sel.anchorNode === range.endContainer && sel.anchorOffset === range.endOffset;
     }
     if (!savedRange || !savedRange.startContainer.isConnected || !savedRange.endContainer.isConnected) { toolbar.hide(); return; }
     const { styles, colors } = selectedTextStyles(savedRange);
+    const line = savedRange.collapsed && editor.caretLine(savedRange);
+    if (line) {
+      styles.add(line.block.matches('h1,h2,h3,h4,h5,h6') ? line.block.localName : 'p');
+      const node = savedRange.startContainer;
+      colors.add(getComputedStyle(node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement).color);
+    }
     if (!styles.size) { toolbar.hide(); return; }
     const labels = { p: 'Основной текст', h1: 'Заголовок 1', h2: 'Заголовок 2', h3: 'Заголовок 3', h4: 'Заголовок 4', h5: 'Заголовок 5', h6: 'Заголовок 6' };
     toolbar.button('style').querySelector('.tb-text').textContent = styles.size > 1 ? 'Не выбрано' : labels[[...styles][0]];
     const mixedColors = colors.size > 1;
     colorSwatch.setAttribute('fill', mixedColors ? 'white' : [...colors][0]);
     colorSwatch.setAttribute('stroke', mixedColors ? markerSwatch.getAttribute('stroke') : 'none');
-    const rects = [...savedRange.getClientRects()].filter(rect => rect.width && rect.height);
+    const rects = line ? [line.rect] : [...savedRange.getClientRects()].filter(rect => rect.width && rect.height);
     const edge = backward ? rects.at(-1) : rects[0];
     const ceiling = Math.max(8, appBar.getBoundingClientRect().bottom + 8);
     if (!edge) { toolbar.hide(); return; }
@@ -120,7 +128,7 @@
     const x = backward ? edge.right : edge.left;
     const viewportBottom = window.innerHeight - h - 8;
     let y = Math.min(edge.top - h - 8, viewportBottom);
-    if (backward) {
+    if (backward || y < ceiling) {
       const selectionBottom = Math.max(...rects.map(rect => rect.bottom));
       const belowViewport = rects.every(rect => rect.top >= window.innerHeight);
       y = belowViewport ? viewportBottom : selectionBottom + 8;
@@ -135,7 +143,40 @@
     if (!range || !savedRange || range.compareBoundaryPoints(Range.START_TO_START, savedRange) !== 0 || range.compareBoundaryPoints(Range.END_TO_END, savedRange) !== 0) dismissed = false;
     schedule();
   });
-  editor.addEventListener('pointerdown', e => { if (e.button === 0) { dragging = true; dismissed = false; schedule(); } });
+  let lineBeforePress;
+  function focusedLine() {
+    const selection = window.getSelection();
+    return document.activeElement === editor && selection.rangeCount
+      ? editor.caretLine(selection.getRangeAt(0)) : null;
+  }
+  function resetLine() {
+    lineBeforePress = null;
+    sameLineClick = false;
+    schedule();
+  }
+  editor.addEventListener('click', () => {
+    const line = focusedLine();
+    sameLineClick = Boolean(line && lineBeforePress?.block === line.block && lineBeforePress.index === line.index);
+    lineBeforePress = null;
+    schedule();
+  });
+  editor.addEventListener('voice-recording', event => {
+    recording = Boolean(event.detail);
+    if (recording) {
+      dismissed = true;
+      toolbar.hide();
+    }
+  });
+  editor.addEventListener('keydown', resetLine);
+  editor.addEventListener('blur', resetLine);
+  editor.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    lineBeforePress = toolbar.el.hidden ? focusedLine() : null;
+    sameLineClick = false;
+    dragging = true;
+    dismissed = false;
+    schedule();
+  });
   document.addEventListener('pointerup', () => { dragging = false; schedule(); });
   document.addEventListener('pointercancel', () => { dragging = false; schedule(); });
   document.addEventListener('pointerdown', e => {
@@ -152,7 +193,7 @@
       schedule();
     }
   });
-  editor.addEventListener('input', schedule);
+  editor.addEventListener('input', resetLine);
   window.addEventListener('scroll', schedule, true);
   window.addEventListener('resize', schedule);
 })();

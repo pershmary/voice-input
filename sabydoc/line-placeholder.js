@@ -15,13 +15,7 @@
     return fragment.textContent.replaceAll('\u200b', '').split('\n');
   }
 
-  function update() {
-    const selection = window.getSelection();
-    placeholder.hidden = true;
-    if (!recordingRange &&
-        (document.activeElement !== editor || !selection.isCollapsed || !editor.contains(selection.anchorNode))) return;
-
-    const caret = recordingRange || selection.getRangeAt(0);
+  function caretLine(caret) {
     if (!caret.collapsed || !editor.contains(caret.startContainer)) return;
     const anchor = caret.startContainer;
     const element = anchor.nodeType === Node.ELEMENT_NODE ? anchor : anchor.parentElement;
@@ -36,9 +30,25 @@
     const after = document.createRange();
     after.selectNodeContents(block);
     after.setStart(anchor, caret.startOffset);
-    if (preceding.at(-1).trim() || lines(after.cloneContents())[0].trim()) return;
+    return {
+      block,
+      empty: !preceding.at(-1).trim() && !lines(after.cloneContents())[0].trim(),
+      index: preceding.length - 1,
+      rect: caret.getClientRects()[0] || block.getBoundingClientRect()
+    };
+  }
+  editor.caretLine = caretLine;
 
-    const rect = caret.getClientRects()[0] || block.getBoundingClientRect();
+  function update() {
+    const selection = window.getSelection();
+    placeholder.hidden = true;
+    if (!recordingRange &&
+        (document.activeElement !== editor || !selection.isCollapsed || !editor.contains(selection.anchorNode))) return;
+
+    const caret = recordingRange || selection.getRangeAt(0);
+    const line = caretLine(caret);
+    if (!line?.empty) return;
+    const { rect } = line;
     const editorRect = editor.getBoundingClientRect();
     const pageRect = page.getBoundingClientRect();
     placeholder.style.top = `${rect.top + (rect.height - 24) / 2 - pageRect.top}px`;
