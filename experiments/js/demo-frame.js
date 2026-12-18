@@ -403,7 +403,7 @@ const team = [
       }
     ]
   },
-  { label: 'Разработка', name: 'Киямов Тимур', icon: 'development' }
+  { label: 'Разработка', name: 'Струнина Яна', icon: 'development' }
 ];
 
 const originalWindowScenarios = [

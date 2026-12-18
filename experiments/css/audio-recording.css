@@ -21,7 +21,7 @@
   position: relative;
   box-sizing: border-box;
   width: 412px;
-  padding: 6px 6px 12px 8px;
+  padding: 8px 12px 12px 8px;
   border-radius: 20px;
   box-shadow: 0 0 var(--blur-shadow-blur_d) var(--color-shadow-color_d);
   background: var(--background-background-color);
@@ -80,7 +80,21 @@
 
 .audio-recording:is([data-state="starting"], [data-state="recording"]) time {
   flex-basis: auto;
+  margin-inline: 0 12px;
   white-space: nowrap;
+}
+
+.audio-recording:is([data-state="starting"], [data-state="recording"]) .editor-audio__volume {
+  display: none;
+}
+
+.audio-recording:is([data-state="ready"], [data-state="unavailable"], [data-state="processing"]) .audio-recording__waveform {
+  order: -1;
+  margin-left: 12px;
+}
+
+.audio-recording [data-audio-action="play"] {
+  order: -2;
 }
 
 .audio-recording__cancel {
@@ -228,11 +242,12 @@
 }
 
 .audio-recording__transcript.is-collapsed {
-  max-height: 32px;
-  mask-image: linear-gradient(#000 17px, transparent);
+  max-height: 20px;
+  mask-image: linear-gradient(#000 4px, #0001);
 }
 
 .audio-recording__more {
+  margin: 4px 0 0 2px;
   display: block;
   background: transparent;
 }

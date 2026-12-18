@@ -370,7 +370,7 @@ function mountAudioRecording(root, onPermissionUnavailable) {
     releaseMicrophone(current);
     actions.speed.textContent = '1x';
     actions.speed.setAttribute('aria-label', 'Скорость воспроизведения: 1×');
-    setState('processing', 'Идет распознавание');
+    setState('processing', 'Идет обработка');
     trigger.focus({ preventScroll: true });
     updateTime(current.elapsed);
     drawWaveform(current.peaks, false);

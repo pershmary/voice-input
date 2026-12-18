@@ -360,7 +360,7 @@ function mountAudioRecording(root, onPermissionUnavailable) {
     releaseMicrophone(current);
     actions.speed.textContent = '1x';
     actions.speed.setAttribute('aria-label', 'Скорость воспроизведения: 1×');
-    setState('processing', 'Идет распознавание');
+    setState('processing', 'Идет обработка');
     trigger.focus({ preventScroll: true });
     updateTime(current.elapsed);
     drawWaveform(current.peaks, false);
@@ -383,7 +383,7 @@ function mountAudioRecording(root, onPermissionUnavailable) {
       transcript.textContent = text;
       transcript.hidden = false;
       setState('ready');
-      if (transcript.scrollHeight > 32) {
+      if (transcript.scrollHeight > 20) {
         transcript.classList.add('is-collapsed');
         actions.more.hidden = false;
       }

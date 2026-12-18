@@ -1,0 +1,4 @@
+:focus,
+.tumbler__item:has(> .tumbler__input:focus-visible) {
+  outline: none;
+}

@@ -13,13 +13,13 @@
   <link rel="stylesheet" href="vendor/ui-kit/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/demo-frame.css?v=voice-processing-header">
-  <link rel="stylesheet" href="css/scene-background.css?v=unified-audio-without-toolbar">
+  <link rel="stylesheet" href="css/scene-background.css?v=voice-layout-5029">
   <link rel="stylesheet" href="css/voice-toolbar.css?v=recording-placeholder">
-  <link rel="stylesheet" href="css/audio-recording.css?v=figma-hints">
+  <link rel="stylesheet" href="css/audio-recording.css?v=voice-layout-5029">
   <script defer src="vendor/ui-kit/components/demo-frame/demo-frame.js"></script>
-  <script defer src="js/audio-recording.js?v=audio-selection-without-transcript"></script>
+  <script defer src="js/audio-recording.js?v=voice-layout-5029"></script>
   <script defer src="../js/recording-placeholder.js"></script>
-  <script defer src="js/demo-frame.js?v=transcript-speed"></script>
+  <script defer src="js/demo-frame.js?v=voice-layout-5029"></script>
 </head>
 <body>
   <template id="demo-panel-options-template">
@@ -240,6 +240,7 @@
               </button>
               <button type="button" class="editor-audio__speed" data-audio-action="speed" aria-label="Скорость воспроизведения: 1×" hidden>1x</button>
               <button type="button" class="editor-audio__play" data-audio-action="play" aria-label="Воспроизвести аудио" hidden><span aria-hidden="true">&#xEC80;</span></button>
+              <span class="editor-audio__volume" aria-hidden="true"></span>
             </div>
             <p class="audio-recording__transcript" id="audio-recording-transcript" hidden></p>
             <button type="button" class="audio-recording__more" data-audio-action="more" aria-label="Развернуть расшифровку" aria-controls="audio-recording-transcript" aria-expanded="false" hidden>
@@ -258,10 +259,11 @@
       <div class="editor-audio-panel">
         <button type="button" class="editor-audio" id="editor-audio" aria-label="Аудио, 12 секунд" aria-keyshortcuts="Backspace Delete" hidden>
           <span class="editor-audio__controls" aria-hidden="true">
-            <time datetime="PT12S">0:12</time>
-            <span class="voice-window__waveform"></span>
-            <span class="editor-audio__speed">1x</span>
             <span class="editor-audio__play">&#xEC80;</span>
+            <span class="voice-window__waveform"></span>
+            <time datetime="PT12S">0:12</time>
+            <span class="editor-audio__speed">1x</span>
+            <span class="editor-audio__volume" aria-hidden="true"></span>
           </span>
           <span class="editor-audio__transcript" aria-hidden="true"></span>
           <span class="editor-audio__more" aria-hidden="true"><span></span><span></span><span></span></span>

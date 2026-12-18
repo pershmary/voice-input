@@ -12,19 +12,21 @@
   <link rel="stylesheet" href="vendor/ui-kit/components/button/button.css">
   <link rel="stylesheet" href="vendor/ui-kit/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/demo-frame.css?v=voice-confirm-alignment">
-  <link rel="stylesheet" href="css/scene-background.css?v=audio-widget-menu">
+  <link rel="stylesheet" href="css/focus.css">
+  <link rel="stylesheet" href="css/demo-frame.css?v=play-transition">
+  <link rel="stylesheet" href="css/scene-background.css?v=recording-above-reactions">
   <link rel="stylesheet" href="css/voice-toolbar.css?v=task-voice-text-alignment">
-  <link rel="stylesheet" href="css/audio-recording.css?v=audio-widget-menu">
+  <link rel="stylesheet" href="css/audio-recording.css?v=inline-message-audio">
   <link rel="stylesheet" href="css/double-button.css">
   <link rel="stylesheet" href="css/reaction-picker.css?v=session-reactions">
   <link rel="stylesheet" href="css/emoji-panel.css">
   <script defer src="vendor/ui-kit/components/demo-frame/demo-frame.js"></script>
-  <script defer src="js/audio-recording.js?v=task-audio-menu"></script>
+  <script defer src="js/audio-recording.js?v=voice-layout-5029"></script>
   <script defer src="js/recording-placeholder.js"></script>
   <script defer src="js/emoji-panel.js?v=audio-widget-menu"></script>
   <script defer src="js/reaction-picker.js?v=audio-widget-menu"></script>
-  <script defer src="js/demo-frame.js?v=task-audio-menu"></script>
+  <script defer src="js/demo-frame.js?v=hide-recording-controls"></script>
+  <script defer src="js/mobile-recording.js"></script>
 </head>
 <body>
   <template id="demo-panel-options-template">
@@ -98,21 +100,17 @@
         </label>
       </div>
     </div>
-    <div class="demo-scenario-group" id="demo-input-field-options" role="group" hidden>
-      <div class="df-options">
-        <label class="demo-panel-option demo-panel-switch">
-          <input type="checkbox" role="switch" id="demo-input-field-microphone">
-          <span class="demo-panel-switch__track" aria-hidden="true"></span>
-          <span class="df-radio__text">Микрофон в заполненном поле</span>
-        </label>
-      </div>
-    </div>
     <div class="demo-scenario-group demo-window-variants">
       <div class="df-group" id="demo-unified-variant-title">Варианты окна</div>
       <div class="df-options" id="demo-unified-variant-options" role="radiogroup"
            aria-labelledby="demo-unified-variant-title" hidden>
         <label class="demo-panel-option">
-          <input type="radio" name="demo-unified-variant" value="double-button" checked>
+          <input type="radio" name="demo-unified-variant" value="primary-secondary" checked>
+          <span class="df-radio__box" aria-hidden="true"></span>
+          <span class="df-radio__text">Главная и второстепенная кнопки</span>
+        </label>
+        <label class="demo-panel-option">
+          <input type="radio" name="demo-unified-variant" value="double-button">
           <span class="df-radio__box" aria-hidden="true"></span>
           <span class="df-radio__text">С двойной кнопкой</span>
         </label>
@@ -135,6 +133,34 @@
     </div>
   </template>
   <div class="demo-canvas" id="demo-canvas">
+    <main class="mobile-scene" aria-label="Мобильное приложение">
+      <div class="mobile-chat" data-state="idle">
+        <img src="assets/scene/mobile-chat.png" alt="Чат с Мингазовой Алиной и пустое поле сообщения" draggable="false">
+        <img class="mobile-record" src="assets/scene/mobile-record.png" alt="Запись сообщения" draggable="false">
+        <img class="mobile-locked" src="assets/scene/mobile-locked.png" alt="Запись зафиксирована" draggable="false">
+        <img class="mobile-draft" src="assets/scene/mobile-draft.png" alt="Черновик голосового сообщения" draggable="false">
+        <button type="button" class="mobile-start" aria-label="Записать голосовое сообщение"></button>
+        <button type="button" class="mobile-record mobile-control" aria-label="Зафиксировать запись"></button>
+        <button type="button" class="mobile-locked mobile-control" aria-label="Стоп"></button>
+        <button type="button" class="mobile-cancel" aria-label="Отменить запись"></button>
+        <div class="mobile-record mobile-drag"></div>
+        <div class="mobile-draft mobile-preview" aria-hidden="true">
+          <div class="mobile-track"><span class="mobile-wave"></span></div>
+          <div class="mobile-emoji"></div>
+        </div>
+        <button type="button" class="mobile-draft mobile-discard" aria-label="Удалить черновик"></button>
+        <button type="button" class="mobile-locked mobile-send" aria-label="Отправить голосовое сообщение"></button>
+        <button type="button" class="mobile-draft mobile-send" aria-label="Отправить черновик"></button>
+        <img class="mobile-sent" src="assets/scene/mobile-sent.png" alt="Голосовое сообщение отправлено в 12:51. Нужно отрисовать объединенный механизм голосового ввода и отп…" draggable="false">
+        <div class="mobile-sent mobile-track mobile-player" aria-hidden="true">
+          <span class="mobile-wave"></span>
+          <span class="mobile-sent-time"></span>
+          <span class="mobile-speed">1x</span>
+        </div>
+        <button type="button" class="keyboard-shortcut-tip mobile-restart">Начать заново</button>
+        <span class="mobile-duration" role="timer"></span>
+      </div>
+    </main>
     <main class="demo-stage" id="demo-stage" aria-label="Сцена демо">
       <div class="demo-stage__placeholder" role="status"></div>
       <iframe class="demo-stage__sabydoc" title="Редактор Sabydoc" data-src="sabydoc/index.html" hidden></iframe>
@@ -224,9 +250,6 @@
       <div class="scene-search scene-search--standard" role="search" aria-label="Обычный поиск">
         <input class="scene-search__field" type="text" aria-label="Поиск" aria-keyshortcuts="Control+Shift+C" placeholder="Найти" autocomplete="off">
         <div class="scene-search-standard-actions">
-          <button type="button" class="scene-search__microphone scene-search-standard-microphone" aria-label="Голосовой ввод" aria-controls="search-standard-voice-window" aria-expanded="false">
-            <span aria-hidden="true">&#xE9B1;</span>
-          </button>
           <button type="button" class="scene-search-standard-clear" aria-label="Очистить поиск">
             <span aria-hidden="true">&#xE66C;</span>
           </button>
@@ -242,9 +265,6 @@
           <input class="scene-search-directory-field" type="text" role="combobox" aria-label="Поиск торгов" aria-expanded="false" aria-controls="scene-search-directory-suggestions" aria-keyshortcuts="Control+Shift+C" placeholder="Введите слово для поиска или номер торга" autocomplete="off">
           <button type="button" class="btn btn--link btn--style-label btn--size-m btn--icon scene-search__clear scene-search-directory-clear" aria-label="Очистить поиск">
             <span class="btn__icon" aria-hidden="true">&#xE66C;</span>
-          </button>
-          <button type="button" class="btn btn--link btn--style-label btn--size-m btn--icon scene-search__microphone scene-search-directory-microphone" aria-label="Голосовой ввод" aria-controls="search-directory-voice-window" aria-expanded="false">
-            <span class="btn__icon" aria-hidden="true">&#xE9B1;</span>
           </button>
           <button type="button" class="scene-search__icon scene-search__close" aria-label="Закрыть автодополнение" hidden>
             <img src="assets/scene/search-close.svg" width="28" height="28" alt="">
@@ -273,9 +293,6 @@
             </div>
             <input class="scene-search__field" type="text" role="combobox" aria-label="Поиск" aria-expanded="false" aria-controls="scene-search-suggestions" aria-keyshortcuts="Control+Shift+C" placeholder="Найти" autocomplete="off">
             <div class="scene-search__field-actions">
-              <button type="button" class="btn btn--link btn--style-label btn--size-m btn--icon scene-search__microphone" aria-label="Голосовой ввод" aria-controls="search-voice-window" aria-expanded="false">
-                <span class="btn__icon" aria-hidden="true">&#xE9B1;</span>
-              </button>
               <button type="button" class="btn btn--link btn--style-label btn--size-m btn--icon scene-search__clear" aria-label="Очистить поиск">
                 <span class="btn__icon" aria-hidden="true">&#xE66C;</span>
               </button>
@@ -348,15 +365,15 @@
             </button>
           </div>
           <span class="editor-audio__controls">
-            <span class="editor-audio__volume"><img src="assets/scene/editor-audio-volume.svg" alt=""></span>
-            <time datetime="PT12S" aria-hidden="true">0:12</time>
-            <span class="voice-window__waveform" aria-hidden="true"></span>
-            <span class="editor-audio__speed" aria-hidden="true">1x</span>
             <span class="editor-audio__play" aria-hidden="true">&#xEC80;</span>
+            <span class="voice-window__waveform" aria-hidden="true"></span>
+            <time datetime="PT12S" aria-hidden="true">0:12</time>
+            <span class="editor-audio__speed" aria-hidden="true">1x</span>
+            <span class="editor-audio__volume" aria-hidden="true"></span>
           </span>
           <div class="editor-audio__transcript" aria-live="polite"></div>
           <div class="editor-audio__processing" role="status">
-            <span>Идет распознавание, это может занять некоторое время</span>
+            <span>Идет обработка, это может занять некоторое время</span>
           </div>
           <button type="button" class="editor-audio__more" aria-expanded="false" aria-label="Развернуть расшифровку">
             <img src="assets/scene/editor-audio-more.svg" alt="">
@@ -420,11 +437,6 @@
       </div>
       <section class="voice-window voice-window--variants voice-window--tasks" aria-label="Окно голосового ввода" hidden>
         <div class="voice-window__toolbar">
-          <label class="voice-window__audio voice-window__preview">
-            <input class="voice-window__preview-input" type="radio" name="voice-preview" value="audio" aria-label="Осциллограмма">
-            <time class="voice-window__timer" datetime="PT12S">0:12</time>
-            <span class="voice-window__waveform" aria-hidden="true"></span>
-          </label>
           <div class="voice-window__playback">
             <button type="button" class="btn btn--link btn--style-info btn--icon" data-unified-pause aria-label="Пауза">
               <span class="btn__icon" aria-hidden="true">&#xE639;</span>
@@ -440,6 +452,20 @@
                 </span>
               </button>
             </div>
+          </div>
+          <label class="voice-window__audio voice-window__preview">
+            <input class="voice-window__preview-input" type="radio" name="voice-preview" value="audio" aria-label="Осциллограмма">
+            <span class="voice-window__waveform" aria-hidden="true"></span>
+            <time class="voice-window__timer" datetime="PT12S">0:12</time>
+          </label>
+          <div class="voice-window__insert-options" data-unified-variant="primary-secondary">
+            <button type="button" class="btn btn--same-outlined btn--style-info btn--size-m" data-insert-voice="audio" aria-label="Вставить голосовую запись">
+              <span class="btn__caption">Голос</span>
+            </button>
+            <button type="button" class="btn btn--same-outlined btn--style-success btn--size-m voice-window__text-result" data-insert-voice="text" aria-label="Вставить текст">
+              <span class="btn__caption">Текст</span>
+              <span class="btn__icon" aria-hidden="true">&#xE75E;</span>
+            </button>
           </div>
           <div class="voice-window__insert-options" data-unified-variant="5" hidden>
             <button type="button" class="btn btn--outlined btn--style-info btn--size-m" data-insert-voice="audio" aria-label="Вставить голосовую запись"><span class="btn__caption">Голос</span></button>
@@ -460,7 +486,7 @@
               <button type="button" class="btn btn--filled btn--style-info btn--size-l btn--icon voice-window__tumbler-confirm" aria-label="Вставить текст"><span class="btn__icon" aria-hidden="true">&#xE740;</span></button>
             </div>
           </div>
-          <div class="voice-window__insert-options" data-unified-variant="double-button">
+          <div class="voice-window__insert-options" data-unified-variant="double-button" hidden>
             <div class="double-button" role="group" aria-label="Формат вставки">
               <button type="button" class="double-button__secondary" data-insert-voice="audio" aria-label="Вставить голосовую запись">Голос</button>
               <button type="button" class="double-button__primary btn btn--filled btn--style-default btn--size-m" data-insert-voice="text" aria-label="Вставить текст">
@@ -482,37 +508,37 @@
       <div class="messages-sent-composer-background" aria-hidden="true"></div>
       <div class="messages-composer" hidden>
         <textarea class="messages-editor" rows="2" aria-label="Сообщение" placeholder="Сообщение..."></textarea>
+        <section class="messages-voice-draft" aria-label="Голосовое сообщение" hidden>
+          <div class="messages-voice-draft__widget" data-message-audio="messages" hidden></div>
+          <div class="messages-voice-draft__widget" data-message-audio="messages-long" hidden></div>
+        </section>
+        <template id="message-after-audio">
+          <textarea class="messages-editor messages-editor--after" rows="1" placeholder=" " aria-label="Сообщение после аудио"></textarea>
+        </template>
         <button type="button" class="keyboard-shortcut-tip messages-restart-tip" hidden>Начать заново</button>
       </div>
       <button type="button" class="messages-microphone" aria-label="Открыть окно голосового ввода" aria-controls="messages-voice-window" aria-expanded="false" hidden></button>
-      <section class="messages-voice-draft" aria-label="Голосовое сообщение" hidden>
-        <div class="messages-voice-draft__widget" data-message-audio="messages" hidden></div>
-        <div class="messages-voice-draft__widget" data-message-audio="messages-long" hidden></div>
-      </section>
       <button type="button" class="btn btn--filled btn--style-primary btn--size-l btn--icon messages-send" aria-label="Отправить сообщение" disabled hidden>
         <span class="btn__icon" aria-hidden="true">&#xEB60;</span>
       </button>
-      <template id="messages-voice-draft-clear">
-        <button type="button" class="btn btn--link btn--style-label btn--size-m btn--icon messages-voice-draft__clear" aria-label="Удалить запись">
-          <span class="btn__icon" aria-hidden="true">&#xE66C;</span>
-        </button>
-      </template>
       <template id="messages-sent-voice">
-        <article class="messages-sent" aria-label="Голосовое сообщение" data-processing>
-          <div class="messages-sent__audio">
+        <article class="messages-sent" aria-label="Голосовое сообщение">
+          <div class="editor-audio messages-sent__audio">
             <span class="messages-sent__emoji" hidden></span>
-            <button type="button" class="btn btn--filled btn--style-info btn--size-m btn--icon messages-sent__play" aria-label="Воспроизвести" disabled>
-              <span class="btn__icon" aria-hidden="true">&#xEC80;</span>
+            <div class="editor-audio__controls">
+              <button type="button" class="editor-audio__play messages-sent__play" aria-label="Воспроизвести" disabled>
+                <span aria-hidden="true">&#xEC80;</span>
+              </button>
+              <span class="voice-window__waveform" aria-hidden="true"></span>
+              <time class="messages-sent__duration" datetime="PT12S">0:12</time>
+              <span class="editor-audio__speed">1x</span>
+              <span class="editor-audio__volume" aria-hidden="true"></span>
+            </div>
+            <div class="editor-audio__transcript"></div>
+            <button type="button" class="editor-audio__more" aria-expanded="false" aria-label="Развернуть расшифровку">
+              <img src="assets/scene/editor-audio-more.svg" alt="">
             </button>
-            <span class="messages-sent__waveform" aria-hidden="true">
-              <span></span><span></span><span></span><span></span>
-              <span></span><span></span><span></span><span></span>
-            </span>
-            <time class="messages-sent__duration" datetime="PT12S">0:12</time>
-            <span class="messages-sent__speed">1x</span>
           </div>
-          <div class="messages-sent__transcript" role="status">Идет распознавание, это может занять некоторое время</div>
-          <img class="messages-sent__more" src="assets/scene/messages-sent-more.svg" alt="" hidden>
           <time class="messages-sent__time"></time>
         </article>
       </template>
@@ -524,10 +550,6 @@
       </template>
       <section class="voice-window voice-window--variants voice-window--messages" id="messages-voice-window" aria-label="Окно голосового ввода в сообщениях" hidden>
         <div class="voice-window__toolbar">
-          <div class="voice-window__audio">
-            <time class="voice-window__timer" datetime="PT12S">0:12</time>
-            <span class="voice-window__waveform" aria-hidden="true"></span>
-          </div>
           <div class="voice-window__playback">
             <button type="button" class="btn btn--link btn--style-info btn--icon" data-unified-pause aria-label="Пауза">
               <span class="btn__icon" aria-hidden="true">&#xE639;</span>
@@ -543,10 +565,14 @@
                 </span>
               </button>
             </div>
-            <button type="button" class="btn btn--filled btn--style-success btn--size-l btn--icon voice-window__input-confirm" aria-label="Готово">
-              <span class="btn__icon" aria-hidden="true">&#xE75E;</span>
-            </button>
           </div>
+          <div class="voice-window__audio">
+            <span class="voice-window__waveform" aria-hidden="true"></span>
+            <time class="voice-window__timer" datetime="PT12S">0:12</time>
+          </div>
+          <button type="button" class="btn btn--filled btn--style-success btn--size-l btn--icon voice-window__input-confirm" aria-label="Готово">
+            <span class="btn__icon" aria-hidden="true">&#xE75E;</span>
+          </button>
         </div>
         <button type="button" class="voice-window__dismiss voice-window__input-dismiss" aria-label="Закрыть">
           <img src="assets/voice-toolbar/input-field-close.svg" width="28" height="28" alt="">
@@ -556,17 +582,10 @@
       <div class="keyboard-shortcut-tip audio-selection-tip" data-task-editor>Backspace или Delete</div>
       <div class="scene-input-editor" hidden>
         <textarea class="scene-input-field" rows="1" aria-label="Дайте оценку работе сотрудника в свободной форме" placeholder="Дайте оценку работе сотрудника в свободной форме" aria-keyshortcuts="Control+Shift+C" aria-controls="input-field-voice-window"></textarea>
-        <button type="button" class="btn btn--link btn--style-label btn--size-m btn--icon scene-input-microphone" aria-label="Голосовой ввод" aria-controls="input-field-voice-window">
-          <span class="btn__icon" aria-hidden="true">&#xE9B1;</span>
-        </button>
       </div>
       <div class="keyboard-shortcut-tip scene-input-shortcut"><kbd>Ctrl+Shift+C</kbd> — открыть окно голосового ввода</div>
       <section class="voice-window voice-window--variants voice-window--input-field" id="input-field-voice-window" aria-label="Окно голосового ввода в поле" data-text-only hidden>
         <div class="voice-window__toolbar">
-          <div class="voice-window__audio">
-            <time class="voice-window__timer" datetime="PT12S">0:12</time>
-            <span class="voice-window__waveform" aria-hidden="true"></span>
-          </div>
           <div class="voice-window__playback">
             <button type="button" class="btn btn--link btn--style-info btn--icon" data-unified-pause aria-label="Пауза">
               <span class="btn__icon" aria-hidden="true">&#xE639;</span>
@@ -574,10 +593,14 @@
             <button type="button" class="btn btn--link btn--style-info btn--icon" data-unified-restart aria-label="Сброс">
               <span class="btn__icon" aria-hidden="true">&#xE629;</span>
             </button>
-            <button type="button" class="btn btn--filled btn--style-success btn--size-l btn--icon voice-window__input-confirm" aria-label="Готово">
-              <span class="btn__icon" aria-hidden="true">&#xE75E;</span>
-            </button>
           </div>
+          <div class="voice-window__audio">
+            <span class="voice-window__waveform" aria-hidden="true"></span>
+            <time class="voice-window__timer" datetime="PT12S">0:12</time>
+          </div>
+          <button type="button" class="btn btn--filled btn--style-success btn--size-l btn--icon voice-window__input-confirm" aria-label="Готово">
+            <span class="btn__icon" aria-hidden="true">&#xE75E;</span>
+          </button>
         </div>
         <button type="button" class="voice-window__dismiss voice-window__input-dismiss" aria-label="Закрыть">
           <img src="assets/voice-toolbar/input-field-close.svg" width="28" height="28" alt="">
