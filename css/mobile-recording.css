@@ -1,0 +1,448 @@
+@font-face {
+  font-family: "Mobile SF UI Display";
+  src: url("../assets/mobile/SFUIDisplay-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mobile SF UI Display";
+  src: url("../assets/mobile/SFUIDisplay-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+.mobile-chat {
+  --mobile-purple: #6757b7;
+  --mobile-action: #5a49ab;
+  --mobile-muted: #656c87;
+  background: #ecedee;
+  color: var(--mobile-muted);
+  font: 14px/17px "Mobile SF UI Display", "SF UI Display", -apple-system, Inter, sans-serif;
+}
+
+.mobile-chat *, .mobile-chat *::before {
+  box-sizing: border-box;
+}
+
+.mobile-status, .mobile-contact {
+  display: flex;
+  align-items: center;
+}
+
+.mobile-status {
+  height: 44px;
+  padding: 1px 14.5px 0 21px;
+  justify-content: space-between;
+}
+
+.mobile-chat[data-state="sent"] .mobile-network {
+  display: none;
+}
+
+.mobile-contact {
+  height: 52px;
+  padding: 0 11px 0 6px;
+  color: #999;
+}
+
+.mobile-avatar {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin: 0 8px 0 14px;
+}
+
+.mobile-contact strong {
+  display: block;
+  color: black;
+  font-size: 20px;
+  line-height: 24px;
+  margin-bottom: 1px;
+}
+
+.mobile-menu {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff59;
+}
+
+.mobile-chat {
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-chat:not([data-state="record"]) .mobile-record,
+.mobile-chat:not([data-state="locked"]) .mobile-locked,
+.mobile-chat:not([data-state="draft"]) .mobile-draft,
+.mobile-chat:not([data-state="sent"]) .mobile-sent,
+.mobile-chat:not([data-state="idle"]) .mobile-private,
+.mobile-chat:not([data-state="record"], [data-state="locked"]) .mobile-recording,
+.mobile-chat:not([data-state="idle"], [data-state="sent"]) .mobile-entry,
+.mobile-chat:not([data-state="record"], [data-state="locked"]) .mobile-duration,
+.mobile-chat[data-state="draft"] .mobile-placeholder {
+  display: none;
+}
+
+.mobile-chat button:not(.mobile-restart) {
+  padding: 0;
+  border: none;
+  cursor: pointer;
+}
+
+.mobile-icon {
+  display: grid;
+  place-items: center;
+  font: 18px/1 "cbuc-icons";
+  letter-spacing: 0;
+  background: transparent;
+  color: inherit;
+  user-select: none;
+}
+
+.mobile-history {
+  flex: 1;
+  padding: 0 2px 0 44px;
+}
+
+.mobile-date {
+  color: #999;
+  text-align: right;
+  margin: -4px 9px 3px 0;
+}
+
+.mobile-bubble {
+  padding: 10px 10px 4px 8px;
+  border-radius: 12px;
+  background: #ecf4ff;
+}
+
+.mobile-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-play, .mobile-discard, .mobile-arrow {
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.mobile-play {
+  color: white;
+  background: var(--mobile-purple);
+}
+
+.mobile-wave {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.mobile-wave i {
+  flex: none;
+  width: 1px;
+  background: #4c3294;
+}
+
+.mobile-speed {
+  margin-left: 2px;
+  color: var(--mobile-action);
+}
+
+.mobile-emoji {
+  background: transparent;
+}
+
+.mobile-emoji img, .mobile-sent-emoji img {
+  display: block;
+}
+
+.mobile-sent-emoji {
+  flex: 0 0 34px;
+  height: 34px;
+  margin-left: 2px;
+}
+
+.mobile-sent-emoji img {
+  margin: -1px;
+}
+
+.mobile-transcript {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin: 5px 0 0 2px;
+}
+
+.mobile-transcript > :first-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: black;
+  font-size: 17px;
+  line-height: 20px;
+  word-break: break-all;
+  max-width: 281px;
+}
+
+.mobile-transcript .mobile-icon {
+  flex: none;
+  font-size: 16px;
+  margin: 0 1px 2px 10px;
+}
+
+.mobile-read {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 1px;
+  color: #999;
+  font-size: 12px;
+  height: 16px;
+}
+
+.mobile-read .mobile-icon {
+  font-size: 20px;
+  color: #ccc;
+}
+
+.mobile-composer {
+  position: relative;
+  background: #f8f8f8;
+  padding: 0 6px 6px;
+  display: grid;
+  grid-template-columns: 1fr 34px;
+  grid-template-rows: 34px 34px;
+  column-gap: 6px;
+  align-items: end;
+}
+
+.mobile-chat[data-state="idle"] .mobile-composer {
+  grid-template-rows: 40px 108px;
+}
+
+.mobile-chat[data-state="sent"] .mobile-composer {
+  grid-template-rows: 32px 34px;
+}
+
+.mobile-recipient {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  color: #313e78;
+}
+
+.mobile-recipient .mobile-icon:first-child {
+  width: 16px;
+  margin: 0 24px 4px 6px;
+  color: var(--mobile-muted);
+  font-size: 16px;
+}
+
+.mobile-recipient .mobile-icon:nth-child(2) {
+  width: 34px;
+  margin-left: 10px;
+  color: #ccc;
+}
+
+.mobile-private, .mobile-placeholder {
+  background: white;
+  border: 2px solid #e4e4e4;
+}
+
+.mobile-private {
+  margin-left: auto;
+  width: 85px;
+  border-radius: 18px;
+  text-align: center;
+  color: var(--mobile-muted);
+  line-height: 30px;
+  letter-spacing: 0;
+}
+
+.mobile-arrow {
+  grid-column: 2;
+  grid-row: 2;
+  color: white;
+  background: #f6733c;
+}
+
+.mobile-chat:not([data-state="sent"]) .mobile-placeholder {
+  background: white;
+  color: #ccc;
+}
+
+.mobile-chat[data-state="sent"] .mobile-placeholder {
+  border: 0;
+}
+
+.mobile-entry {
+  display: flex;
+  align-items: end;
+  height: 100%;
+  margin-right: -2px;
+}
+
+.mobile-clip {
+  width: 26px;
+  margin: 0 7px 4px 0;
+  font-size: 24px;
+}
+
+.mobile-field {
+  display: flex;
+  align-items: end;
+  flex: 1;
+  height: 100%;
+  padding: 0 2px 0 13px;
+  border-radius: 16px;
+  background: white;
+}
+
+.mobile-field > :first-child {
+  margin: 7px auto auto 0;
+  font-size: 16px;
+  line-height: 19px;
+  color: #8991a999;
+}
+
+.mobile-field .mobile-icon {
+  width: 40px;
+  height: 32px;
+  font-size: 20px;
+}
+
+.mobile-chat[data-state="sent"] .mobile-field {
+  height: 32px;
+  margin-right: 6px;
+  padding-right: 4px;
+}
+
+.mobile-chat[data-state="sent"] .mobile-start {
+  display: none;
+}
+
+.mobile-recording {
+  height: 32px;
+  background: white;
+  border-radius: 16px;
+}
+
+.mobile-duration {
+  position: absolute;
+  bottom: 13px;
+  left: 34px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mobile-duration::before {
+  content: "";
+  position: absolute;
+  inset: 5px auto auto -16px;
+  width: 6px;
+  height: 6px;
+  background: url("../assets/mobile/circle.svg");
+  animation: mobile-record-blink 1s steps(1) infinite;
+}
+
+@keyframes mobile-record-blink {
+  50% { opacity: 0; }
+}
+
+.mobile-cancel {
+  display: block;
+  margin-left: 97px;
+  background: transparent;
+  color: var(--mobile-action);
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: 32px;
+  min-width: 100px;
+  text-align: left;
+}
+
+.mobile-cancel .mobile-record {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+}
+
+.mobile-cancel .mobile-icon {
+  font-size: 12px;
+}
+
+.mobile-cancel .mobile-locked {
+  margin-left: 12px;
+}
+
+.mobile-control, .mobile-drag, .mobile-send.mobile-locked {
+  position: absolute;
+  /* Отступ панели, кнопка отправки, зазор и половина ширины микрофона. */
+  right: calc(6px + 34px + 6px + 20px);
+  transform: translateX(50%);
+  border-radius: 50%;
+}
+
+.mobile-control {
+  width: 36px;
+  height: 36px;
+  bottom: 85px;
+  background: white;
+  color: var(--mobile-action);
+}
+
+.mobile-control.mobile-locked, .mobile-drag, .mobile-send.mobile-locked {
+  background: var(--mobile-purple);
+  color: white;
+}
+
+.mobile-drag, .mobile-send.mobile-locked {
+  width: 70px;
+  height: 70px;
+  bottom: -13px;
+  font-size: 20px;
+}
+
+.mobile-drag::before, .mobile-send.mobile-locked::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  background: url("../assets/mobile/ring.svg") no-repeat;
+  z-index: -1;
+}
+
+.mobile-drag {
+  touch-action: none;
+  cursor: grab;
+}
+
+.mobile-preview {
+  display: flex;
+  align-items: start;
+  gap: 3px;
+  margin: 0 -2px 0 6px;
+  height: 34px;
+}
+
+.mobile-preview .mobile-track {
+  flex: 1;
+  margin-right: 4px;
+  background: white;
+  border-radius: 17px;
+}
+
+.mobile-discard {
+  margin-left: -8px;
+  font-size: 24px;
+}

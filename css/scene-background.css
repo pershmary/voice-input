@@ -769,6 +769,20 @@
   caret-color: var(--text-text-color);
 }
 
+.scene-input-microphone {
+  --btn-h: var(--icon-icon_size-icon-size_s);
+}
+
+.scene-input-editor:hover:not(:focus-within) .scene-input-microphone:not(:hover) {
+  opacity: 0.5;
+}
+
+.scene-input-editor:not(:hover, :focus-within) .scene-input-microphone,
+.scene-input-field:not(:placeholder-shown) + .scene-input-microphone,
+.demo-stage:has(> .voice-window--input-field:not([hidden])) .scene-input-microphone {
+  display: none;
+}
+
 .scene-input-shortcut {
   top: 320px;
   left: 485px;
@@ -782,7 +796,14 @@
   transform: none;
 }
 
-.demo-stage[data-location="search-autocomplete"]:has(.scene-search__field:focus) .scene-input-shortcut,
+.demo-stage[data-location="search-standard"] .scene-input-shortcut {
+  top: 10px;
+  left: auto;
+  right: 406px;
+  transform: none;
+}
+
+.demo-stage:is([data-location="search-standard"], [data-location="search-autocomplete"]):has(.scene-search__field:focus) .scene-input-shortcut,
 .demo-stage[data-location="input-field"]:has(.scene-input-field:focus):has(> .voice-window--input-field[hidden]) .scene-input-shortcut {
   display: block;
 }
@@ -966,7 +987,6 @@
   --messages-long-editor-height: 26px;
   --messages-long-composer-growth: 0px;
   --messages-long-controls-height: 42px;
-  --messages-long-microphone-right: 172px;
   --messages-long-send-slot-width: 48px;
   --messages-long-send-right: 64px;
   --messages-long-send-top: 6px;
@@ -982,29 +1002,15 @@
   bottom: var(--messages-long-composer-bottom);
   left: var(--messages-long-composer-left);
   width: auto;
-  padding-block: 3px 0;
-  background: linear-gradient(transparent 26px, var(--background-background-color) 26px);
+}
+
+.demo-stage[data-location="messages-long"] .messages-restart-tip:not([hidden]) {
+  left: calc(711px - var(--messages-long-composer-left));
+  top: var(--last-message-top);
 }
 
 .demo-stage[data-location="messages-long"] .messages-editor {
-  min-height: var(--messages-long-editor-height);
-  padding-block: 3px;
-  border-radius: 6px 0 0 6px;
-}
-
-.demo-stage[data-location="messages-long"] .messages-microphone {
-  top: auto;
-  right: var(--messages-long-microphone-right);
-  bottom: calc(var(--messages-long-composer-bottom) + var(--messages-long-composer-growth) - 1px);
-}
-
-.demo-stage[data-location="messages-long"] .messages-composer::after {
-  top: 0;
-  height: 26px;
-}
-
-.demo-stage[data-location="messages-long"] .messages-composer:has(> .messages-editor:not(:placeholder-shown), .messages-voice-draft:not([hidden])) + .messages-microphone {
-  right: calc(var(--messages-long-microphone-right) - 33px);
+  min-height: calc(var(--messages-long-editor-height) - 6px);
 }
 
 .messages-composer {
@@ -1015,8 +1021,7 @@
   width: 702px;
   padding: 3px 104px 3px 4px;
   border-radius: 8px;
-  /* The microphone and adjacent icons remain visible in the panel image. */
-  background: linear-gradient(transparent 28px, var(--background-background-color) 28px);
+  background: var(--background-background-color);
 }
 
 .messages-restart-tip:not([hidden]) {
@@ -1026,18 +1031,6 @@
   transform: translateX(-50%);
   font-family: inherit;
   cursor: pointer;
-}
-
-/* Cover the microphone and camera in the panel image when the microphone moves. */
-.messages-composer:has(> .messages-editor:not(:placeholder-shown), .messages-voice-draft:not([hidden]))::after {
-  position: absolute;
-  top: 0;
-  right: 38px;
-  width: var(--messages-control-cover-width, 66px);
-  height: 28px;
-  background: var(--background-background-color);
-  pointer-events: none;
-  content: "";
 }
 
 .messages-editor {
@@ -1050,8 +1043,6 @@
   border: 0;
   resize: none;
   background: var(--background-background-color);
-  /* Cover the caret in the panel image across the scaled left edge. */
-  box-shadow: -2px 0 var(--background-background-color);
   color: var(--text-text-color);
   font: inherit;
   font-size: var(--font-font-size-font-size_m);
@@ -1067,36 +1058,50 @@
   outline: none;
 }
 
-/* Активная область поверх микрофона на изображении панели сообщений. */
-.messages-microphone {
+.messages-actions {
   position: absolute;
-  top: calc(66px + var(--messages-composer-offset, 0px));
-  right: 173px;
-  width: 32px;
-  height: 28px;
+  top: 0;
+  right: 6px;
+  display: flex;
+  gap: 10px;
+  color: var(--icon-icon-color);
+  font: 24px/1 "cbuc-icons24";
+  user-select: none;
+}
+
+.messages-actions > :where(:not([hidden])) {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
   padding: 0;
+}
+
+.messages-microphone {
+  position: relative;
   border: 0;
   border-radius: 6px;
   background: transparent;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
 }
 
-.messages-composer:has(> .messages-editor:not(:placeholder-shown), .messages-voice-draft:not([hidden])) + .messages-microphone {
-  right: 140px;
-  background: url("../assets/scene/messages-panel.png") -676px -82px no-repeat;
+.messages-microphone::before {
+  position: absolute;
+  inset: -2px -4px;
+  content: "";
 }
 
-.demo-stage .messages-composer:has(.messages-voice-draft:not([hidden])) {
-  --messages-control-cover-width: 40px;
+.messages-composer[inert] .messages-actions,
+.messages-composer:has(> .messages-editor:not(:placeholder-shown), .messages-voice-draft:not([hidden])) .messages-actions .messages-camera {
+  display: none;
+}
+
+.messages-composer:has(.messages-voice-draft:not([hidden])) {
   display: flow-root;
   padding-inline-end: 78px;
-  background: linear-gradient(transparent 28px, var(--background-background-color) 28px),
-    linear-gradient(to right, var(--background-background-color) calc(100% - 78px), transparent 0);
-}
-
-/* Cover the controls printed on the conversation background during recording. */
-.demo-stage[data-location] .messages-composer[inert] {
-  background: var(--background-background-color);
 }
 
 .demo-stage[data-location="messages"] .messages-composer:has(.messages-voice-draft:not([hidden])) .messages-editor {

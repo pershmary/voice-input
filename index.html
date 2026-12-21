@@ -14,18 +14,19 @@
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/focus.css">
   <link rel="stylesheet" href="css/demo-frame.css?v=play-transition">
-  <link rel="stylesheet" href="css/scene-background.css?v=long-composer-padding">
+  <link rel="stylesheet" href="css/scene-background.css?v=input-field-mic">
   <link rel="stylesheet" href="css/voice-toolbar.css?v=task-audio-flow">
   <link rel="stylesheet" href="css/audio-recording.css?v=task-audio-caret">
   <link rel="stylesheet" href="css/double-button.css">
   <link rel="stylesheet" href="css/reaction-picker.css?v=session-reactions">
   <link rel="stylesheet" href="css/emoji-panel.css">
+  <link rel="stylesheet" href="css/mobile-recording.css">
   <script defer src="vendor/ui-kit/components/demo-frame/demo-frame.js"></script>
   <script defer src="js/audio-recording.js?v=voice-layout-5029"></script>
   <script defer src="js/recording-placeholder.js"></script>
   <script defer src="js/emoji-panel.js?v=audio-widget-menu"></script>
   <script defer src="js/reaction-picker.js?v=audio-widget-menu"></script>
-  <script defer src="js/demo-frame.js?v=task-audio-layer"></script>
+  <script defer src="js/demo-frame.js?v=input-field-mic"></script>
   <script defer src="js/mobile-recording.js"></script>
 </head>
 <body>
@@ -35,7 +36,21 @@
       <span class="demo-panel-switch__track" aria-hidden="true"></span>
       <span>Подсказки</span>
     </label>
-    <div class="demo-scenario-group demo-location-group" role="radiogroup" aria-labelledby="demo-location-title">
+    <div class="df-card df-card--scen demo-mode" role="radiogroup" aria-label="Режим демонстрации">
+      <div class="df-options">
+        <label class="demo-panel-option">
+          <input type="radio" name="demo-mode" value="standard" checked>
+          <span class="df-radio__box" aria-hidden="true"></span>
+          <span class="df-radio__text">Типовое</span>
+        </label>
+        <label class="demo-panel-option">
+          <input type="radio" name="demo-mode" value="maximum">
+          <span class="df-radio__box" aria-hidden="true"></span>
+          <span class="df-radio__text">Максимальное</span>
+        </label>
+      </div>
+    </div>
+    <div class="df-card df-card--scen demo-scenario-group demo-location-group" role="radiogroup" aria-labelledby="demo-location-title">
       <div class="df-group" id="demo-location-title">Место внедрения</div>
       <div class="df-options" role="group" aria-labelledby="demo-text-editor-title">
         <div class="demo-location-group__heading">
@@ -49,22 +64,22 @@
         <label class="demo-panel-option">
           <input type="radio" name="demo-location" value="tasks" checked>
           <span class="df-radio__box" aria-hidden="true"></span>
-          <span class="df-radio__text">С поддержкой аудио (Задачи)</span>
-        </label>
-        <label class="demo-panel-option">
-          <input type="radio" name="demo-location" value="sabydoc">
-          <span class="df-radio__box" aria-hidden="true"></span>
-          <span class="df-radio__text">Без поддержки аудио (Sabydoc)</span>
+          <span class="df-radio__text">Задачи</span>
         </label>
         <label class="demo-panel-option">
           <input type="radio" name="demo-location" value="messages">
           <span class="df-radio__box" aria-hidden="true"></span>
-          <span class="df-radio__text">С голосовыми сообщениями (Кон-ты)</span>
+          <span class="df-radio__text">Контакты</span>
         </label>
         <label class="demo-panel-option demo-panel-option--nested">
           <input type="radio" name="demo-location" value="messages-long">
           <span class="df-radio__box" aria-hidden="true"></span>
           <span class="df-radio__text">Длинная переписка</span>
+        </label>
+        <label class="demo-panel-option">
+          <input type="radio" name="demo-location" value="sabydoc">
+          <span class="df-radio__box" aria-hidden="true"></span>
+          <span class="df-radio__text">Sabydoc (без поддержки аудио)</span>
         </label>
       </div>
       <div class="df-options" role="group" aria-labelledby="demo-search-title">
@@ -100,69 +115,104 @@
         </label>
       </div>
     </div>
-    <div class="demo-scenario-group demo-window-variants">
-      <div class="df-group" id="demo-unified-variant-title">Варианты окна</div>
-      <div class="df-options" id="demo-unified-variant-options" role="radiogroup"
-           aria-labelledby="demo-unified-variant-title" hidden>
+    <div class="df-card df-card--scen demo-window-demo" role="radiogroup" aria-labelledby="demo-window-title">
+      <div class="df-group" id="demo-window-title">Демо окна</div>
+      <div class="df-options">
         <label class="demo-panel-option">
-          <input type="radio" name="demo-unified-variant" value="primary-secondary" checked>
+          <input type="radio" name="demo-mode" value="states">
           <span class="df-radio__box" aria-hidden="true"></span>
-          <span class="df-radio__text">Главная и второстепенная кнопки</span>
-        </label>
-        <label class="demo-panel-option">
-          <input type="radio" name="demo-unified-variant" value="double-button">
-          <span class="df-radio__box" aria-hidden="true"></span>
-          <span class="df-radio__text">С двойной кнопкой</span>
-        </label>
-        <label class="demo-panel-option">
-          <input type="radio" name="demo-unified-variant" value="5">
-          <span class="df-radio__box" aria-hidden="true"></span>
-          <span class="df-radio__text">Обычные кнопки</span>
-        </label>
-        <label class="demo-panel-option">
-          <input type="radio" name="demo-unified-variant" value="10">
-          <span class="df-radio__box" aria-hidden="true"></span>
-          <span class="df-radio__text">Тумблер</span>
+          <span class="df-radio__text">Окно в разных состояниях</span>
         </label>
       </div>
-      <button class="demo-window-variants__toggle" type="button" aria-expanded="false"
-              aria-controls="demo-unified-variant-options" aria-labelledby="demo-unified-variant-title">
-        <img class="demo-window-variants__collapsed" src="assets/system-panel/variants-collapsed.svg" width="40" height="20" alt="">
-        <img class="demo-window-variants__expanded" src="assets/system-panel/variants-expanded.svg" width="40" height="20" alt="">
-      </button>
     </div>
   </template>
   <div class="demo-canvas" id="demo-canvas">
     <main class="mobile-scene" aria-label="Мобильное приложение">
       <div class="mobile-chat" data-state="idle">
-        <img src="assets/scene/mobile-chat.png" alt="Чат с Мингазовой Алиной и пустое поле сообщения" draggable="false">
-        <img class="mobile-record" src="assets/scene/mobile-record.png" alt="Запись сообщения" draggable="false">
-        <img class="mobile-locked" src="assets/scene/mobile-locked.png" alt="Запись зафиксирована" draggable="false">
-        <img class="mobile-draft" src="assets/scene/mobile-draft.png" alt="Черновик голосового сообщения" draggable="false">
-        <button type="button" class="mobile-start" aria-label="Записать голосовое сообщение"></button>
-        <button type="button" class="mobile-record mobile-control" aria-label="Зафиксировать запись"></button>
-        <button type="button" class="mobile-locked mobile-control" aria-label="Стоп"></button>
-        <button type="button" class="mobile-cancel" aria-label="Отменить запись"></button>
-        <div class="mobile-record mobile-drag"></div>
-        <div class="mobile-draft mobile-preview" aria-hidden="true">
-          <div class="mobile-track"><span class="mobile-wave"></span></div>
-          <div class="mobile-emoji"></div>
+        <header class="mobile-header">
+          <div class="mobile-status" aria-hidden="true">
+            <img src="assets/mobile/clock.svg" alt="">
+            <img class="mobile-network" src="assets/mobile/status.svg" alt="">
+            <img class="mobile-sent" src="assets/mobile/status-sent.svg" alt="">
+          </div>
+          <div class="mobile-contact">
+            <img src="assets/mobile/back.svg" alt="">
+            <img class="mobile-avatar" src="assets/mobile/avatar.png" alt="">
+            <div><strong>Мингазова Алина</strong>Работаю</div>
+            <span class="mobile-menu"><img src="assets/mobile/menu.svg" alt=""></span>
+          </div>
+        </header>
+        <div class="mobile-history">
+          <div class="mobile-sent mobile-date">Сегодня</div>
+          <article class="mobile-sent mobile-bubble" aria-label="Голосовое сообщение">
+            <div class="mobile-track mobile-player">
+              <span class="mobile-icon mobile-play" aria-hidden="true">&#xec80;</span>
+              <span class="mobile-wave"></span>
+              <span class="mobile-sent-time"></span>
+              <span class="mobile-speed">1x</span>
+              <span class="mobile-sent-emoji" hidden></span>
+            </div>
+            <div class="mobile-transcript">
+              <span>Нужно отрисовать объединенный механизм голосового ввода и отправки аудиосообщения также нужно добавить возможность голосового ввода в любое поле на сайте по шорткату</span>
+              <span class="mobile-icon" aria-hidden="true">&#xe9aa;</span>
+            </div>
+            <div class="mobile-read"><span class="mobile-icon" aria-hidden="true">&#xe619;</span>12:51</div>
+          </article>
         </div>
-        <button type="button" class="mobile-draft mobile-discard" aria-label="Удалить черновик"></button>
-        <button type="button" class="mobile-locked mobile-send" aria-label="Отправить голосовое сообщение"></button>
-        <button type="button" class="mobile-draft mobile-send" aria-label="Отправить черновик"></button>
-        <img class="mobile-sent" src="assets/scene/mobile-sent.png" alt="Голосовое сообщение отправлено в 12:51. Нужно отрисовать объединенный механизм голосового ввода и отп…" draggable="false">
-        <div class="mobile-sent mobile-track mobile-player" aria-hidden="true">
-          <span class="mobile-wave"></span>
-          <span class="mobile-sent-time"></span>
-          <span class="mobile-speed">1x</span>
-        </div>
+        <footer class="mobile-composer">
+          <div class="mobile-recipient">
+            <span class="mobile-icon" aria-hidden="true">&#xec98;</span>
+            Мингазова А.
+            <span class="mobile-icon" aria-hidden="true">&#xe66c;</span>
+            <span class="mobile-private">В личку</span>
+          </div>
+          <div class="mobile-entry">
+            <span class="mobile-icon mobile-clip" aria-hidden="true">&#xe74f;</span>
+            <div class="mobile-field">
+              <span>Сообщение</span>
+              <span class="mobile-icon" aria-hidden="true">&#xe929;</span>
+              <span class="mobile-sent mobile-icon" aria-hidden="true">&#xe9b1;</span>
+              <button type="button" class="mobile-start mobile-icon" aria-label="Записать голосовое сообщение">&#xe9b1;</button>
+            </div>
+          </div>
+          <div class="mobile-recording">
+            <button type="button" class="mobile-cancel" aria-label="Отменить запись">
+              <span class="mobile-record"><span class="mobile-icon" aria-hidden="true">&#xe9a9;</span>Влево - отмена</span>
+              <span class="mobile-locked">Отмена</span>
+            </button>
+            <button type="button" class="mobile-record mobile-control mobile-icon" aria-label="Зафиксировать запись">&#xe606;</button>
+            <button type="button" class="mobile-locked mobile-control mobile-icon" aria-label="Стоп">&#xec81;</button>
+            <button type="button" class="mobile-record mobile-drag mobile-send mobile-icon" aria-label="Отправить голосовое сообщение">&#xe9b1;</button>
+            <button type="button" class="mobile-locked mobile-send mobile-icon" aria-label="Отправить голосовое сообщение">&#xeb60;</button>
+          </div>
+          <div class="mobile-draft mobile-preview">
+            <div class="mobile-track">
+              <span class="mobile-icon mobile-play" aria-hidden="true">&#xec80;</span>
+              <span class="mobile-wave"></span>
+              <span class="mobile-draft-time"></span>
+              <button type="button" class="mobile-discard mobile-icon" aria-label="Удалить черновик">&#xe66c;</button>
+            </div>
+            <button type="button" class="mobile-send mobile-emoji" aria-label="Отправить с улыбкой">
+              <img src="assets/mobile/smile.svg" alt="Улыбка">
+            </button>
+            <button type="button" class="mobile-send mobile-emoji" aria-label="Отправить со злым смайлом">
+              <img src="assets/mobile/angry.svg" alt="Злость">
+            </button>
+          </div>
+          <span class="mobile-duration" role="timer"></span>
+          <button type="button" class="mobile-draft mobile-send mobile-arrow mobile-icon" aria-label="Отправить черновик">&#xeb60;</button>
+          <span class="mobile-arrow mobile-icon mobile-placeholder" aria-hidden="true">&#xeb60;</span>
+        </footer>
         <button type="button" class="keyboard-shortcut-tip mobile-restart">Начать заново</button>
-        <span class="mobile-duration" role="timer"></span>
       </div>
     </main>
     <main class="demo-stage" id="demo-stage" aria-label="Сцена демо">
       <div class="demo-stage__placeholder" role="status"></div>
+      <div class="window-states">
+        <section><h2>Начало записи</h2></section>
+        <section><h2>Текст записан</h2></section>
+        <section><h2>Обработка текста</h2></section>
+      </div>
       <iframe class="demo-stage__sabydoc" title="Редактор Sabydoc" data-src="sabydoc/index.html" hidden></iframe>
       <div class="scene-background" aria-hidden="true">
         <div class="scene-background__navigation">
@@ -351,7 +401,7 @@
             <img class="audio-widget-menu__icon" src="assets/voice-toolbar/audio-menu-duplicate.svg" width="24" height="24" alt="">
             Дублировать
           </button>
-          <button type="button" class="audio-widget-menu__item audio-widget-menu__item--delete" role="menuitem" data-audio-command="delete" tabindex="-1">
+          <button type="button" class="audio-widget-menu__item audio-widget-menu__item--delete" role="menuitem" data-audio-command="delete">
             <span class="audio-widget-menu__icon" aria-hidden="true">&#xEB72;</span>
             Удалить
           </button>
@@ -515,9 +565,13 @@
         <template id="message-after-audio">
           <textarea class="messages-editor messages-editor--after" rows="1" placeholder=" " aria-label="Сообщение после аудио"></textarea>
         </template>
+        <div class="messages-actions">
+          <span class="messages-camera" aria-hidden="true">&#xE929;</span>
+          <button type="button" class="messages-microphone" aria-label="Открыть окно голосового ввода" aria-controls="messages-voice-window" aria-expanded="false" hidden>&#xE9B1;</button>
+          <span aria-hidden="true">&#xEB6F;</span>
+        </div>
         <button type="button" class="keyboard-shortcut-tip messages-restart-tip" hidden>Начать заново</button>
       </div>
-      <button type="button" class="messages-microphone" aria-label="Открыть окно голосового ввода" aria-controls="messages-voice-window" aria-expanded="false" hidden></button>
       <button type="button" class="btn btn--filled btn--style-primary btn--size-l btn--icon messages-send" aria-label="Отправить сообщение" disabled hidden>
         <span class="btn__icon" aria-hidden="true">&#xEB60;</span>
       </button>
@@ -582,6 +636,9 @@
       <div class="keyboard-shortcut-tip audio-selection-tip" data-task-editor>Backspace или Delete</div>
       <div class="scene-input-editor" hidden>
         <textarea class="scene-input-field" rows="1" aria-label="Дайте оценку работе сотрудника в свободной форме" placeholder="Дайте оценку работе сотрудника в свободной форме" aria-keyshortcuts="Control+Shift+C" aria-controls="input-field-voice-window"></textarea>
+        <button type="button" class="btn btn--link btn--style-label btn--size-m btn--icon scene-input-microphone" aria-label="Голосовой ввод" aria-controls="input-field-voice-window">
+          <span class="btn__icon" aria-hidden="true">&#xE9B1;</span>
+        </button>
       </div>
       <div class="keyboard-shortcut-tip scene-input-shortcut"><kbd>Ctrl+Shift+C</kbd> — открыть окно голосового ввода</div>
       <section class="voice-window voice-window--variants voice-window--input-field" id="input-field-voice-window" aria-label="Окно голосового ввода в поле" data-text-only hidden>

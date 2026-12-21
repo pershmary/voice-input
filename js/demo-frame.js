@@ -31,6 +31,42 @@ const rawText = voiceWindow.querySelector('.voice-window__text').textContent.tri
 const processedText = 'Нужно отрисовать объединенный механизм голосового ввода и отправки аудиосообщения. Также нужно добавить возможность голосового ввода в любое поле на сайте по шорткату';
 const sampleOpening = 'Сейчас голосовой ввод работает только в БТР.';
 const sampleText = `${sampleOpening} По проекту добавим возможность ввода во все поля на сайте`;
+const maximumProcessedText = [
+  'Нужно спроектировать единый интерфейс для голосового ввода и отправки аудиосообщений.',
+  'Пользователь должен сразу понимать, в каком режиме он находится: диктует текст или записывает аудио.',
+  'Для каждого режима нужно показать, что произойдёт после остановки записи.',
+  'При диктовке речь преобразуется в текст и появляется в активном поле, где её можно отредактировать перед отправкой.',
+  'Продиктованный фрагмент добавляется в место, где стоял курсор, а уже введённый текст сохраняется.',
+  'Если пользователь отменяет диктовку, содержимое поля возвращается к тому виду, который был до её запуска.',
+  'В режиме аудиосообщения пользователь записывает голос и видит длительность записи.',
+  'После остановки он может прослушать запись и решить, отправить её или удалить.',
+  'Если запись не получилась, нужно дать возможность записать сообщение заново.',
+  'При этом ни текст, ни аудио не должны отправляться автоматически.',
+  'Остановка записи завершает только работу с микрофоном, а отправка происходит отдельным действием.',
+  'Отдельно нужно предусмотреть запуск диктовки по сочетанию клавиш в любом текстовом поле сайта.',
+  'При нажатии сочетания диктовка должна начаться в том поле, где стоит курсор.',
+  'Если ни одно поле не активно, интерфейс должен подсказать, что сначала нужно поставить курсор.',
+  'Если пользователь открыл другое поле во время диктовки, распознанный текст не должен неожиданно появляться в новом месте.',
+  'Нужно также показать, как остановить или отменить запись с клавиатуры и мышью, чтобы для завершения диктовки не приходилось переключаться на другой способ управления.',
+  'В макетах важно показать, как интерфейс запрашивает доступ к микрофону, обозначает активную запись и сообщает об ошибке.',
+  'Если доступ не выдан, нужно объяснить, как разрешить его и повторить попытку.',
+  'Если микрофон недоступен или речь не удалось распознать, пользователь должен иметь возможность продолжить ввод вручную.',
+  'Уже набранный текст при этом должен остаться на месте.',
+  'Для обоих режимов стоит показать весь путь от запуска до отмены или отправки, чтобы было понятно, когда микрофон работает, что сохранится после остановки и какое действие отправит сообщение.',
+].join(' ');
+const maximumRawText = maximumProcessedText.toLowerCase().replace(/[.,:]/g, '');
+const maximumSeconds = 10 * 60 + 12;
+const isMaximum = () => stage.dataset.mode === 'maximum';
+
+const taskTranscript = voiceWindow.querySelector('.voice-window__text');
+function updateTranscriptShadows() {
+  const { scrollTop, scrollHeight, clientHeight } = taskTranscript;
+  const preview = taskTranscript.parentElement;
+  preview.toggleAttribute('data-more-above', scrollTop > 0);
+  preview.toggleAttribute('data-more-below', scrollHeight - clientHeight - scrollTop > 1);
+}
+taskTranscript.addEventListener('scroll', updateTranscriptShadows);
+
 const sabydocFrame = stage.querySelector('.demo-stage__sabydoc');
 const sabydocOrigin = location.protocol === 'file:' ? '*' : location.origin;
 const sabydocMessageOrigin = location.protocol === 'file:' ? 'null' : location.origin;
@@ -41,18 +77,28 @@ const recordingSampleInterval = 80;
 stage.style.setProperty('--dictation-processing-duration', `${processingDuration}ms`);
 let unifiedProcessingTimeout;
 
-function createRecordingTranscriptRenderer(transcript, text, duration) {
+function createRecordingTranscriptRenderer(transcript, text, duration, maximum) {
   const words = text.split(/\s+/);
   const transcriptDuration = duration / 1.5;
   let displayedWords = -1;
 
   return elapsed => {
-    const wordCount = Math.floor(Math.min(elapsed / transcriptDuration, 1) * words.length);
+    const progress = Math.min(elapsed / transcriptDuration, 1);
+    const wordCount = Math.floor((maximum ? Math.floor(progress * 6) / 6 : progress) * words.length);
     if (wordCount === displayedWords) return;
     transcript.textContent = wordCount ? words.slice(0, wordCount).join(' ') : 'Здесь появится текст';
     transcript.classList.toggle('voice-window__text--placeholder', wordCount === 0);
+    if (maximum) {
+      transcript.scrollTop = transcript.scrollHeight;
+      updateTranscriptShadows();
+    }
     displayedWords = wordCount;
   };
+}
+
+function setVoiceTime(timer, seconds) {
+  timer.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  timer.dateTime = `PT${seconds}S`;
 }
 
 function bindVoiceRecording(panel, field, { text = rawText, duration = recordingDuration } = {}) {
@@ -80,7 +126,7 @@ function bindVoiceRecording(panel, field, { text = rawText, duration = recording
     placeholder?.hide();
   }
 
-  function start() {
+  function start({ complete = false } = {}) {
     close();
     const target = typeof field === 'function' ? field() : field;
     if (target) {
@@ -91,23 +137,24 @@ function bindVoiceRecording(panel, field, { text = rawText, duration = recording
       placeholder.show();
     }
     setPaused(false);
-    const renderTranscript = createRecordingTranscriptRenderer(transcript, text, duration);
+    const maximum = panel === voiceWindow && isMaximum();
+    const renderTranscript = createRecordingTranscriptRenderer(transcript, maximum ? maximumRawText : text, duration, maximum);
     let startedAt = performance.now();
-    let recordedTime = 0;
+    let recordedTime = complete ? duration : 0;
     let displayedSeconds = -1;
 
-    panel.setAttribute('data-recording-preview', '');
+    panel.toggleAttribute('data-recording-preview', !complete);
     for (const bar of bars) bar.style.removeProperty('--recording-height');
 
     function render(elapsed) {
-      const seconds = Math.floor(elapsed / 1000);
+      const seconds = Math.floor(maximum ? elapsed / duration * maximumSeconds : elapsed / 1000);
       if (seconds !== displayedSeconds) {
-        timer.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-        timer.dateTime = `PT${seconds}S`;
+        setVoiceTime(timer, seconds);
         displayedSeconds = seconds;
       }
 
       renderTranscript(elapsed);
+      if (complete) return;
 
       const sample = Math.floor(elapsed / recordingSampleInterval);
       for (let index = 0; index < Math.min(sample, bars.length); index++) {
@@ -126,7 +173,7 @@ function bindVoiceRecording(panel, field, { text = rawText, duration = recording
       return elapsed;
     }
 
-    render(0);
+    render(recordedTime);
 
     togglePause = () => {
       const paused = !panel.hasAttribute('data-recording-paused');
@@ -140,7 +187,7 @@ function bindVoiceRecording(panel, field, { text = rawText, duration = recording
       setPaused(paused);
     };
 
-    interval = setInterval(update, recordingSampleInterval);
+    if (!complete) interval = setInterval(update, recordingSampleInterval);
   }
 
   pauseButton.addEventListener('click', () => togglePause?.());
@@ -166,7 +213,9 @@ function createAudioWidgetMenu() {
   const menu = template.content.firstElementChild.cloneNode(true);
   const emojiCommand = menu.querySelector('[data-audio-command="emoji"]');
   const emojiIcon = emojiCommand.querySelector('img');
-  for (const command of menu.querySelectorAll('[data-audio-command]:not([data-audio-command="emoji"])')) {
+  const deleteCommand = menu.querySelector('[data-audio-command="delete"]');
+  for (const command of menu.querySelectorAll('[data-audio-command]')) {
+    if (command === emojiCommand || command === deleteCommand) continue;
     command.setAttribute('aria-disabled', 'true');
   }
   document.body.append(menu);
@@ -188,6 +237,13 @@ function createAudioWidgetMenu() {
     current.reaction.open(referenceRect);
   });
 
+  deleteCommand.addEventListener('click', () => {
+    const current = context;
+    if (!current) return;
+    close();
+    current.remove();
+  });
+
   menu.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -202,8 +258,8 @@ function createAudioWidgetMenu() {
   window.addEventListener('resize', () => close());
   window.addEventListener('scroll', () => close());
 
-  function open(event, widget, reaction) {
-    context = { widget, reaction };
+  function open(event, widget, reaction, remove) {
+    context = { widget, reaction, remove };
     menu.hidden = false;
     const edge = 8;
     const left = Math.max(edge, Math.min(event.clientX, window.innerWidth - menu.offsetWidth - edge));
@@ -261,7 +317,7 @@ function mountDemoAudio(host, id, remove) {
     event.preventDefault();
     reaction.close();
     select();
-    audioWidgetMenu.open(event, widget, reaction);
+    audioWidgetMenu.open(event, widget, reaction, remove);
   });
 
   const setExpanded = bindTranscriptExpansion(widget, more);
@@ -281,8 +337,10 @@ function mountDemoAudio(host, id, remove) {
     setExpanded(false);
   }
 
-  function show(emoji = null) {
+  function show(emoji = null, maximum = false) {
     clear();
+    setVoiceTime(widget.querySelector('time'), maximum ? maximumSeconds : recordingDuration / 1000);
+    widget.setAttribute('aria-label', maximum ? 'Аудио, 10 минут 12 секунд' : 'Аудио, 12 секунд');
     reaction.setSelection(emoji);
     more.disabled = true;
     transcript.textContent = '';
@@ -341,13 +399,13 @@ function closeUnifiedWindow() {
   voiceWindow.style.removeProperty('top');
 }
 
-function openUnifiedWindow(target = dictationTranscript) {
+function openUnifiedWindow(target = dictationTranscript, complete = false) {
   if (!voiceWindow.hidden) return;
   selectTaskOutput('text');
   taskTarget = target;
-  taskRecording.start();
   voiceWindow.style.top = `${taskTarget.offsetTop + getTextAreaLineBottom(taskTarget)}px`;
   setUnifiedWindowOpen(true);
+  taskRecording.start({ complete });
   voiceWindow.focus({ preventScroll: true });
 }
 
@@ -394,7 +452,7 @@ function insertUnifiedText() {
   taskReaction.close();
   taskRecording.stop();
   for (const input of previewInputs) input.disabled = true;
-  unifiedProcessingTimeout = startVoiceProcessing(voiceWindow, finishUnifiedProcessing);
+  unifiedProcessingTimeout = startVoiceProcessing(voiceWindow, finishUnifiedProcessing, isMaximum() ? maximumProcessedText : processedText);
 }
 
 function insertUnifiedAudio() {
@@ -408,7 +466,7 @@ function insertUnifiedAudio() {
   taskTarget.value = taskTarget.value.slice(0, caret);
   clip.after.hidden = false;
   stage.classList.add('demo-stage--inline-audio');
-  clip.audio.show(emoji);
+  clip.audio.show(emoji, isMaximum());
   resizeDescription();
   clip.after.setSelectionRange(0, 0);
   clip.after.focus({ preventScroll: true });
@@ -448,7 +506,7 @@ function bindVoiceInsertion(panel, insertText, insertAudio) {
 voiceWindow.tabIndex = -1;
 voiceWindow.querySelector('.voice-window__toolbar').prepend(processingControls.cloneNode(true));
 voiceWindow.querySelector('.voice-window__dismiss').addEventListener('click', dismissUnifiedWindow);
-voiceWindow.querySelector('.voice-window__skip').addEventListener('click', () => finishUnifiedProcessing(rawText));
+voiceWindow.querySelector('.voice-window__skip').addEventListener('click', () => finishUnifiedProcessing(isMaximum() ? maximumRawText : rawText));
 
 const selectTaskOutput = bindVoiceInsertion(voiceWindow, insertUnifiedText, insertUnifiedAudio);
 
@@ -470,6 +528,36 @@ for (const waveform of [...stage.querySelectorAll('.voice-window__waveform'),
   waveform.append(...bars);
 }
 
+const stateExamples = stage.querySelectorAll('.window-states section');
+for (const [index, example] of stateExamples.entries()) {
+  const preview = voiceWindow.cloneNode(true);
+  preview.classList.remove('voice-window--tasks');
+  preview.removeAttribute('tabindex');
+  preview.hidden = false;
+  for (const extra of preview.querySelectorAll('input, [data-unified-variant]:not([data-unified-variant="primary-secondary"])')) {
+    extra.remove();
+  }
+  if (index === 0) {
+    const timer = preview.querySelector('.voice-window__timer');
+    timer.dateTime = 'PT0S';
+    timer.textContent = '0:00';
+    const transcript = preview.querySelector('.voice-window__text');
+    transcript.classList.add('voice-window__text--placeholder');
+    transcript.textContent = 'Здесь появится текст';
+  }
+  preview.toggleAttribute('data-processing', index === 2);
+  for (const button of preview.querySelectorAll('button')) {
+    button.tabIndex = -1;
+    button.setAttribute('aria-disabled', 'true');
+  }
+  preview.addEventListener('mousedown', event => event.preventDefault());
+  preview.addEventListener('click', event => {
+    event.preventDefault();
+    event.stopPropagation();
+  });
+  example.append(preview);
+}
+
 const team = [
   {
     label: 'Дизайн',
@@ -477,12 +565,26 @@ const team = [
     icon: 'design',
     links: [
       {
-        title: 'Поручение',
-        href: 'https://online.sbis.ru/opendoc.html?guid=01a061f0-b497-7d83-9087-1b2947bce022&client=3'
+        title: 'Согласование макета',
+        href: 'https://online.saby.ru/opendoc.html?guid=01a061f0-b497-7d83-9087-1b2947bce022&client=3'
+      },
+      {
+        title: 'Описание',
+        href: 'https://online.saby.ru/page/kbase_entity/2aee34b7-3088-4811-8175-d43fb76422d8?folderId=65c21653-43bd-42a6-ad62-1301361c5d89'
       }
     ]
   },
-  { label: 'Разработка', name: 'Струнина Яна', icon: 'development' }
+  {
+    label: 'Разработка',
+    name: 'Струнина Яна',
+    icon: 'development',
+    links: [
+      {
+        title: 'Проект',
+        href: 'https://project.saby.ru/uuid/01a03de6-d338-7226-a8f8-192d21fadad2/page/project-main'
+      }
+    ]
+  }
 ];
 
 const mobileScene = canvas.querySelector('.mobile-scene');
@@ -503,7 +605,7 @@ const frame = DemoFrame.mount({
   },
   device: 'monitor',
   devices: [
-    { id: 'phone', label: 'МП', size: '360x812', name: 'телефон' },
+    { id: 'phone', label: 'МП', size: '375x812', name: 'телефон' },
     { id: 'monitor', label: 'Web', size: '1600x900', name: 'монитор' }
   ],
   onDevice(id) {
@@ -515,7 +617,6 @@ const frame = DemoFrame.mount({
     canvas.classList.add('is-mobile');
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
   },
-  links: [{ title: 'Эксперименты', href: './experiments/index.html' }],
   team
 });
 
@@ -537,9 +638,9 @@ frame.panel.setAttribute('aria-label', 'Системная область');
 for (const button of frame.panel.querySelectorAll('.df-device')) {
   button.textContent = button.getAttribute('aria-label');
 }
-const scenarioCard = document.createElement('div');
-scenarioCard.className = 'df-card df-card--scen';
 const panelOptions = document.getElementById('demo-panel-options-template').content.cloneNode(true);
+const standardMode = panelOptions.querySelector('input[name="demo-mode"][value="standard"]');
+const locationGroup = panelOptions.querySelector('.demo-location-group');
 const hintsSwitch = panelOptions.querySelector('.demo-hints-switch');
 frame.panel.querySelector('.df-devices').append(hintsSwitch);
 hintsSwitch.addEventListener('pointerdown', event => {
@@ -550,8 +651,8 @@ hintsSwitch.addEventListener('pointerdown', event => {
 });
 const editorTextSwitch = panelOptions.querySelector('#demo-editor-text');
 const appliedEditorText = { tasks: false, sabydoc: false, messages: false, 'messages-long': false };
-scenarioCard.append(panelOptions);
-frame.panel.querySelector('.df-panel__top').append(scenarioCard);
+const panelTop = frame.panel.querySelector('.df-panel__top');
+panelTop.append(panelOptions);
 const mobileCard = document.createElement('div');
 mobileCard.className = 'df-card df-card--scen demo-mobile-options';
 mobileCard.innerHTML = `
@@ -562,24 +663,13 @@ mobileCard.innerHTML = `
   <div class="df-options"><div class="df-radio is-on" role="radio" aria-checked="true" aria-readonly="true">
     <span class="df-radio__box"></span><span class="df-radio__text">Отправка голосового сообщения</span>
   </div></div>`;
-scenarioCard.after(mobileCard);
-
-const unifiedVariants = scenarioCard.querySelector('.demo-window-variants');
-const unifiedVariantGroup = unifiedVariants.querySelector('#demo-unified-variant-options');
-const unifiedVariantToggle = unifiedVariants.querySelector('.demo-window-variants__toggle');
-unifiedVariantToggle.addEventListener('click', () => {
-  const expanded = unifiedVariantGroup.hidden;
-  unifiedVariantGroup.hidden = !expanded;
-  unifiedVariantToggle.setAttribute('aria-expanded', String(expanded));
-});
+panelTop.append(mobileCard);
 
 function selectUnifiedVariant() {
-  const variant = unifiedVariantGroup.querySelector('input:checked').value;
   for (const options of insertOptions) {
-    options.hidden = options.dataset.unifiedVariant !== variant || Boolean(options.closest('[data-text-only]'));
+    options.hidden = options.dataset.unifiedVariant !== 'primary-secondary' || Boolean(options.closest('[data-text-only]'));
   }
 }
-unifiedVariantGroup.addEventListener('change', selectUnifiedVariant);
 selectUnifiedVariant();
 
 function setSabydocState(focus = false) {
@@ -598,7 +688,7 @@ sabydocFrame.addEventListener('load', () => {
 });
 
 function applyEditorText(location, focus = false) {
-  const withText = editorTextSwitch.checked;
+  const withText = isMaximum() || editorTextSwitch.checked;
   appliedEditorText[location] = withText;
 
   if (location === 'sabydoc') {
@@ -617,8 +707,9 @@ function applyEditorText(location, focus = false) {
   }
 
   const field = inMessages ? messagesEditor : dictationTranscript;
-  field.value = withText ? sampleText : '';
-  const caret = withText ? sampleOpening.length : 0;
+  const initialText = withText ? sampleText : '';
+  field.value = isMaximum() ? `${initialText}\n` : initialText;
+  const caret = isMaximum() ? field.value.length : withText ? sampleOpening.length : 0;
   field.setSelectionRange(caret, caret);
   if (inMessages) resizeMessagesEditor();
   else resizeDescription();
@@ -728,7 +819,6 @@ stage.addEventListener('input', event => {
   if (event.target.matches('.dictation-transcript')) resizeDescription();
 });
 
-const locationGroup = scenarioCard.querySelector('[aria-labelledby="demo-location-title"]');
 const stagePlaceholder = stage.querySelector('.demo-stage__placeholder');
 const search = stage.querySelector('.scene-search--autocomplete');
 const searchField = search.querySelector('.scene-search__field');
@@ -1120,17 +1210,37 @@ inputFieldWindow.querySelector('.voice-window__input-confirm').addEventListener(
 });
 
 inputField.addEventListener('input', resizeInputField);
+inputFieldEditor.querySelector('.scene-input-microphone').addEventListener('click', openInputFieldWindow);
 inputFieldDismiss.addEventListener('click', () => {
   closeInputFieldWindow();
   inputField.focus({ preventScroll: true });
 });
 
 document.addEventListener('keydown', event => {
-  if (stage.dataset.location !== 'input-field' || !event.ctrlKey || !event.shiftKey ||
+  if (stage.inert || !event.ctrlKey || !event.shiftKey ||
       event.altKey || event.metaKey || event.code !== 'KeyC') return;
 
-  event.preventDefault();
-  openInputFieldWindow();
+  switch (stage.dataset.location) {
+    case 'tasks':
+      event.preventDefault();
+      openUnifiedWindow(taskTarget);
+      break;
+    case 'messages':
+    case 'messages-long':
+      event.preventDefault();
+      if (messagesWindow.hidden) messagesMicrophone.click();
+      break;
+    case 'sabydoc':
+      event.preventDefault();
+      if (sabydocVoiceWindow.hidden) {
+        sabydocFrame.contentWindow.postMessage({ type: 'sabydoc-voice-request' }, sabydocOrigin);
+      }
+      break;
+    case 'input-field':
+      event.preventDefault();
+      openInputFieldWindow();
+      break;
+  }
 });
 
 function updateMessagesSend() {
@@ -1143,7 +1253,8 @@ function setMessagesWindowOpen(open) {
   const hideScene = !audio;
   messagesWindow.hidden = !open;
   messagesHistory.hidden = messagesBody.hidden || !messagesHistory.childElementCount;
-  messagesRestart.hidden = open || messagesHistory.hidden;
+  const history = stage.dataset.location === 'messages-long' ? longMessagesHistory : messagesHistory;
+  messagesRestart.hidden = open || hideScene || !history.childElementCount;
   messagesVoiceDraft.hidden = hideScene || !hasMessagesAudio;
   messagesComposer.hidden = hideScene;
   if (hideScene) stage.style.removeProperty('--messages-long-composer-growth');
@@ -1249,12 +1360,14 @@ function appendSentMessage(history, message) {
   const time = message.querySelector('.messages-sent__time');
   time.dateTime = now.toISOString();
   time.textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  if (history === longMessagesHistory) lastMessageObserver.disconnect();
   history.append(message);
   history.hidden = false;
   if (history === messagesHistory) {
     stage.style.setProperty('--messages-composer-offset', `${history.offsetHeight}px`);
   }
   history.scrollTop = history.scrollHeight;
+  if (history === longMessagesHistory) lastMessageObserver.observe(message);
 }
 
 function sendMessagesDraft() {
@@ -1315,11 +1428,15 @@ function sendMessagesVoiceDraft(history) {
 const selectMessagesOutput = bindVoiceInsertion(messagesWindow, insertMessagesText, insertMessagesAudio);
 messagesSend.addEventListener('click', sendMessagesDraft);
 messagesRestart.addEventListener('click', () => {
-  messagesHistory.replaceChildren();
-  delete messagesHistory.dataset.day;
-  stage.style.removeProperty('--messages-composer-offset');
+  const location = stage.dataset.location;
+  const history = location === 'messages-long' ? longMessagesHistory : messagesHistory;
+  if (history === longMessagesHistory) lastMessageObserver.disconnect();
+  history.replaceChildren();
+  history.hidden = true;
+  delete history.dataset.day;
+  if (history === messagesHistory) stage.style.removeProperty('--messages-composer-offset');
 
-  applyEditorText('messages', true);
+  applyEditorText(location, true);
 });
 messagesComposer.addEventListener('focusin', event => {
   if (event.target.matches('.messages-editor')) messageTarget = event.target;
@@ -1363,7 +1480,9 @@ messagesWindow.querySelector('.voice-window__skip').addEventListener('click', ()
 messagesWindow.querySelector('.voice-window__input-confirm').addEventListener('click', insertMessagesText);
 
 function selectLocation() {
-  const location = locationGroup.querySelector('input[name="demo-location"]:checked').value;
+  const location = stage.dataset.mode === 'states'
+    ? 'states'
+    : locationGroup.querySelector('input[name="demo-location"]:checked').value;
   const previousLocation = stage.dataset.location;
   const showTasks = location === 'tasks';
   const showSabydoc = location === 'sabydoc';
@@ -1387,7 +1506,7 @@ function selectLocation() {
   }
   stage.dataset.location = location;
   stage.toggleAttribute('data-placeholder', showPlaceholder);
-  stagePlaceholder.textContent = showPlaceholder ? 'Макет готовится' : '';
+  stagePlaceholder.textContent = showPlaceholder && location !== 'states' ? 'Макет готовится' : '';
   sabydocFrame.hidden = !showSabydoc;
   if (showSabydoc && !sabydocFrame.hasAttribute('src')) sabydocFrame.src = sabydocFrame.dataset.src;
   taskBody.hidden = !showTasks;
@@ -1412,10 +1531,9 @@ function selectLocation() {
     }
   }
   editorTextSwitch.closest('label').hidden = !showEditorOptions;
-  if (showEditorOptions && appliedEditorText[location] !== editorTextSwitch.checked) {
+  if (showEditorOptions && (isMaximum() || appliedEditorText[location] !== editorTextSwitch.checked)) {
     applyEditorText(location);
   }
-  unifiedVariants.hidden = !showTasks && !showMessagesComposer;
 
   if (!showTasks) {
     closeUnifiedWindow();
@@ -1425,8 +1543,24 @@ function selectLocation() {
   if (showInputField) inputField.focus({ preventScroll: true });
 }
 
+panelTop.addEventListener('change', event => {
+  if (event.target.name !== 'demo-mode') return;
+  stage.dataset.mode = event.target.value;
+  locationGroup.hidden = event.target.value === 'maximum';
+  if (event.target.value === 'states') {
+    locationGroup.querySelector('input[name="demo-location"]:checked').checked = false;
+  } else {
+    locationGroup.querySelector('input[value="tasks"]').checked = true;
+  }
+  closeUnifiedWindow();
+  selectLocation();
+  if (isMaximum()) openUnifiedWindow(dictationTranscript, true);
+});
+
 locationGroup.addEventListener('change', event => {
   if (event.target.name !== 'demo-location') return;
+  standardMode.checked = true;
+  stage.dataset.mode = standardMode.value;
   selectLocation();
   if (event.target.value === 'messages-long') {
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
@@ -1446,7 +1580,20 @@ const audioLayoutResize = new ResizeObserver(() => {
   if (taskClips.length) resizeDescription();
 });
 
-new ResizeObserver(resizeLongMessagesComposer).observe(messagesComposer);
+function alignMessagesRestart() {
+  const last = longMessagesHistory.lastElementChild;
+  if (!last || stage.dataset.location !== 'messages-long' || messagesComposer.hidden) return;
+  const composer = messagesComposer.getBoundingClientRect();
+  const scale = composer.width / messagesComposer.offsetWidth;
+  if (scale) messagesRestart.style.setProperty('--last-message-top', `${(last.getBoundingClientRect().top - composer.top) / scale}px`);
+}
+
+const lastMessageObserver = new ResizeObserver(alignMessagesRestart);
+longMessagesHistory.addEventListener('scroll', alignMessagesRestart);
+new ResizeObserver(() => {
+  resizeLongMessagesComposer();
+  alignMessagesRestart();
+}).observe(messagesComposer);
 new ResizeObserver(() => {
   if (!messagesHistory.hidden) stage.style.setProperty('--messages-composer-offset', `${messagesHistory.offsetHeight}px`);
 }).observe(messagesHistory);

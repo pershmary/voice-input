@@ -60,6 +60,12 @@
   }
 
   document.addEventListener('selectionchange', rememberSelection);
+  document.addEventListener('keydown', event => {
+    if (window.parent === window || !event.ctrlKey || !event.shiftKey ||
+        event.altKey || event.metaKey || event.code !== 'KeyC') return;
+    event.preventDefault();
+    open();
+  });
   for (const button of [microphone, floatingMicrophone]) {
     if (!button) continue;
     button.setAttribute('aria-expanded', 'false');
@@ -67,8 +73,9 @@
     button.addEventListener('click', open);
   }
   window.addEventListener('message', event => {
-    if (event.source !== window.parent || event.origin !== parentOrigin ||
-        event.data?.type !== 'sabydoc-voice-close' || !insertionRange) return;
+    if (event.source !== window.parent || event.origin !== parentOrigin) return;
+    if (event.data?.type === 'sabydoc-voice-request') return open();
+    if (event.data?.type !== 'sabydoc-voice-close' || !insertionRange) return;
     const { text, restoreFocus } = event.data;
     const range = insertionRange;
     insertionRange = null;
