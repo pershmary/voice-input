@@ -284,6 +284,7 @@ body {
   height: 18px;
 }
 
+.demo-mode__row,
 .demo-location-group__heading {
   display: flex;
   align-items: center;
@@ -389,9 +390,6 @@ body {
 }
 
 .demo-hints-switch {
-  align-self: center;
-  margin-inline-start: auto;
-  margin-inline-end: 8px;
   color: var(--text-text-color);
   font-size: var(--font-font-size-font-size_m);
 }

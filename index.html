@@ -31,18 +31,20 @@
 </head>
 <body>
   <template id="demo-panel-options-template">
-    <label class="demo-panel-option demo-panel-switch demo-panel-switch--small demo-hints-switch">
-      <input type="checkbox" role="switch" id="demo-hints" checked>
-      <span class="demo-panel-switch__track" aria-hidden="true"></span>
-      <span>Подсказки</span>
-    </label>
     <div class="df-card df-card--scen demo-mode" role="radiogroup" aria-label="Режим демонстрации">
       <div class="df-options">
-        <label class="demo-panel-option">
-          <input type="radio" name="demo-mode" value="standard" checked>
-          <span class="df-radio__box" aria-hidden="true"></span>
-          <span class="df-radio__text">Типовое</span>
-        </label>
+        <div class="demo-mode__row">
+          <label class="demo-panel-option">
+            <input type="radio" name="demo-mode" value="standard" checked>
+            <span class="df-radio__box" aria-hidden="true"></span>
+            <span class="df-radio__text">Типовое</span>
+          </label>
+          <label class="demo-panel-option demo-panel-switch demo-panel-switch--small demo-hints-switch">
+            <input type="checkbox" role="switch" id="demo-hints" checked>
+            <span class="demo-panel-switch__track" aria-hidden="true"></span>
+            <span>Подсказки</span>
+          </label>
+        </div>
         <label class="demo-panel-option">
           <input type="radio" name="demo-mode" value="maximum">
           <span class="df-radio__box" aria-hidden="true"></span>
@@ -375,36 +377,40 @@
       <textarea class="dictation-transcript dictation-transcript--after-audio" id="description-after-audio" rows="1" aria-label="Описание после аудио" data-task-editor hidden></textarea>
       <div class="editor-audio-panel" data-task-editor></div>
       <template id="audio-widget-menu-template">
-        <div class="audio-widget-menu" role="menu" aria-label="Команды аудио" hidden>
-          <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="emoji" tabindex="-1">
-            <img class="audio-widget-menu__icon" src="assets/voice-toolbar/audio-menu-emoji.svg" width="24" height="24" alt="">
-            Эмодзи
-          </button>
-          <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="insert-widget" tabindex="-1">
-            <span class="audio-widget-menu__icon" aria-hidden="true">&#xE6D3;</span>
-            Добавить виджет
-            <span class="audio-widget-menu__arrow" aria-hidden="true">&#xE9AB;</span>
-          </button>
-          <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="cut" tabindex="-1">
-            <span class="audio-widget-menu__icon" aria-hidden="true">&#xE969;</span>
-            Вырезать
-          </button>
-          <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="copy" tabindex="-1">
-            <span class="audio-widget-menu__icon" aria-hidden="true">&#xE6FD;</span>
-            Скопировать
-          </button>
-          <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="paste" tabindex="-1">
-            <span class="audio-widget-menu__icon" aria-hidden="true">&#xE9A1;</span>
-            Вставить
-          </button>
-          <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="duplicate" tabindex="-1">
-            <img class="audio-widget-menu__icon" src="assets/voice-toolbar/audio-menu-duplicate.svg" width="24" height="24" alt="">
-            Дублировать
-          </button>
-          <button type="button" class="audio-widget-menu__item audio-widget-menu__item--delete" role="menuitem" data-audio-command="delete">
-            <span class="audio-widget-menu__icon" aria-hidden="true">&#xEB72;</span>
-            Удалить
-          </button>
+        <div class="audio-widget-menu" hidden>
+          <div class="audio-widget-menu__items" role="menu" aria-label="Команды аудио">
+            <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="emoji" tabindex="-1">
+              <img class="audio-widget-menu__icon" src="assets/voice-toolbar/audio-menu-emoji.svg" width="24" height="24" alt="">
+              Эмодзи
+            </button>
+            <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="insert-widget" tabindex="-1">
+              <span class="audio-widget-menu__icon" aria-hidden="true">&#xE6D3;</span>
+              Добавить виджет
+              <span class="audio-widget-menu__arrow" aria-hidden="true">&#xE9AB;</span>
+            </button>
+            <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="cut" tabindex="-1">
+              <span class="audio-widget-menu__icon" aria-hidden="true">&#xE969;</span>
+              Вырезать
+            </button>
+            <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="copy" tabindex="-1">
+              <span class="audio-widget-menu__icon" aria-hidden="true">&#xE6FD;</span>
+              Скопировать
+            </button>
+            <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="paste" tabindex="-1">
+              <span class="audio-widget-menu__icon" aria-hidden="true">&#xE9A1;</span>
+              Вставить
+            </button>
+            <button type="button" class="audio-widget-menu__item" role="menuitem" data-audio-command="duplicate" tabindex="-1">
+              <span class="audio-widget-menu__icon" aria-hidden="true">&#xE669;</span>
+              Дублировать
+            </button>
+            <button type="button" class="audio-widget-menu__item audio-widget-menu__item--delete" role="menuitem" data-audio-command="delete">
+              <span class="audio-widget-menu__icon" aria-hidden="true">&#xEB72;</span>
+              Удалить
+            </button>
+          </div>
+          <button type="button" class="audio-widget-menu__close close-button close-button--external" aria-label="Закрыть меню"><img src="assets/voice-toolbar/audio-menu-close.svg" width="12" height="12" alt=""></button>
+          <div class="reaction-picker reaction-picker--popup" role="group" aria-label="Выбор реакции" hidden></div>
         </div>
       </template>
       <template id="editor-audio-template">

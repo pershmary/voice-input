@@ -212,8 +212,21 @@ function createAudioWidgetMenu() {
   const template = document.getElementById('audio-widget-menu-template');
   const menu = template.content.firstElementChild.cloneNode(true);
   const emojiCommand = menu.querySelector('[data-audio-command="emoji"]');
-  const emojiIcon = emojiCommand.querySelector('img');
+  const picker = menu.querySelector('.reaction-picker');
+  const reactions = initReactionPicker(picker, emojiPanel, {
+    onSelect(emoji) {
+      context.reaction.setSelection(emoji);
+      close(true);
+    },
+    onEscape() {
+      hideReactions();
+      emojiCommand.focus({ preventScroll: true });
+    }
+  });
+  emojiCommand.setAttribute('aria-expanded', 'false');
   const deleteCommand = menu.querySelector('[data-audio-command="delete"]');
+  const closeButton = menu.querySelector('.audio-widget-menu__close');
+  closeButton.addEventListener('click', () => close(true));
   for (const command of menu.querySelectorAll('[data-audio-command]')) {
     if (command === emojiCommand || command === deleteCommand) continue;
     command.setAttribute('aria-disabled', 'true');
@@ -222,8 +235,14 @@ function createAudioWidgetMenu() {
 
   let context;
 
+  function hideReactions() {
+    reactions.close();
+    emojiCommand.setAttribute('aria-expanded', 'false');
+  }
+
   function close(restoreFocus = false) {
     const widget = context?.widget;
+    hideReactions();
     context = undefined;
     menu.hidden = true;
     if (restoreFocus) widget?.focus({ preventScroll: true });
@@ -232,9 +251,11 @@ function createAudioWidgetMenu() {
   emojiCommand.addEventListener('click', () => {
     const current = context;
     if (!current) return;
-    const referenceRect = emojiIcon.getBoundingClientRect();
-    close();
-    current.reaction.open(referenceRect);
+    reactions.setSelection(current.reaction.getSelection());
+    emojiCommand.setAttribute('aria-expanded', 'true');
+    reactions.openAt();
+    const rect = menu.getBoundingClientRect();
+    picker.toggleAttribute('data-left', rect.right + picker.offsetWidth > window.innerWidth && rect.left >= picker.offsetWidth);
   });
 
   deleteCommand.addEventListener('click', () => {
@@ -262,7 +283,8 @@ function createAudioWidgetMenu() {
     context = { widget, reaction, remove };
     menu.hidden = false;
     const edge = 8;
-    const left = Math.max(edge, Math.min(event.clientX, window.innerWidth - menu.offsetWidth - edge));
+    const maxLeft = window.innerWidth - menu.offsetWidth - closeButton.offsetWidth / 2 - edge;
+    const left = Math.max(edge, Math.min(event.clientX, maxLeft));
     const top = Math.max(edge, Math.min(event.clientY, window.innerHeight - menu.offsetHeight - edge));
     menu.style.left = `${left}px`;
     menu.style.top = `${top}px`;
@@ -423,6 +445,7 @@ function removeUnifiedAudio(clip, focus = true) {
   const index = taskClips.indexOf(clip);
   if (index < 0) return;
   const before = index ? taskClips[index - 1].after : dictationTranscript;
+  before.value += clip.lineBreak;
   const caret = before.value.length;
   before.value += clip.after.value;
   before.setSelectionRange(caret, caret);
@@ -462,8 +485,10 @@ function insertUnifiedAudio() {
   const index = taskClips.findIndex(item => item.after === taskTarget) + 1;
   taskClips.splice(index, 0, clip);
   const caret = taskTarget.selectionStart;
+  const before = taskTarget.value.slice(0, caret);
+  clip.lineBreak = before.endsWith('\n') ? '\n' : '';
   clip.after.value = taskTarget.value.slice(caret);
-  taskTarget.value = taskTarget.value.slice(0, caret);
+  taskTarget.value = before.slice(0, caret - clip.lineBreak.length);
   clip.after.hidden = false;
   stage.classList.add('demo-stage--inline-audio');
   clip.audio.show(emoji, isMaximum());
@@ -599,7 +624,7 @@ const frame = DemoFrame.mount({
   panelWidth: 280,
   head: {
     title: 'Голосовой ввод',
-    version: '27.хххх',
+    version: '27.1100',
     status: 'Устный ок 20.11.26',
     href: 'http://axure.tensor.ru/StandardsV8/guidelines.html'
   },
@@ -642,7 +667,6 @@ const panelOptions = document.getElementById('demo-panel-options-template').cont
 const standardMode = panelOptions.querySelector('input[name="demo-mode"][value="standard"]');
 const locationGroup = panelOptions.querySelector('.demo-location-group');
 const hintsSwitch = panelOptions.querySelector('.demo-hints-switch');
-frame.panel.querySelector('.df-devices').append(hintsSwitch);
 hintsSwitch.addEventListener('pointerdown', event => {
   const focused = document.activeElement;
   if (event.button === 0 && stage.contains(focused) && focused.matches('input[type="text"], textarea')) {

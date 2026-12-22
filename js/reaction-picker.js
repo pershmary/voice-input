@@ -164,7 +164,7 @@ function initReactionPicker(picker, emojiPanel, { onSelect, onEscape } = {}) {
   function openAt(referenceRect) {
     picker.toggleAttribute('data-expanded', reactionOrder.findIndex(([emoji]) => emoji === selected) >= compactReactionCount);
     picker.hidden = false;
-    placeReactionPopup(picker, referenceRect, choices.firstElementChild);
+    if (referenceRect) placeReactionPopup(picker, referenceRect, choices.firstElementChild);
     const active = picker.querySelector('[aria-pressed="true"]');
     (active ?? choices.firstElementChild).focus({ preventScroll: true });
   }
