@@ -161,15 +161,51 @@ function initReactionPicker(picker, emojiPanel, { onSelect, onEscape } = {}) {
     }
   });
 
-  function openAt(referenceRect) {
+  let getToolbarAnchor;
+
+  function fitToStage() {
+    picker.style.translate = '';
+    const boundary = picker.closest('.demo-stage, .mobile-scene') ?? document.getElementById('demo-stage');
+    if (getToolbarAnchor) {
+      const toolbarAnchor = getToolbarAnchor();
+      const bounds = boundary?.getBoundingClientRect();
+      const edge = 8;
+      const left = Math.max(0, bounds?.left ?? 0) + edge;
+      const top = Math.max(0, bounds?.top ?? 0) + edge;
+      const right = Math.min(document.documentElement.clientWidth, bounds?.right ?? Infinity) - edge;
+      const bottom = Math.min(document.documentElement.clientHeight, bounds?.bottom ?? Infinity) - edge;
+      picker.style.left = '0px';
+      picker.style.top = '0px';
+      const rect = picker.getBoundingClientRect();
+      const first = choices.firstElementChild.getBoundingClientRect();
+      const x = toolbarAnchor.centerX - (first.left + first.width / 2 - rect.left);
+      picker.style.left = `${Math.max(left, Math.min(x, right - rect.width)) - rect.left}px`;
+      picker.style.top = `${Math.max(top, Math.min(toolbarAnchor.top, bottom - rect.height)) - rect.top}px`;
+      return;
+    }
+    if (!boundary) return;
+    const overflow = picker.getBoundingClientRect().right - boundary.getBoundingClientRect().right;
+    if (overflow > 0) picker.style.translate = `-${overflow}px`;
+  }
+
+  const resizeObserver = new ResizeObserver(fitToStage);
+
+  function openAt(referenceRect, getAnchor) {
+    getToolbarAnchor = getAnchor;
     picker.toggleAttribute('data-expanded', reactionOrder.findIndex(([emoji]) => emoji === selected) >= compactReactionCount);
     picker.hidden = false;
+    picker.style.translate = '';
     if (referenceRect) placeReactionPopup(picker, referenceRect, choices.firstElementChild);
+    fitToStage();
+    resizeObserver.observe(picker);
+    window.addEventListener('resize', fitToStage);
     const active = picker.querySelector('[aria-pressed="true"]');
     (active ?? choices.firstElementChild).focus({ preventScroll: true });
   }
 
   function close() {
+    resizeObserver.disconnect();
+    window.removeEventListener('resize', fitToStage);
     if (picker.hasAttribute('data-panel-open')) emojiPanel.close(false);
     picker.hidden = true;
   }
@@ -217,9 +253,9 @@ function bindReactionControl(trigger, icon, showSelection, focusTarget = () => t
     showSelection(emoji);
   }
 
-  function open(referenceRect = icon.getBoundingClientRect()) {
+  function open({ getAnchor } = {}) {
     trigger.setAttribute('aria-expanded', 'true');
-    reactionPicker.openAt(referenceRect);
+    reactionPicker.openAt(getAnchor ? null : icon.getBoundingClientRect(), getAnchor);
   }
 
   trigger.addEventListener('click', () => {

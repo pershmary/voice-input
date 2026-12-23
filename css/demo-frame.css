@@ -577,7 +577,6 @@ body {
   cursor: default;
 }
 
-.voice-window[data-text-only] .voice-window__paused-play,
 .voice-window[data-text-only] .voice-window__reaction-anchor,
 .voice-window:not([data-text-only]) .voice-window__input-confirm {
   display: none;
@@ -805,10 +804,6 @@ body {
   padding-bottom: var(--transcript-margin);
 }
 
-.voice-window--variants[data-text-only] .voice-window__audio {
-  padding-right: 0;
-}
-
 .voice-window--variants[data-text-only] .voice-window__transcript {
   padding-block: var(--offset-offset_xs);
 }
@@ -857,7 +852,6 @@ body {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding-left: 2px;
 }
 
 .voice-window__playback > .btn {
@@ -899,26 +893,9 @@ body {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  margin-inline: 2px;
+  margin-left: 4px;
   pointer-events: none;
   background: color-mix(in srgb, var(--background-contrast-info_color) 15%, transparent);
-}
-
-.voice-window:not([data-recording-paused]) .voice-window__paused-play:disabled {
-  /* Компенсируем ширину кнопки, левый отступ и зазор между кнопками. */
-  margin-right: -34px;
-  opacity: 0;
-  visibility: hidden;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .voice-window__paused-play.btn:disabled {
-    transition: opacity 200ms ease, margin-right 200ms ease, visibility 200ms;
-  }
-
-  .voice-window__insert-options[data-unified-variant="primary-secondary"] {
-    transition: margin-left 200ms ease;
-  }
 }
 
 .voice-window__insert-options:not([hidden]) {
@@ -930,7 +907,7 @@ body {
   white-space: nowrap;
 }
 
-.voice-window[data-recording-paused] [data-unified-variant="primary-secondary"] {
+.voice-window__insert-options[data-unified-variant="primary-secondary"] {
   margin-left: 40px;
 }
 

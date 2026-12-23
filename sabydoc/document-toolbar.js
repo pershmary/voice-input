@@ -6,13 +6,13 @@
   const title = document.querySelector('.doc-title');
   const appBar = document.querySelector('.app-toolbar');
   let savedRange = null, backward = false, dragging = false, frame = 0;
-  let dismissed = false, sameLineClick = false, recording = false;
+  let dismissed = false, repeatedClick = false, recording = false;
   const documentIcon = label => document.querySelector('.app-toolbar [aria-label="' + label + '"] svg').outerHTML;
 
   function selectionRange() {
     if (title.contains(document.activeElement)) return null;
     const sel = window.getSelection();
-    if (!sel.rangeCount || (sel.isCollapsed && !sameLineClick)) return null;
+    if (!sel.rangeCount || (sel.isCollapsed && !repeatedClick)) return null;
     const range = sel.getRangeAt(0);
     if (!editor.contains(range.startContainer) || !editor.contains(range.endContainer)) return null;
     // Редактирование ячеек и их тулбары остаются внутри компонента таблицы.
@@ -143,21 +143,25 @@
     if (!range || !savedRange || range.compareBoundaryPoints(Range.START_TO_START, savedRange) !== 0 || range.compareBoundaryPoints(Range.END_TO_END, savedRange) !== 0) dismissed = false;
     schedule();
   });
-  let lineBeforePress;
-  function focusedLine() {
+  let lastClick;
+  function focusedPosition() {
     const selection = window.getSelection();
-    return document.activeElement === editor && selection.rangeCount
-      ? editor.caretLine(selection.getRangeAt(0)) : null;
+    if (document.activeElement !== editor || !selection.isCollapsed ||
+        !editor.contains(selection.anchorNode)) return null;
+    return { node: selection.anchorNode, offset: selection.anchorOffset };
   }
-  function resetLine() {
-    lineBeforePress = null;
-    sameLineClick = false;
+  function matchesLastClick(position) {
+    return Boolean(position && position.node === lastClick?.node && position.offset === lastClick.offset);
+  }
+  function resetClick() {
+    lastClick = null;
+    repeatedClick = false;
     schedule();
   }
   editor.addEventListener('click', () => {
-    const line = focusedLine();
-    sameLineClick = Boolean(line && lineBeforePress?.block === line.block && lineBeforePress.index === line.index);
-    lineBeforePress = null;
+    const position = focusedPosition();
+    repeatedClick = matchesLastClick(position);
+    lastClick = repeatedClick ? null : position;
     schedule();
   });
   editor.addEventListener('voice-recording', event => {
@@ -167,12 +171,12 @@
       toolbar.hide();
     }
   });
-  editor.addEventListener('keydown', resetLine);
-  editor.addEventListener('blur', resetLine);
+  editor.addEventListener('keydown', resetClick);
+  editor.addEventListener('blur', resetClick);
   editor.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
-    lineBeforePress = toolbar.el.hidden ? focusedLine() : null;
-    sameLineClick = false;
+    if (!toolbar.el.hidden || !matchesLastClick(focusedPosition())) lastClick = null;
+    repeatedClick = false;
     dragging = true;
     dismissed = false;
     schedule();
@@ -181,6 +185,7 @@
   document.addEventListener('pointercancel', () => { dragging = false; schedule(); });
   document.addEventListener('pointerdown', e => {
     if (!editor.contains(e.target) && !toolbar.el.contains(e.target)) {
+      lastClick = null;
       dismissed = true;
       schedule();
     }
@@ -193,7 +198,7 @@
       schedule();
     }
   });
-  editor.addEventListener('input', resetLine);
+  editor.addEventListener('input', resetClick);
   window.addEventListener('scroll', schedule, true);
   window.addEventListener('resize', schedule);
 })();

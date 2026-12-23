@@ -25,6 +25,12 @@ function bindAudioWidgetSelection(widget, remove, isSelectable) {
     remove();
   });
 
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !widget.hasAttribute('data-audio-selected')) return;
+    clearSelection();
+    if (widget.contains(document.activeElement)) widget.focus({ preventScroll: true });
+  });
+
   document.addEventListener('click', event => {
     if (!widget.contains(event.target)) clearSelection();
   });

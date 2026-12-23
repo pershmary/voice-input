@@ -38,6 +38,47 @@
     }, localFile ? '*' : parentOrigin);
   }
 
+  let audioCount = 0;
+
+  function insertAudio({ emoji }, range) {
+    const host = document.createElement('div');
+    host.className = 'doc-audio';
+    host.contentEditable = 'false';
+    const clip = mountDemoAudio(host, 'document-audio-' + ++audioCount, () => {
+      DocumentHistory.change(() => {
+        const next = host.nextSibling;
+        host.remove();
+        editor.focus({ preventScroll: true });
+        if (next) getSelection().collapse(next, 0);
+      });
+    });
+    clip.show(emoji);
+
+    DocumentHistory.change(() => {
+      range.deleteContents();
+      const node = range.startContainer;
+      const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+      const line = element.closest('p, h1, h2, h3, h4, h5, h6, div');
+      const after = document.createElement('p');
+      if (line && editor.contains(line)) {
+        const tail = range.cloneRange();
+        tail.setEnd(line, line.childNodes.length);
+        after.append(tail.extractContents());
+        line.after(host, after);
+        if (!line.textContent && !line.querySelector('img, [contenteditable="false"]')) line.remove();
+      } else {
+        range.insertNode(host);
+        host.after(after);
+      }
+      if (!after.hasChildNodes() || (!after.textContent && !after.querySelector('br, img'))) {
+        after.append(document.createElement('br'));
+      }
+      getSelection().collapse(after, 0);
+    });
+    rememberSelection();
+    host.scrollIntoView({ block: 'nearest' });
+  }
+
   function insert(text, range) {
     const lineSelector = 'p, div, li, h1, h2, h3, h4, h5, h6';
     const blockFor = node => {
@@ -76,7 +117,7 @@
     if (event.source !== window.parent || event.origin !== parentOrigin) return;
     if (event.data?.type === 'sabydoc-voice-request') return open();
     if (event.data?.type !== 'sabydoc-voice-close' || !insertionRange) return;
-    const { text, restoreFocus } = event.data;
+    const { text, audio, restoreFocus } = event.data;
     const range = insertionRange;
     insertionRange = null;
     setRecording(false);
@@ -85,6 +126,7 @@
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    if (text) insert(text, range);
+    if (audio) insertAudio(audio, range);
+    else if (text) insert(text, range);
   });
 })();

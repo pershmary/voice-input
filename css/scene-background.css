@@ -439,7 +439,7 @@
 .demo-stage[data-location="search-standard"]:has(.scene-search--standard[data-voice-query]) .scene-search-standard-results,
 .demo-stage[data-location="search-standard"]:has(.scene-search--standard:not([data-voice-query]) .scene-search__field:not(:placeholder-shown)) .scene-search-standard-no-results,
 .demo-stage[data-location="search-standard"] .scene-search--standard,
-.demo-stage[data-location="search-autocomplete"] .scene-search-background,
+.demo-stage:is([data-location="search-autocomplete"], [data-location="messages"], [data-location="messages-long"]) .scene-search-background,
 .demo-stage[data-location="search-autocomplete"] .scene-search--autocomplete,
 .demo-stage[data-location="search-directory"] :is(.scene-search-directory-background, .scene-search--directory) {
   display: block;
@@ -448,6 +448,189 @@
 .demo-stage:is([data-location="search-autocomplete"], [data-location="search-standard"], [data-location="search-directory"]) .scene-background {
   display: none;
 }
+
+.demo-stage:is([data-location="messages"], [data-location="messages-long"]) .scene-background {
+  background: transparent;
+}
+
+.demo-stage:is([data-location="messages"], [data-location="messages-long"]) :is(.scene-background__navigation, .scene-background__workspace) {
+  display: none;
+}
+
+.demo-stage:is([data-location="messages"], [data-location="messages-long"]):has(.messages-close[hidden]) .scene-background {
+  display: none;
+}
+
+.demo-stage:has(.messages-close:not([hidden]))::after {
+  content: "";
+  position: absolute;
+  inset: 0 52px 0 auto;
+  z-index: 1;
+  width: 2px;
+  background: #eee;
+  pointer-events: none;
+}
+
+.messages-tools {
+  position: absolute;
+  top: 7px;
+  right: 10px;
+}
+
+.messages-tools:has(.messages-close[hidden]) {
+  display: none;
+}
+
+.scene-background__tools .close-button:not(:hover)::before {
+  content: none;
+}
+
+.scene-background__tools .close-button:hover img {
+  display: none;
+}
+
+.scene-background__tools--tasks :is(.btn, .close-button) {
+  pointer-events: auto;
+}
+
+.scene-background__tools .btn,
+.scene-background__tools--tasks .close-button {
+  cursor: default;
+}
+
+.dialog-list {
+  position: absolute;
+  inset: 78px 52px 0 502px;
+  padding-top: 5px;
+  overflow: hidden;
+  border-radius: 8px 8px 0 0;
+  background: white;
+}
+
+/* Skip the screenshot's top padding and mask its rounded corners. */
+.dialog-list::after {
+  content: "";
+  display: block;
+  height: 100%;
+  clip-path: inset(3px 0 0);
+  background: url("../assets/scene/search-autocomplete.png?v=2") -502px -83px no-repeat;
+}
+
+.dialog-preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 12px 3px 21px;
+  border: 0;
+  background: white;
+  color: var(--text-secondary_text-color);
+  font: inherit;
+  font-size: 14px;
+  line-height: normal;
+  letter-spacing: -.0141em;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dialog-preview:hover {
+  background: var(--background-hover_background-color);
+}
+
+.dialog-preview img {
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.dialog-preview__body {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.dialog-preview__header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-unaccented_text-color);
+}
+
+.dialog-preview__header strong {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: normal;
+  color: var(--text-secondary_text-color);
+}
+
+.dialog-preview__header time {
+  margin-left: auto;
+}
+
+.dialog-preview__message {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 6px;
+  align-items: start;
+  line-height: 17px;
+}
+
+.dialog-preview__message:has(.dialog-preview__text[hidden]) {
+  align-items: center;
+}
+
+.dialog-preview__text:not([hidden]) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-text-color);
+}
+
+.dialog-preview__voice:not([hidden]) {
+  display: flex;
+  grid-column: 2;
+  align-items: center;
+  gap: 10px;
+}
+
+.dialog-preview__transcript {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-label_text-color);
+}
+
+.dialog-preview__audio {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 24px;
+  background: var(--background-same-info_same_background-color);
+  color: var(--text-label_text-color);
+  font-size: 12px;
+}
+
+.dialog-preview__audio:hover {
+  background: var(--background-same-info_hover_same_background-color);
+}
+
+.dialog-preview__audio i {
+  width: 2px;
+  height: 8px;
+  background: var(--background-contrast-info_active_color);
+}
+
+.dialog-preview__audio i:nth-child(n+4) { height: 12px; }
+.dialog-preview__audio i:nth-child(5) { height: 16px; }
+.dialog-preview__audio i:nth-child(6) { height: 10px; }
+.dialog-preview__audio time { margin-left: 4px; }
 
 .scene-background__navigation {
   flex: 0 0 200px;
@@ -868,9 +1051,18 @@
 .demo-stage[data-location]:not([data-location="tasks"]) > [data-task-editor],
 .demo-stage:is([data-location="messages"], [data-location="messages-long"]) .scene-background__help-task,
 .demo-stage:not(:is([data-location="messages"], [data-location="messages-long"])) .scene-background__help-messages,
-.demo-stage[data-location="messages-long"] :is(.scene-background__close-default, .scene-background__navigation-arrow:not(.scene-background__navigation-arrow--messages-long)),
-.demo-stage:not([data-location="messages-long"]) :is(.scene-background__close-messages-long, .scene-background__navigation-arrow--messages-long) {
+.demo-stage[data-location="messages-long"] .scene-background__navigation-arrow:not(.scene-background__navigation-arrow--messages-long),
+.demo-stage:not([data-location="messages-long"]) .scene-background__navigation-arrow--messages-long {
   display: none;
+}
+
+.demo-stage[data-location="tasks"] .scene-background__tools--default,
+.demo-stage:not([data-location="tasks"]) .scene-background__tools--tasks {
+  display: none;
+}
+
+.demo-stage:is([data-location="messages"], [data-location="messages-long"]) .scene-background__tools--default {
+  visibility: hidden;
 }
 
 .messages-history {
@@ -921,6 +1113,7 @@
 }
 
 .messages-sent__text {
+  line-height: 20px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -1163,6 +1356,12 @@
   --editor-audio-width: 100%;
 }
 
+.messages-sent:has(> .messages-sent__audio) {
+  box-sizing: content-box;
+  max-width: var(--editor-audio-max-width);
+  margin-inline-start: auto;
+}
+
 .messages-sent:has(> .messages-sent__audio:first-child) {
   display: flow-root;
   padding-top: 0;
@@ -1223,7 +1422,7 @@
 }
 
 .scene-background__circle,
-.scene-background__actions span {
+.scene-background__actions > span:not(.btn) {
   box-sizing: border-box;
   display: grid;
   width: 32px;
@@ -1297,6 +1496,11 @@
   background: var(--background-background-color);
 }
 
+.messages-sent,
+.editor-audio {
+  --editor-audio-max-width: 550px;
+}
+
 .editor-audio {
   --editor-audio-width: 704px;
   --editor-audio-reaction-gap: 6px;
@@ -1306,6 +1510,7 @@
   position: relative;
   box-sizing: border-box;
   width: var(--editor-audio-width);
+  max-width: var(--editor-audio-max-width);
   padding: 8px 12px 12px 8px;
   border: 0;
   border-radius: 20px;
@@ -1323,6 +1528,7 @@
   --audio-selection-inline-end: calc(-1 * var(--editor-audio-reaction-offset));
 
   width: calc(var(--editor-audio-width) - var(--editor-audio-reaction-offset));
+  max-width: calc(var(--editor-audio-max-width) - var(--editor-audio-reaction-offset));
   margin-inline-end: var(--editor-audio-reaction-offset);
   box-shadow: 0 0 calc(var(--blur-shadow-blur_c) / 2) var(--color-shadow-color_c);
 }

@@ -358,3 +358,28 @@ img[src="assets/menu-ai.svg"] {
 .selection-settings:focus { outline: none; }
 .metrics label { white-space: nowrap; }
 .selection-settings .twin-colors button:disabled { opacity: 1; background: transparent; cursor: default; }
+
+.doc-audio {
+  margin-block: 8px;
+  line-height: 20px;
+  user-select: none;
+}
+
+.doc-audio .editor-audio {
+  --editor-audio-width: 100%;
+}
+
+.doc-audio .voice-window__waveform {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.doc-audio .voice-window__waveform span {
+  flex: 0 0 1px;
+  height: var(--waveform-height);
+  background: #4c3294;
+}

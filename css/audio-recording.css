@@ -44,18 +44,13 @@
   transform: translateX(50%);
 }
 
-.audio-widget-menu:has(> .reaction-picker:not([hidden], [data-left])) .audio-widget-menu__close {
+.audio-widget-menu:has(> .reaction-picker:not([hidden])) .audio-widget-menu__close {
   display: none;
 }
 
 .audio-widget-menu > .reaction-picker {
   left: 100%;
   top: var(--offset-offset_xs);
-}
-
-.audio-widget-menu > .reaction-picker[data-left] {
-  left: auto;
-  right: 100%;
 }
 
 .audio-widget-menu__close::before {
@@ -166,19 +161,49 @@ button.keyboard-shortcut-tip:hover {
   background-color: #dbfdfd;
 }
 
-.audio-selection-tip {
-  top: 487px;
-  /* Center in the 796px task body beside the 52px sidebar. */
-  right: calc(52px + 796px / 2 - 0.5px);
-  transform: translateX(50%);
-}
-
 .keyboard-shortcut-tip kbd {
   font: inherit;
 }
 
-.demo-stage:has(:is(.audio-recording__widget, #editor-audio)[data-audio-selected]:not([hidden])) .audio-selection-tip {
-  display: block;
+.audio-widget-toolbar {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 10px);
+  left: -1px;
+  border: 1px solid var(--tb-bd);
+  box-shadow: 0 0 var(--blur-shadow-blur_c) var(--color-shadow-color_c);
+  cursor: default;
+}
+
+.editor-audio[data-audio-selected] > .audio-widget-toolbar {
+  display: flex;
+}
+
+.audio-widget-toolbar button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0 0 1px;
+  border: 0;
+  border-radius: var(--border-radius-border-radius_m);
+  background: transparent;
+  color: var(--icon-secondary_icon-color);
+  font: var(--icon-icon_size-icon-size_m)/1 var(--icon-font-family-m_icon_font-family);
+  cursor: pointer;
+}
+
+.audio-widget-toolbar [data-audio-command="emoji"] {
+  padding: 0;
+}
+
+.audio-widget-toolbar [data-audio-command="delete"] {
+  color: var(--icon-danger_icon-color);
+}
+
+.audio-widget-toolbar button:is(:hover, :focus-visible) {
+  background: var(--tb-hover);
 }
 
 .audio-recording:is([data-state="starting"], [data-state="recording"]) .audio-recording__widget {

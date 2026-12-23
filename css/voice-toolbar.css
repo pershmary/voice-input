@@ -21,7 +21,10 @@
   overflow: visible;
 }
 
-.demo-stage[data-location="tasks"]:has(> .editor-toolbar:not([hidden])) .voice-toolbar,
+.demo-stage[data-location="tasks"]:has(
+  > .editor-toolbar:not([hidden]),
+  > .editor-audio-panel:not([hidden]) > .editor-audio[data-audio-selected]:not([hidden])
+) > .voice-toolbar,
 .voice-toolbar[hidden],
 .voice-toolbar__microphone[hidden],
 .voice-toolbar [data-voice-command][hidden],
@@ -36,8 +39,7 @@
   gap: var(--offset-offset_3xs);
 }
 
-.voice-toolbar .tb__btn:disabled {
-  --tb-bg: transparent;
+:is(.voice-toolbar, .editor-toolbar) .tb__btn:disabled {
   opacity: 1;
   cursor: default;
 }
@@ -77,6 +79,7 @@
 }
 
 .voice-toolbar[aria-disabled="true"] {
+  --tb-hover: transparent;
   --tb-bd: color-mix(in srgb, var(--border-info_border-color) 10%, transparent);
   --tb-ic-def: var(--icon-readonly_icon-color);
   background-image: linear-gradient(rgb(255 255 255 / 40%), rgb(255 255 255 / 40%));
@@ -347,11 +350,6 @@
   z-index: 100;
 }
 .editor-toolbar[hidden], .editor-toolbar [hidden] { display: none; }
-.editor-toolbar .tb__btn:disabled {
-  --tb-bg: transparent;
-  cursor: default;
-  opacity: 1;
-}
 .editor-toolbar .tb__sep {
   padding-inline: var(--offset-offset_3xs);
   --tb-sep: color-mix(in srgb, var(--text-text-color) 4%, transparent);
